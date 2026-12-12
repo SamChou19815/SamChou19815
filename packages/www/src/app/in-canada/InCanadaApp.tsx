@@ -252,7 +252,8 @@ const TODAY_KEY = "today";
 
 /**
  * Today, the PR date and every progress milestone, in date order with
- * unreachable milestones last. A PR date before counting began is left out:
+ * unreachable milestones last. Stops before today are left out, because today
+ * already counts those days. A PR date before counting began is left out too:
  * there's nothing to show for it.
  */
 function buildStops(today: Date, prDate: Date | null, awayDays: ReadonlySet<string>): Stop[] {
@@ -262,8 +263,13 @@ function buildStops(today: Date, prDate: Date | null, awayDays: ReadonlySet<stri
     ...(prDate != null && prDate >= START_DATE ? [{ key: "pr", label: "PR", date: prDate }] : []),
     ...MILESTONES.map(({ key, label }) => ({ key, label, date: milestoneDates.get(key) ?? null })),
   ];
+  // Compared by whole days: `today` carries a time of day and the other stops
+  // don't, so a milestone reached today isn't in the past until tomorrow.
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const time = (stop: Stop) => stop.date?.getTime() ?? Infinity;
-  return stops.sort((a, b) => (time(a) === time(b) ? 0 : time(a) - time(b)));
+  return stops
+    .filter(({ date }) => date == null || date >= startOfToday)
+    .sort((a, b) => (time(a) === time(b) ? 0 : time(a) - time(b)));
 }
 
 /**
@@ -559,7 +565,8 @@ export default function InCanadaApp(): React.JSX.Element {
     () => (loadState === "ready" ? buildStops(today, prDate, missingDaysSet) : null),
     [loadState, today, prDate, missingDaysSet],
   );
-  // A destination that has become unreachable falls back to today.
+  // A destination that has become unreachable or slipped into the past falls
+  // back to today.
   const destination = stops?.find(({ key }) => key === travelKey)?.date ?? null;
   const asOf = loadState === "ready" ? (destination ?? today) : null;
   const travelling = asOf != null && destination != null && travelKey !== TODAY_KEY;
