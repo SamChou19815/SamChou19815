@@ -2,7 +2,7 @@
 //! [iced]: `update` is the only place state changes, `view` is a pure
 //! function from [`State`] to an [`Element`] tree, and every interaction is
 //! a [`Message`]. Raw keyboard input becomes messages through
-//! [`subscription`]. The look is a warm gruvbox editor theme ([`theme`]).
+//! [`subscription`]. The styling follows native macOS appearance (`theme`).
 
 mod canvas;
 mod theme;
@@ -13,13 +13,13 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use iced::keyboard::key::Named;
-use iced::{event, keyboard, Point, Subscription, Task, Vector};
+use iced::{event, keyboard, window, Point, Size, Subscription, Task, Vector};
 
 use super::knowledge_graph::{force_layout, save, Graph};
 
-const TABS: [&str; 2] = ["Graph", "Visualize"];
-const GRAPH_TAB: usize = 0;
-const VIZ_TAB: usize = 1;
+const TABS: [&str; 2] = ["Notes", "Graph"];
+const NOTES_TAB: usize = 0;
+const GRAPH_TAB: usize = 1;
 
 /// The text field of the title dialog, focused whenever it opens.
 fn title_input() -> iced::widget::Id {
@@ -32,7 +32,6 @@ pub enum Message {
     TabSelected(usize),
     CycleTab { back: bool },
     SelectNode(u64),
-    OpenNote(u64),
     MoveSelection(isize),
 
     // sidebar
@@ -65,6 +64,10 @@ pub enum Message {
 
     // keyboard subscriptions
     KeyPressed(keyboard::Key, keyboard::Modifiers),
+
+    // misc
+    Ignore,
+    WindowFocused,
 }
 
 /// Modal dialogs.
@@ -103,7 +106,9 @@ pub struct State {
     canvas: canvas::GraphCanvas,
     /// Re-seeded by `r` (or the shuffle control) to shake out a new layout.
     layout_seed: u64,
-    /// One-shot message shown in the status line: `(text, is_error)`.
+    /// Whether the app follows the OS dark appearance.
+    dark: bool,
+    /// One-shot status feedback from the last action.
     status: Option<(String, bool)>,
 }
 
@@ -121,10 +126,6 @@ fn update(state: &mut State, message: Message) -> Task<Message> {
             let _ = back;
         }
         Message::SelectNode(id) => state.selected = Some(id),
-        Message::OpenNote(id) => {
-            state.selected = Some(id);
-            state.tab = GRAPH_TAB;
-        }
         Message::MoveSelection(delta) => {
             let len = state.graph.nodes.len();
             if len > 0 {
@@ -220,8 +221,8 @@ fn update(state: &mut State, message: Message) -> Task<Message> {
         }
         Message::PickerMoved(delta) => {
             if let Dialog::LinkPicker { highlight } = &mut state.dialog {
-                let len = state.graph.nodes.len().saturating_sub(1);
-                *highlight = (*highlight as isize + delta).clamp(0, len as isize) as usize;
+                let max_index = state.graph.nodes.len().saturating_sub(2);
+                *highlight = (*highlight as isize + delta).clamp(0, max_index as isize) as usize;
             }
         }
         Message::PickerToggled => {
@@ -258,8 +259,20 @@ fn update(state: &mut State, message: Message) -> Task<Message> {
         Message::KeyPressed(key, modifiers) => {
             let _ = on_key(state, key, modifiers);
         }
+
+        Message::Ignore => {}
+        Message::WindowFocused => {
+            state.dark = system_is_dark();
+        }
     }
+    sync_canvas(state);
     Task::none()
+}
+
+fn sync_canvas(state: &mut State) {
+    let selected_index = state.selected_index();
+    state.canvas.set_dark(state.dark);
+    state.canvas.set_selected(selected_index);
 }
 
 /// Global keyboard dispatch: the app shortcuts, expressed as messages.
@@ -303,18 +316,25 @@ fn on_key(state: &mut State, key: keyboard::Key, modifiers: keyboard::Modifiers)
     }
     let has_selection = state.selected.is_some();
     let tab = state.tab;
-    // While the note editor is open, Esc closes it and ctrl/cmd+s saves.
+    let cmd = modifiers.command();
+    // While the note editor is open, Esc closes it and cmd/ctrl+s saves.
     if state.editing.is_some() {
         return match key {
             Key::Named(Named::Escape) => update(state, Message::NoteClosed),
-            Key::Character(ref c) if c.eq_ignore_ascii_case("s") && modifiers.control() => {
+            Key::Character(ref c) if c.eq_ignore_ascii_case("s") && cmd => {
                 update(state, Message::NoteSaved)
+            }
+            Key::Character(ref c) if c.eq_ignore_ascii_case("n") && modifiers.logo() => {
+                update(state, Message::AddNode)
             }
             _ => Task::none(),
         };
     }
     let browse = |state: &mut State| -> Task<Message> {
         match key {
+            Key::Character(ref c) if c.eq_ignore_ascii_case("n") && modifiers.logo() => {
+                update(state, Message::AddNode)
+            }
             Key::Named(Named::Tab) => update(
                 state,
                 Message::CycleTab {
@@ -322,45 +342,55 @@ fn on_key(state: &mut State, key: keyboard::Key, modifiers: keyboard::Modifiers)
                 },
             ),
             Key::Character(ref c) if c.eq_ignore_ascii_case("1") => {
-                update(state, Message::TabSelected(GRAPH_TAB))
+                update(state, Message::TabSelected(NOTES_TAB))
             }
             Key::Character(ref c) if c.eq_ignore_ascii_case("2") => {
-                update(state, Message::TabSelected(VIZ_TAB))
+                update(state, Message::TabSelected(GRAPH_TAB))
             }
             Key::Named(Named::ArrowUp) => update(state, Message::MoveSelection(-1)),
-            Key::Character(ref c) if c.eq_ignore_ascii_case("k") => {
+            Key::Character(ref c) if c.eq_ignore_ascii_case("k") && !modifiers.logo() => {
                 update(state, Message::MoveSelection(-1))
             }
             Key::Named(Named::ArrowDown) => update(state, Message::MoveSelection(1)),
-            Key::Character(ref c) if c.eq_ignore_ascii_case("j") => {
+            Key::Character(ref c) if c.eq_ignore_ascii_case("j") && !modifiers.logo() => {
                 update(state, Message::MoveSelection(1))
             }
-            Key::Character(ref c) if c.eq_ignore_ascii_case("a") && tab == GRAPH_TAB => {
+            Key::Character(ref c)
+                if c.eq_ignore_ascii_case("a") && tab == NOTES_TAB && !modifiers.logo() =>
+            {
                 update(state, Message::AddNode)
             }
             Key::Character(ref c)
-                if c.eq_ignore_ascii_case("r") && tab == GRAPH_TAB && has_selection =>
+                if c.eq_ignore_ascii_case("r")
+                    && tab == NOTES_TAB
+                    && has_selection
+                    && !modifiers.logo() =>
             {
                 let id = state.selected.unwrap_or_default();
                 update(state, Message::Rename(id))
             }
-            Key::Character(ref c) if c.eq_ignore_ascii_case("d") && tab == GRAPH_TAB => {
+            Key::Character(ref c)
+                if c.eq_ignore_ascii_case("d") && tab == NOTES_TAB && !modifiers.logo() =>
+            {
                 match state.selected {
                     Some(id) => update(state, Message::AskDelete(id)),
                     None => Task::none(),
                 }
             }
-            Key::Character(ref c) if c.eq_ignore_ascii_case("l") && tab == GRAPH_TAB => {
+            Key::Character(ref c) if c.eq_ignore_ascii_case("l") && tab == NOTES_TAB => {
                 update(state, Message::LinkClicked)
             }
             Key::Named(Named::Enter) if has_selection => update(state, Message::StartEditing),
             Key::Character(ref c)
                 if (c.eq_ignore_ascii_case("e") || c.eq_ignore_ascii_case("i"))
-                    && tab == GRAPH_TAB =>
+                    && tab == NOTES_TAB
+                    && !modifiers.logo() =>
             {
                 update(state, Message::StartEditing)
             }
-            Key::Character(ref c) if c.eq_ignore_ascii_case("r") && tab == VIZ_TAB => {
+            Key::Character(ref c)
+                if c.eq_ignore_ascii_case("r") && tab == GRAPH_TAB && !modifiers.logo() =>
+            {
                 update(state, Message::ShuffleLayout)
             }
             _ => Task::none(),
@@ -381,8 +411,27 @@ fn subscription(_state: &State) -> Subscription<Message> {
                 event::Status::Captured => None,
             }
         }
+        event::Event::Window(window::Event::Focused) => Some(Message::WindowFocused),
         _ => None,
     })
+}
+
+fn system_is_dark() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("defaults")
+            .args(["read", "-g", "AppleInterfaceStyle"])
+            .output()
+            .ok()
+            .filter(|out| out.status.success())
+            .is_some_and(|out| String::from_utf8_lossy(&out.stdout).trim() == "Dark")
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        std::env::var("GTK_THEME")
+            .map(|theme| theme.to_lowercase().contains("dark"))
+            .unwrap_or(false)
+    }
 }
 
 // --- model helpers ----------------------------------------------------------
@@ -480,11 +529,37 @@ fn refresh_canvas(state: &mut State) {
 static BOOT: std::sync::Mutex<Option<(Graph, PathBuf)>> = std::sync::Mutex::new(None);
 
 fn app_title(_state: &State) -> String {
-    "sam knowledge-graph".to_string()
+    "Knowledge Graph".to_string()
 }
 
-fn app_theme(_state: &State) -> iced::Theme {
-    theme::theme()
+fn app_theme(state: &State) -> iced::Theme {
+    theme::theme_for(state.dark)
+}
+
+fn app_style(state: &State, _theme: &iced::Theme) -> iced::theme::Style {
+    let t = theme::tokens(state.dark);
+    iced::theme::Style {
+        background_color: t.window_bg,
+        text_color: t.text_primary,
+    }
+}
+
+fn window_settings() -> window::Settings {
+    let settings = window::Settings {
+        size: Size::new(1120.0, 740.0),
+        min_size: Some(Size::new(880.0, 520.0)),
+        ..Default::default()
+    };
+    #[cfg(target_os = "macos")]
+    let settings = window::Settings {
+        platform_specific: window::settings::PlatformSpecific {
+            title_hidden: true,
+            titlebar_transparent: true,
+            fullsize_content_view: true,
+        },
+        ..settings
+    };
+    settings
 }
 
 fn boot() -> State {
@@ -501,28 +576,34 @@ pub fn run(graph: Graph, path: PathBuf) -> Result<()> {
     iced::application(boot, update, view::view)
         .title(app_title)
         .theme(app_theme)
+        .style(app_style)
+        .default_font(theme::default_font())
+        .antialiasing(true)
         .subscription(subscription)
-        .window_size((1080.0, 720.0))
+        .window(window_settings())
         .run()
         .map_err(|err| anyhow::anyhow!("opening the knowledge graph window: {err}"))
 }
 
 impl State {
     fn new(graph: Graph, path: PathBuf) -> Self {
+        let dark = system_is_dark();
         let mut state = State {
             selected: graph.nodes.first().map(|node| node.id),
             graph,
             path,
-            tab: GRAPH_TAB,
+            tab: NOTES_TAB,
             editing: None,
             draft: iced::widget::text_editor::Content::new(),
             filter: String::new(),
             dialog: Dialog::None,
             canvas: canvas::GraphCanvas::new(),
             layout_seed: 0x5EED,
+            dark,
             status: None,
         };
         refresh_canvas(&mut state);
+        sync_canvas(&mut state);
         state
     }
 }

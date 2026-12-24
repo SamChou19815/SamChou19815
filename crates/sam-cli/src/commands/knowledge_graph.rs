@@ -92,14 +92,16 @@ impl Graph {
             })
             .collect()
     }
-
-    pub fn degree(&self, id: u64) -> usize {
-        self.neighbors(id).len()
-    }
 }
 
-/// Where the graph is stored: `<platform data dir>/knowledge_graph.json`.
+/// Where the graph is stored: `<platform data dir>/knowledge_graph.json`,
+/// overridable via `SAM_KG_DATA` for testing against a scratch graph.
 fn default_path() -> Result<PathBuf> {
+    if let Ok(path) = std::env::var("SAM_KG_DATA") {
+        if !path.is_empty() {
+            return Ok(PathBuf::from(path));
+        }
+    }
     let dirs = ProjectDirs::from("com", "developersam", "sam-cli")
         .context("could not determine a data directory for this platform")?;
     Ok(dirs.data_dir().join("knowledge_graph.json"))

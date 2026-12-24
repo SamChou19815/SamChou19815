@@ -16,15 +16,15 @@ anyhow.workspace = true
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 clap.workspace = true
 directories.workspace = true
-# Desktop GUI for `sam knowledge-graph`. tiny-skia is the pure-Rust software
-# renderer: the Linux release binaries stay fully static with no GPU stack,
-# and x11/wayland are loaded at runtime by the windowing layer.
+# Desktop GUI for `sam knowledge-graph`. Linux uses tiny-skia (pure-Rust
+# software renderer) so release binaries stay fully static with no GPU stack,
+# and x11/wayland are loaded at runtime by the windowing layer. macOS also
+# enables wgpu for Metal-backed rendering and crisp Retina text.
 iced = { version = "0.14", default-features = false, features = [
   "tiny-skia",
   "canvas",
   "x11",
   "wayland",
-  "fira-sans",
   "thread-pool",
 ] }
 ratatui = "0.30"
@@ -36,3 +36,6 @@ terminal_size = "0.4"
 
 [lints]
 workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+iced = { version = "0.14", default-features = false, features = ["wgpu"] }

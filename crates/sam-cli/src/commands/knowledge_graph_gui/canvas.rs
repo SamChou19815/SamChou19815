@@ -3,7 +3,7 @@
 
 use iced::mouse;
 use iced::widget::canvas::{self, Canvas, Frame, Geometry, Path, Style, Text};
-use iced::{Element, Length, Point, Rectangle, Renderer, Size, Theme, Vector};
+use iced::{Element, Length, Point, Rectangle, Renderer, Theme, Vector};
 
 use super::theme;
 use super::Message;
@@ -30,6 +30,7 @@ pub struct GraphCanvas {
     nodes: Vec<NodePoint>,
     edges: Vec<(usize, usize)>,
     selected: Option<usize>,
+    dark: bool,
     view: ViewState,
     content: canvas::Cache,
     grid: canvas::Cache,
@@ -65,9 +66,22 @@ impl GraphCanvas {
         self.nodes = nodes;
         self.edges = edges;
         self.selected = selected;
-        self.view = ViewState::default();
         self.content.clear();
-        self.grid.clear();
+    }
+
+    pub fn set_selected(&mut self, selected: Option<usize>) {
+        if self.selected != selected {
+            self.selected = selected;
+            self.content.clear();
+        }
+    }
+
+    pub fn set_dark(&mut self, dark: bool) {
+        if self.dark != dark {
+            self.dark = dark;
+            self.content.clear();
+            self.grid.clear();
+        }
     }
 
     pub fn pan(&mut self, delta: Vector) {
@@ -197,7 +211,7 @@ impl canvas::Program<Message> for GraphCanvas {
         _cursor: mouse::Cursor,
     ) -> Vec<Geometry<Renderer>> {
         let grid = self.grid.draw(renderer, bounds.size(), |frame| {
-            draw_grid(frame, self.view.pan);
+            draw_grid(frame, self.view.pan, self.dark);
         });
         let content = self.content.draw(renderer, bounds.size(), |frame| {
             draw_graph(frame, self, bounds);
@@ -272,18 +286,15 @@ impl canvas::Program<Message> for GraphCanvas {
     }
 }
 
-fn draw_grid(frame: &mut Frame, pan: Vector) {
+fn draw_grid(frame: &mut Frame, pan: Vector, dark: bool) {
     let size = frame.size();
-    let step = 26.0;
-    let mut x = -pan.x.rem_euclid(step);
+    let t = theme::tokens(dark);
+    let step = 28.0;
+    let mut x = -(pan.x.rem_euclid(step)).round();
     while x < size.width {
-        let mut y = -pan.y.rem_euclid(step);
+        let mut y = -(pan.y.rem_euclid(step)).round();
         while y < size.height {
-            frame.fill_rectangle(
-                Point::new(x - 0.5, y - 0.5),
-                Size::new(1.0, 1.0),
-                theme::GRID,
-            );
+            frame.fill(&Path::circle(Point::new(x, y), 1.2), t.grid);
             y += step;
         }
         x += step;
@@ -293,12 +304,13 @@ fn draw_grid(frame: &mut Frame, pan: Vector) {
 fn draw_graph(frame: &mut Frame, canvas: &GraphCanvas, bounds: Rectangle<f32>) {
     // Draw in the full canvas-local space; `to_local` already accounts for
     // the widget bounds centering.
+    let t = theme::tokens(canvas.dark);
     let to_local = canvas.to_local(bounds);
     for (a, b) in &canvas.edges {
         let touches = canvas.selected == Some(*a) || canvas.selected == Some(*b);
         let stroke = canvas::Stroke {
-            style: Style::Solid(if touches { theme::ACCENT } else { theme::EDGE }),
-            width: if touches { 2.0 } else { 1.25 },
+            style: Style::Solid(if touches { t.accent } else { t.edge }),
+            width: if touches { 1.8 } else { 1.2 },
             ..Default::default()
         };
         frame.stroke(
@@ -306,30 +318,39 @@ fn draw_graph(frame: &mut Frame, canvas: &GraphCanvas, bounds: Rectangle<f32>) {
             stroke,
         );
     }
+
+    // Rings and dots first, labels last so text never sits under a node.
     for (index, node) in canvas.nodes.iter().enumerate() {
         let dot = to_local(node);
         let is_selected = canvas.selected == Some(index);
-        let radius = if is_selected { 6.0 } else { 4.5 };
+        let radius = if is_selected { 7.0 } else { 5.0 };
         if is_selected {
-            frame.fill(&Path::circle(dot, radius + 7.0), theme::HALO);
+            frame.fill(&Path::circle(dot, radius + 10.0), t.halo);
         }
+        frame.fill(&Path::circle(dot, radius + 2.0), t.window_bg);
         frame.fill(
             &Path::circle(dot, radius),
-            if is_selected {
-                theme::ACCENT
-            } else {
-                theme::MUTED
-            },
+            if is_selected { t.accent } else { t.node },
         );
+    }
+    for (index, node) in canvas.nodes.iter().enumerate() {
+        let dot = to_local(node);
+        let is_selected = canvas.selected == Some(index);
+        let offset = if is_selected { 15.0 } else { 12.0 };
         frame.fill_text(Text {
             content: truncate(&node.title, LABEL_CHARS),
-            position: dot + Vector::new(radius + 6.0, 0.0),
+            position: dot + Vector::new(offset, 0.5),
             color: if is_selected {
-                theme::STRONG
+                t.text_primary
             } else {
-                theme::TEXT
+                t.text_secondary
             },
-            size: 13.0.into(),
+            size: 12.5.into(),
+            font: theme::font(if is_selected {
+                iced::font::Weight::Semibold
+            } else {
+                iced::font::Weight::Normal
+            }),
             align_x: iced::alignment::Horizontal::Left.into(),
             align_y: iced::alignment::Vertical::Center,
             ..Text::default()
