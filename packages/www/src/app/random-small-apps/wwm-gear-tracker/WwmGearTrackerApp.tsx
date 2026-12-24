@@ -16,7 +16,7 @@ import {
   enforceSingleEquipped,
   equippedGears,
   formatRate,
-  countedAffixIds,
+  matchedAffixIds,
   newId,
   normalizeWwmGearTrackerDocument,
   setStats,
@@ -25,6 +25,7 @@ import {
   targetUsage,
   type Affix,
   type Gear,
+  type GearSet,
   type GearSlot,
   type RolledAffix,
   type WwmGearTrackerData,
@@ -72,6 +73,7 @@ const slotDangerButtonCls =
   "whitespace-nowrap rounded border border-red-400 px-1 py-1.5 text-sm font-bold text-red-600 transition-colors duration-200 hover:bg-red-50 dark:border-red-500 dark:text-red-400 dark:hover:bg-red-900/20";
 
 const labelCls = "mb-1 text-gray-600 dark:text-gray-400";
+const EMPTY_IDS: ReadonlySet<string> = new Set();
 
 const mutedCls = "text-sm text-gray-500 dark:text-gray-400";
 
@@ -236,7 +238,26 @@ function TabBar({
 }): React.JSX.Element {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-gray-200 dark:border-gray-700">
-      <div className="flex" role="tablist">
+      <div
+        className="flex"
+        role="tablist"
+        aria-label="功能"
+        onKeyDown={(e) => {
+          const count = TABS.length;
+          const current = TABS.findIndex(({ id }) => id === tab);
+          let next: number | null = null;
+          if (e.key === "ArrowLeft") next = (current - 1 + count) % count;
+          else if (e.key === "ArrowRight") next = (current + 1) % count;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = count - 1;
+          if (next == null) return;
+          e.preventDefault();
+          const nextTab = TABS[next];
+          if (nextTab == null) return;
+          onSelect(nextTab.id);
+          e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+        }}
+      >
         {TABS.map(({ id, label }) => {
           const isActive = id === tab;
           const cls = isActive
@@ -248,6 +269,7 @@ function TabBar({
               type="button"
               role="tab"
               aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
               className={`whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors duration-200 ${cls}`}
               onClick={() => onSelect(id)}
             >
@@ -339,7 +361,7 @@ function SlotGrid({
   );
 }
 
-type AffixRowTone = "match" | "spare" | "missing" | "plain" | "empty";
+type AffixRowTone = "match" | "missing" | "plain" | "empty";
 
 /** One line of an AffixStack. */
 type AffixRow = {
@@ -353,7 +375,6 @@ type AffixRow = {
 
 const ROW_TONE_CLS: Readonly<Record<AffixRowTone, string>> = {
   match: "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
-  spare: "bg-blue-50 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
   missing: "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400",
   plain: "text-gray-700 dark:text-gray-200",
   empty: "text-gray-400 dark:text-gray-500",
@@ -617,7 +638,7 @@ function GearForm({
 function GearCard({
   gear,
   neededBy,
-  countedIds,
+  goodIds,
   swap,
   alsoWornBy,
   onToggleEquipped,
@@ -632,25 +653,18 @@ function GearCard({
   swap: DpsChange | null;
   // How many of each 词条 the whole target set asks for.
   neededBy: ReadonlyMap<Affix, number>;
-  // Which worn 词条 count toward graduation — computed once for the whole worn
-  // set, since one piece alone cannot tell whether its 词条 are surplus.
-  countedIds: ReadonlySet<string>;
+  // Which of this piece's rolled 词条 match the target set, by the same rule
+  // for worn and unworn pieces alike.
+  goodIds: ReadonlySet<string>;
   onToggleEquipped: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }): React.JSX.Element {
   const isNeeded = (affix: Affix) => (neededBy.get(affix) ?? 0) > 0;
-  // Worn pieces are measured by what counts; spare ones by what the target needs.
-  const isGood = (rolled: RolledAffix) =>
-    gear.equipped ? countedIds.has(rolled.id) : isNeeded(rolled.affix);
+  const isGood = (rolled: RolledAffix) => goodIds.has(rolled.id);
   const good = gear.affixes.filter(isGood).length;
   const hasTarget = neededBy.size > 0;
-  const full = good >= gear.affixCount;
-  const badgeCls = full
-    ? "bg-emerald-500"
-    : good > 0
-      ? "bg-blue-500 dark:bg-blue-400"
-      : "bg-gray-400 dark:bg-gray-600";
+  const badgeCls = good > 0 ? "bg-emerald-500" : "bg-gray-400 dark:bg-gray-600";
 
   const rows: AffixRow[] = gear.affixes.map((rolled) => {
     const counts = isGood(rolled);
@@ -658,13 +672,11 @@ function GearCard({
       key: rolled.id,
       label: rolled.affix,
       detail: rolled.value !== "" ? rolled.value : undefined,
-      tone: counts ? (gear.equipped ? "match" : "spare") : "plain",
+      tone: counts ? "match" : "plain",
       title: counts
-        ? gear.equipped
-          ? "计入毕业"
-          : "目标需要的词条（未穿戴）"
+        ? "目标需要的词条"
         : isNeeded(rolled.affix)
-          ? "需求已满，不计入"
+          ? "同件词条已占满该词条的目标配额"
           : "目标外词条",
     };
   });
@@ -687,7 +699,7 @@ function GearCard({
         </div>
         <span
           className={`shrink-0 rounded px-2 py-1 text-sm font-bold tabular-nums text-white ${badgeCls}`}
-          title={gear.equipped ? "计入毕业的词条 / 词条数" : "目标需要的词条 / 词条数（未穿戴）"}
+          title="符合目标词条数 / 词条数"
         >
           {`${good}/${gear.affixCount}`}
         </span>
@@ -695,16 +707,12 @@ function GearCard({
 
       <div className="mt-3 h-2 w-full overflow-hidden rounded bg-gray-200 dark:bg-gray-700">
         <div
-          className={`h-full ${full ? "bg-emerald-500" : "bg-blue-500 dark:bg-blue-400"}`}
+          className="h-full bg-emerald-500"
           style={{ width: `${share(good, gear.affixCount) * 100}%` }}
         />
       </div>
       <p className={`mt-2 truncate ${mutedCls}`}>
-        {!hasTarget
-          ? "未设目标配装"
-          : gear.equipped
-            ? `${good} 条计入毕业`
-            : `${good} 条目标词条 · 未穿戴`}
+        {hasTarget ? `${good} 条符合目标` : "未设目标配装"}
         {swap != null && (
           <span
             className={changeTone(swap.percent)}
@@ -717,7 +725,11 @@ function GearCard({
       {alsoWornBy != null && (
         // Kept even when empty, so cards line up.
         <p className={`truncate text-xs ${mutedCls}`} title={alsoWornBy.join("、")}>
-          {alsoWornBy.length > 0 ? `也穿戴于 ${alsoWornBy.join("、")}` : " "}
+          {alsoWornBy.length > 0
+            ? gear.equipped
+              ? `也穿戴于 ${alsoWornBy.join("、")}`
+              : `${alsoWornBy.join("、")} 穿戴中`
+            : " "}
         </p>
       )}
 
@@ -755,9 +767,11 @@ function GearTab({
   const [addingSlot, setAddingSlot] = useState<GearSlot | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const editing = draft.gears.find(({ id }) => id === editingId) ?? null;
-  // What counts depends on the whole worn set, so it is computed here and
-  // shared with each card.
-  const countedIds = useMemo(() => countedAffixIds(draft), [draft]);
+  // One matching rule for every piece: both card order and card coloring read it.
+  const goodIdsByGear = useMemo(
+    () => new Map(draft.gears.map((gear) => [gear.id, matchedAffixIds(gear, draft.target)])),
+    [draft],
+  );
   const neededBy = useMemo(() => targetUsage(draft.target), [draft]);
 
   const submitNew = (gear: Gear) => {
@@ -835,10 +849,14 @@ function GearTab({
 
       <SlotGrid
         renderSlot={(slot) => {
-          // Worn piece first, spares after.
+          // Best target match first; worn first among equals.
           const pieces = draft.gears
             .filter((gear) => gear.slot === slot)
-            .sort((x, y) => Number(y.equipped) - Number(x.equipped));
+            .sort(
+              (x, y) =>
+                (goodIdsByGear.get(y.id)?.size ?? 0) - (goodIdsByGear.get(x.id)?.size ?? 0) ||
+                Number(y.equipped) - Number(x.equipped),
+            );
           return (
             <>
               <SlotHeader
@@ -870,7 +888,7 @@ function GearTab({
                     key={gear.id}
                     gear={gear}
                     neededBy={neededBy}
-                    countedIds={countedIds}
+                    goodIds={goodIdsByGear.get(gear.id) ?? EMPTY_IDS}
                     alsoWornBy={wornElsewhere == null ? null : (wornElsewhere.get(gear.id) ?? [])}
                     swap={
                       gear.equipped ? null : wearChange(draft, gear.affixes, wornIn(draft, slot))
@@ -1410,13 +1428,13 @@ function nextSetName(doc: WwmGearTrackerDocument, base?: string): string {
       if (!taken.has(name)) return name;
     }
   }
-  for (let i = doc.sets.length; ; i++) {
+  for (let i = 0; ; i++) {
     const name = defaultSetName(i);
     if (!taken.has(name)) return name;
   }
 }
 
-/** The tracked gear sets: pick the one to view, and add, copy, rename or delete them. */
+/** The tracked gear sets: pick the one to view, and add, copy, reorder, rename or delete them. */
 function GearSetBar({
   doc,
   updateDoc,
@@ -1448,21 +1466,33 @@ function GearSetBar({
       d.activeSetId = id;
     });
   };
-  const addEmpty = () =>
+  const activeIndex = doc.sets.findIndex(({ id }) => id === active.id);
+  const insertAfterActive = (set: GearSet) =>
     updateDoc((d) => {
-      const from = activeSet(d);
-      const set = emptyGearSet(nextSetName(d), from.dps.level);
-      // Sets often share a 流派 (e.g. 小外 and 大外 variants of one build).
-      set.dps.build = from.dps.build;
-      d.sets.push(set);
+      const index = d.sets.findIndex(({ id }) => id === d.activeSetId);
+      d.sets.splice(index + 1, 0, set);
       d.activeSetId = set.id;
     });
+  const addEmpty = () => {
+    const set = emptyGearSet(nextSetName(doc), active.dps.level);
+    // Sets often share a 流派 (e.g. 小外 and 大外 variants of one build).
+    set.dps.build = active.dps.build;
+    insertAfterActive(set);
+  };
   const copyActive = () =>
+    insertAfterActive({
+      ...structuredClone(active),
+      id: newId(),
+      name: nextSetName(doc, active.name),
+    });
+  const moveActive = (delta: -1 | 1) =>
     updateDoc((d) => {
-      const from = activeSet(d);
-      const set = { ...structuredClone(from), id: newId(), name: nextSetName(d, from.name) };
-      d.sets.splice(d.sets.indexOf(from) + 1, 0, set);
-      d.activeSetId = set.id;
+      const index = d.sets.findIndex(({ id }) => id === d.activeSetId);
+      const target = index + delta;
+      if (index < 0 || target < 0 || target >= d.sets.length) return;
+      const [moved] = d.sets.splice(index, 1);
+      if (moved == null) return;
+      d.sets.splice(target, 0, moved);
     });
   const commitRename = () => {
     const name = renaming?.trim() ?? "";
@@ -1484,16 +1514,109 @@ function GearSetBar({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="配装">
+    <section aria-label="配装选择" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">配装选择</p>
+        {renaming != null ? (
+          <form
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              commitRename();
+            }}
+          >
+            <input
+              value={renaming}
+              onChange={(e) => setRenaming(e.target.value)}
+              aria-label="配装名称"
+              autoFocus
+              className={`${inputCls} w-40`}
+            />
+            <button type="submit" className={primaryButtonCls}>
+              完成
+            </button>
+            <button type="button" onClick={() => setRenaming(null)} className={secondaryButtonCls}>
+              取消
+            </button>
+          </form>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={addEmpty} className={secondaryButtonCls}>
+              新建配装
+            </button>
+            <button
+              type="button"
+              onClick={copyActive}
+              className={secondaryButtonCls}
+              title="复制当前配装的目标、穿戴与面板"
+            >
+              复制
+            </button>
+            <button
+              type="button"
+              onClick={() => moveActive(-1)}
+              disabled={activeIndex <= 0}
+              title="将当前配装前移一位"
+              className={secondaryButtonCls}
+            >
+              前移
+            </button>
+            <button
+              type="button"
+              onClick={() => moveActive(1)}
+              disabled={activeIndex < 0 || activeIndex >= doc.sets.length - 1}
+              title="将当前配装后移一位"
+              className={secondaryButtonCls}
+            >
+              后移
+            </button>
+            <button
+              type="button"
+              onClick={() => setRenaming(active.name)}
+              className={secondaryButtonCls}
+            >
+              重命名
+            </button>
+            <button
+              type="button"
+              onClick={deleteActive}
+              disabled={doc.sets.length <= 1}
+              className={secondaryButtonCls}
+            >
+              删除
+            </button>
+          </div>
+        )}
+      </div>
+      <div
+        className="flex flex-wrap gap-2"
+        role="radiogroup"
+        aria-label="选择配装"
+        onKeyDown={(e) => {
+          const count = doc.sets.length;
+          const current = doc.sets.findIndex(({ id }) => id === active.id);
+          let next: number | null = null;
+          if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + count) % count;
+          else if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % count;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = count - 1;
+          if (next == null) return;
+          e.preventDefault();
+          const nextSet = doc.sets[next];
+          if (nextSet == null) return;
+          select(nextSet.id);
+          e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
+        }}
+      >
         {summaries.map(({ set, rate, build, dpsRate }) => {
           const isActive = set.id === active.id;
           return (
             <button
               key={set.id}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              role="radio"
+              aria-checked={isActive}
+              tabIndex={isActive ? 0 : -1}
               onClick={() => select(set.id)}
               className={`flex min-w-0 flex-col items-start rounded border px-3 py-2 text-left transition-colors duration-200 ${
                 isActive
@@ -1501,67 +1624,25 @@ function GearSetBar({
                   : "border-gray-300 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
               }`}
             >
-              <span className="max-w-48 truncate text-sm font-bold">{set.name}</span>
-              <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400">
-                {`毕业率 ${rate} · ${build} ${dpsRate.toFixed(1)}%`}
+              <span className="flex max-w-72 min-w-0 items-baseline gap-2">
+                <span className="min-w-0 truncate text-sm font-bold" title={set.name}>
+                  {set.name}
+                </span>
+                <span className="shrink-0 text-xs font-normal text-gray-500 dark:text-gray-400">
+                  {build}
+                </span>
+              </span>
+              <span
+                className="whitespace-nowrap text-xs tabular-nums text-gray-500 dark:text-gray-400"
+                title={`目标词条毕业率 ${rate}；${build} DPS 毕业率 ${dpsRate.toFixed(1)}%（按「收益分析」面板计算）`}
+              >
+                {`毕业率 ${rate} · DPS毕业率 ${dpsRate.toFixed(1)}%`}
               </span>
             </button>
           );
         })}
       </div>
-      {renaming != null ? (
-        <form
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            commitRename();
-          }}
-        >
-          <input
-            value={renaming}
-            onChange={(e) => setRenaming(e.target.value)}
-            aria-label="配装名称"
-            autoFocus
-            className={`${inputCls} w-40`}
-          />
-          <button type="submit" className={primaryButtonCls}>
-            完成
-          </button>
-          <button type="button" onClick={() => setRenaming(null)} className={secondaryButtonCls}>
-            取消
-          </button>
-        </form>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={addEmpty} className={secondaryButtonCls}>
-            新建配装
-          </button>
-          <button
-            type="button"
-            onClick={copyActive}
-            className={secondaryButtonCls}
-            title="复制当前配装的目标、穿戴与面板"
-          >
-            复制
-          </button>
-          <button
-            type="button"
-            onClick={() => setRenaming(active.name)}
-            className={secondaryButtonCls}
-          >
-            重命名
-          </button>
-          <button
-            type="button"
-            onClick={deleteActive}
-            disabled={doc.sets.length <= 1}
-            className={secondaryButtonCls}
-          >
-            删除
-          </button>
-        </div>
-      )}
-    </div>
+    </section>
   );
 }
 
