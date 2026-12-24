@@ -453,32 +453,20 @@ export function compareToTarget(data: WwmGearTrackerData): SlotComparison[] {
 }
 
 /**
- * The ids of the worn set's rolled 词条 that count toward graduation: the
- * first ones of each 词条, up to how many the target set asks for. Pieces are
- * checked most-matching first — the piece matching its slot's target best has
- * its 词条 counted before pieces that match worse — so the rest are surplus.
+ * The ids of a piece's rolled 词条 that match 词条 the target set asks for,
+ * counted per 词条 up to how many the target set needs in total. Applied to one
+ * piece at a time so every piece is scored by the same rule whether worn or not.
  */
-export function countedAffixIds(data: WwmGearTrackerData): ReadonlySet<string> {
-  const left = targetUsage(data.target);
-  const counted = new Set<string>();
-  // Only one piece is worn per slot, so each worn piece's matching against the
-  // optimal one is its slot comparison's matched count.
-  const worn = equippedGears(data)
-    .map((gear) => ({
-      gear,
-      matched: compareSlot(gear.slot, gear, data.target[gear.slot] ?? []).matched.length,
-    }))
-    // Most matches first; the stable sort keeps slot order among equals.
-    .sort((x, y) => y.matched - x.matched);
-  for (const { gear } of worn) {
-    for (const rolled of gear.affixes) {
-      const n = left.get(rolled.affix) ?? 0;
-      if (n <= 0) continue;
-      left.set(rolled.affix, n - 1);
-      counted.add(rolled.id);
-    }
+export function matchedAffixIds(gear: Gear, target: TargetSet): ReadonlySet<string> {
+  const left = targetUsage(target);
+  const matched = new Set<string>();
+  for (const rolled of gear.affixes) {
+    const n = left.get(rolled.affix) ?? 0;
+    if (n <= 0) continue;
+    left.set(rolled.affix, n - 1);
+    matched.add(rolled.id);
   }
-  return counted;
+  return matched;
 }
 
 /** How one target 词条 stands across the worn set. */
