@@ -21,5 +21,80 @@ serde.workspace = true
 serde_json.workspace = true
 terminal-colorsaurus = "1.0.3"
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = "warn"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = [
+  "NSArray",
+  "NSAttributedString",
+  "NSCharacterSet",
+  "NSData",
+  "NSDate",
+  "NSDictionary",
+  "NSGeometry",
+  "NSIndexSet",
+  "NSNotification",
+  "NSObject",
+  "NSProcessInfo",
+  "NSRange",
+  "NSSet",
+  "NSString",
+  "NSTimer",
+  "NSURL",
+  "NSUserDefaults",
+] }
+objc2-app-kit = { version = "0.3", features = [
+  "NSAlert",
+  "NSAppearance",
+  "NSApplication",
+  "NSAttributedString",
+  "NSBezierPath",
+  "NSBox",
+  "NSButton",
+  "NSButtonCell",
+  "NSCell",
+  "NSClipView",
+  "NSColor",
+  "NSControl",
+  "NSCursor",
+  "NSEvent",
+  "NSFont",
+  "NSGraphicsContext",
+  "NSImage",
+  "NSImageView",
+  "NSMenu",
+  "NSMenuItem",
+  "NSOpenPanel",
+  "NSPanel",
+  "NSParagraphStyle",
+  "NSPasteboard",
+  "NSPopUpButton",
+  "NSProgressIndicator",
+  "NSResponder",
+  "NSScrollView",
+  "NSSearchField",
+  "NSSegmentedControl",
+  "NSSplitView",
+  "NSStringDrawing",
+  "NSTableCellView",
+  "NSTableColumn",
+  "NSTableHeaderView",
+  "NSTableView",
+  "NSText",
+  "NSTextContainer",
+  "NSTextField",
+  "NSTextFieldCell",
+  "NSTextStorage",
+  "NSTextView",
+  "NSToolbar",
+  "NSToolbarItem",
+  "NSView",
+  "NSVisualEffectView",
+  "NSWindow",
+  "NSWorkspace",
+] }
