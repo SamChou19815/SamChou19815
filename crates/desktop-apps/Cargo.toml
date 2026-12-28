@@ -1,0 +1,27 @@
+[package]
+name = "sam-desktop"
+version = "0.1.0"
+description = "Native macOS desktop apps for In-Canada, Budget, and Random Small Apps (pure Rust)"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+iced.workspace = true
+image.workspace = true
+sam-desktop-core = { path = "../desktop-core" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+muda.workspace = true
+objc2 = { version = "0.6", features = ["std"] }
+objc2-foundation = "0.3"
+objc2-app-kit = { version = "0.3", features = ["std", "block2", "objc2-core-foundation"] }
+
+[lints]
+workspace = true
