@@ -1,0 +1,4930 @@
+[
+  {
+    "build": "bellstrike-umbra",
+    "label": "preset",
+    "overrides": {},
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1399.6419999999998
+    },
+    "expected": 70862.84718075655
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1034.5179999999998
+    },
+    "expected": 69084.53737321564
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 4866.362999999999
+    },
+    "expected": 77778.02321681436
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 3596.877
+    },
+    "expected": 62169.361337157825
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 58.879999999999995
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 43.52
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 430.445
+    },
+    "expected": 70312.29231973583
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 318.15500000000003
+    },
+    "expected": 69635.09223423635
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 861.925
+    },
+    "expected": 71678.89885734601
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 637.0749999999999
+    },
+    "expected": 68268.48569662613
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 34.04
+    },
+    "expected": 70247.26402173769
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 25.16
+    },
+    "expected": 69700.12053223448
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 30.359999999999996
+    },
+    "expected": 69996.7197745128
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 22.439999999999998
+    },
+    "expected": 69950.66477945939
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 30.359999999999996
+    },
+    "expected": 70031.6166896346
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 22.439999999999998
+    },
+    "expected": 69915.7678643376
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 146.625
+    },
+    "expected": 70244.20836830985
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 108.375
+    },
+    "expected": 67674.30550073402
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 109.71
+    },
+    "expected": 70256.0734992515
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 81.09
+    },
+    "expected": 68548.33944078904
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 82.33999999999999
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 60.85999999999999
+    },
+    "expected": 67049.93654388518
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 5.289999999999999
+    },
+    "expected": 70100.83853103261
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 3.9099999999999997
+    },
+    "expected": 69846.5460229396
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 2.6449999999999996
+    },
+    "expected": 70157.7245350385
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 1.9549999999999998
+    },
+    "expected": 69789.66001893363
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.sword",
+    "overrides": {
+      "weaponBonus.sword": 0.0851
+    },
+    "expected": 70174.00805127392
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.sword",
+    "overrides": {
+      "weaponBonus.sword": 0.0629
+    },
+    "expected": 69773.37650269829
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.spear",
+    "overrides": {
+      "weaponBonus.spear": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.spear",
+    "overrides": {
+      "weaponBonus.spear": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.08739999999999999
+    },
+    "expected": 70319.93479082714
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.06459999999999999
+    },
+    "expected": 69627.44976314505
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.na",
+    "overrides": {
+      "weaponBonus.na": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "weaponBonus.na",
+    "overrides": {
+      "weaponBonus.na": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.swordQ",
+    "overrides": {
+      "tuningBonus.swordQ": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.swordQ",
+    "overrides": {
+      "tuningBonus.swordQ": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.swordWave",
+    "overrides": {
+      "tuningBonus.swordWave": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.swordWave",
+    "overrides": {
+      "tuningBonus.swordWave": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.swordR",
+    "overrides": {
+      "tuningBonus.swordR": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.swordR",
+    "overrides": {
+      "tuningBonus.swordR": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.bleed",
+    "overrides": {
+      "tuningBonus.bleed": 0.322
+    },
+    "expected": 71182.8246524366
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.bleed",
+    "overrides": {
+      "tuningBonus.bleed": 0.23800000000000002
+    },
+    "expected": 68764.5599015356
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.spearQ",
+    "overrides": {
+      "tuningBonus.spearQ": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.spearQ",
+    "overrides": {
+      "tuningBonus.spearQ": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.spearR",
+    "overrides": {
+      "tuningBonus.spearR": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "tuningBonus.spearR",
+    "overrides": {
+      "tuningBonus.spearR": 0
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "rangeBonus.closeRange",
+    "overrides": {
+      "rangeBonus.closeRange": 0.023
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "rangeBonus.closeRange",
+    "overrides": {
+      "rangeBonus.closeRange": 0.017
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "rangeBonus.longRange",
+    "overrides": {
+      "rangeBonus.longRange": 0.08625
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-umbra",
+    "label": "rangeBonus.longRange",
+    "overrides": {
+      "rangeBonus.longRange": 0.06375
+    },
+    "expected": 69973.6922769861
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "preset",
+    "overrides": {},
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1385.2899999999997
+    },
+    "expected": 67435.84522794504
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1023.9099999999999
+    },
+    "expected": 66335.77943578055
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 4881.98
+    },
+    "expected": 73778.31047833443
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 3608.4199999999996
+    },
+    "expected": 59993.31418539119
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 58.879999999999995
+    },
+    "expected": 68356.16576700174
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 43.52
+    },
+    "expected": 65415.45889672385
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 430.445
+    },
+    "expected": 67136.16362636382
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 318.15500000000003
+    },
+    "expected": 66635.46103736178
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 861.925
+    },
+    "expected": 68668.87822525397
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 637.0749999999999
+    },
+    "expected": 65102.74643847166
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 34.04
+    },
+    "expected": 67212.2080127797
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 25.16
+    },
+    "expected": 66559.4166509459
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 30.359999999999996
+    },
+    "expected": 66903.47002402102
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 22.439999999999998
+    },
+    "expected": 66868.15463970457
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 30.359999999999996
+    },
+    "expected": 66948.61812183681
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 22.439999999999998
+    },
+    "expected": 66823.00654188877
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 1.1361999999999999
+    },
+    "expected": 67063.3518166087
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 0.8398
+    },
+    "expected": 64693.199695250936
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.43124999999999997
+    },
+    "expected": 67724.25615832278
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.31875
+    },
+    "expected": 65974.16872317439
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.45999999999999996
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.34
+    },
+    "expected": 63683.85724253279
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.052899999999999996
+    },
+    "expected": 66997.64061452859
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.039099999999999996
+    },
+    "expected": 66773.98404919704
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0.026449999999999998
+    },
+    "expected": 67069.92474949927
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0.019549999999999998
+    },
+    "expected": 66701.69991422632
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.sword",
+    "overrides": {
+      "weaponBonus.sword": 0.0851
+    },
+    "expected": 67160.28289835312
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.sword",
+    "overrides": {
+      "weaponBonus.sword": 0.0629
+    },
+    "expected": 66611.34176537252
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.spear",
+    "overrides": {
+      "weaponBonus.spear": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.spear",
+    "overrides": {
+      "weaponBonus.spear": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.na",
+    "overrides": {
+      "weaponBonus.na": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.na",
+    "overrides": {
+      "weaponBonus.na": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.08279999999999998
+    },
+    "expected": 67154.87066352348
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.06119999999999999
+    },
+    "expected": 66616.75400020217
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.08739999999999999
+    },
+    "expected": 67249.4651935892
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.06459999999999999
+    },
+    "expected": 66522.15947013641
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "tuningBonus.swordCharge",
+    "overrides": {
+      "tuningBonus.swordCharge": 0.322
+    },
+    "expected": 68754.06544052195
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "tuningBonus.swordCharge",
+    "overrides": {
+      "tuningBonus.swordCharge": 0.23800000000000002
+    },
+    "expected": 65017.55922320368
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "generalBonus.common",
+    "overrides": {
+      "generalBonus.common": 0.33464999999999995
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "generalBonus.common",
+    "overrides": {
+      "generalBonus.common": 0.24735
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0.1725
+    },
+    "expected": 67442.1715882621
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0.1275
+    },
+    "expected": 66329.45307546353
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "jiuqiangLayers",
+    "overrides": {
+      "jiuqiangLayers": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "bellstrike-splendor",
+    "label": "jiuqiangLayers",
+    "overrides": {
+      "jiuqiangLayers": 0
+    },
+    "expected": 66885.81233186282
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "preset",
+    "overrides": {},
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1741.56
+    },
+    "expected": 70698.37603775882
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1287.24
+    },
+    "expected": 67167.27673681172
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 4608.625
+    },
+    "expected": 75448.86122198387
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 3406.375
+    },
+    "expected": 62416.791552586656
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 64.74499999999999
+    },
+    "expected": 70656.8354374205
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 47.855
+    },
+    "expected": 67208.81733715003
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 413.99999999999994
+    },
+    "expected": 69380.90645527958
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 306
+    },
+    "expected": 68484.74631929098
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 829.15
+    },
+    "expected": 70180.67584808927
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 612.85
+    },
+    "expected": 67684.97692648126
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 27.14
+    },
+    "expected": 69163.47844670966
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 20.060000000000002
+    },
+    "expected": 68702.17432786085
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0.1357
+    },
+    "expected": 69163.47844670968
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0.10029999999999999
+    },
+    "expected": 68702.17432786085
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 30.359999999999996
+    },
+    "expected": 68965.6855922715
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 22.439999999999998
+    },
+    "expected": 68899.967182299
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 30.359999999999996
+    },
+    "expected": 68978.51740776407
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 22.439999999999998
+    },
+    "expected": 68887.13536680644
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 1.1361999999999999
+    },
+    "expected": 69374.88872708162
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 0.8398
+    },
+    "expected": 63473.356490800245
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.8555999999999999
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.6324
+    },
+    "expected": 65684.48820682087
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.24609999999999999
+    },
+    "expected": 69101.78333547545
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.18189999999999998
+    },
+    "expected": 67915.5580741225
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.052899999999999996
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.039099999999999996
+    },
+    "expected": 68845.27823929876
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.umbrella",
+    "overrides": {
+      "weaponBonus.umbrella": 0.0851
+    },
+    "expected": 69201.76369122477
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.umbrella",
+    "overrides": {
+      "weaponBonus.umbrella": 0.0629
+    },
+    "expected": 68663.88908334578
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.fan",
+    "overrides": {
+      "weaponBonus.fan": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.fan",
+    "overrides": {
+      "weaponBonus.fan": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.na",
+    "overrides": {
+      "weaponBonus.na": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.na",
+    "overrides": {
+      "weaponBonus.na": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.08279999999999998
+    },
+    "expected": 69250.39938529025
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.06119999999999999
+    },
+    "expected": 68615.2533892803
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.08739999999999999
+    },
+    "expected": 69379.73796849161
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.06459999999999999
+    },
+    "expected": 68485.9148060789
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "tuningBonus.umbrellaCharge",
+    "overrides": {
+      "tuningBonus.umbrellaCharge": 0.322
+    },
+    "expected": 70203.32366803338
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "tuningBonus.umbrellaCharge",
+    "overrides": {
+      "tuningBonus.umbrellaCharge": 0.23800000000000002
+    },
+    "expected": 67662.32910653719
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "generalBonus.common",
+    "overrides": {
+      "generalBonus.common": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "generalBonus.common",
+    "overrides": {
+      "generalBonus.common": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "silkbind-jade",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 68932.82638728528
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "preset",
+    "overrides": {},
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1905.78
+    },
+    "expected": 78902.70675290286
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1408.62
+    },
+    "expected": 74037.04493892677
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 4653.014999999999
+    },
+    "expected": 83158.03694386901
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 3439.185
+    },
+    "expected": 69781.7147479606
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 58.879999999999995
+    },
+    "expected": 78114.60443081902
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 43.52
+    },
+    "expected": 74825.14726101058
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0.0322
+    },
+    "expected": 76685.80498221736
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0.023799999999999998
+    },
+    "expected": 76253.94670961221
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 463.3349999999999
+    },
+    "expected": 77161.17790337827
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 342.465
+    },
+    "expected": 75778.57378845135
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 829.15
+    },
+    "expected": 77863.51533266091
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 612.85
+    },
+    "expected": 75076.23635916873
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 34.04
+    },
+    "expected": 76793.84077322575
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 25.16
+    },
+    "expected": 76145.91091860383
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0.1357
+    },
+    "expected": 76735.10323624291
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0.10029999999999999
+    },
+    "expected": 76204.64845558672
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 30.359999999999996
+    },
+    "expected": 76515.17337462425
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 22.439999999999998
+    },
+    "expected": 76424.57831720535
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 30.359999999999996
+    },
+    "expected": 76520.9050864836
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 22.439999999999998
+    },
+    "expected": 76418.84660534601
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 1.15
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 0.85
+    },
+    "expected": 69548.20765985997
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.9154
+    },
+    "expected": 76567.212889859
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.6766
+    },
+    "expected": 73564.36508418125
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.11844999999999999
+    },
+    "expected": 76909.55574868155
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.08754999999999999
+    },
+    "expected": 76030.19594314805
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.umbrella",
+    "overrides": {
+      "weaponBonus.umbrella": 0.0851
+    },
+    "expected": 76773.99824011371
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.umbrella",
+    "overrides": {
+      "weaponBonus.umbrella": 0.0629
+    },
+    "expected": 76165.75345171592
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.ropeDart",
+    "overrides": {
+      "weaponBonus.ropeDart": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.ropeDart",
+    "overrides": {
+      "weaponBonus.ropeDart": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.na",
+    "overrides": {
+      "weaponBonus.na": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.na",
+    "overrides": {
+      "weaponBonus.na": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.08279999999999998
+    },
+    "expected": 76790.64388802508
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.06119999999999999
+    },
+    "expected": 76149.10780380454
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.08739999999999999
+    },
+    "expected": 76915.55971069164
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.06459999999999999
+    },
+    "expected": 76024.191981138
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.umbrellaQDingyin",
+    "overrides": {
+      "weaponBonus.umbrellaQDingyin": 0.322
+    },
+    "expected": 77823.95160572317
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "weaponBonus.umbrellaQDingyin",
+    "overrides": {
+      "weaponBonus.umbrellaQDingyin": 0.23800000000000002
+    },
+    "expected": 75115.80008610646
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "xiaoyinBonus.melee",
+    "overrides": {
+      "xiaoyinBonus.melee": 0.023
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "xiaoyinBonus.melee",
+    "overrides": {
+      "xiaoyinBonus.melee": 0.017
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "xiaoyinBonus.ranged",
+    "overrides": {
+      "xiaoyinBonus.ranged": 0.22999999999999998
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "xiaoyinBonus.ranged",
+    "overrides": {
+      "xiaoyinBonus.ranged": 0.17
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-dust",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 76469.87584591482
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "preset",
+    "overrides": {},
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 2047.1149999999998
+    },
+    "expected": 81129.07723262416
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1513.0849999999998
+    },
+    "expected": 76127.4532777598
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 4653.014999999999
+    },
+    "expected": 85225.70837821015
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 3439.185
+    },
+    "expected": 72030.82213217381
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 58.879999999999995
+    },
+    "expected": 80305.32074761635
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 43.52
+    },
+    "expected": 76951.20976276761
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 413.99999999999994
+    },
+    "expected": 79326.81376938513
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 306
+    },
+    "expected": 77929.71674099883
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 829.15
+    },
+    "expected": 80252.3216409632
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 612.85
+    },
+    "expected": 77004.20886942076
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 27.14
+    },
+    "expected": 78924.75260105457
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 20.060000000000002
+    },
+    "expected": 78331.77790932948
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0.1357
+    },
+    "expected": 78919.22402815541
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0.10029999999999999
+    },
+    "expected": 78337.30648222858
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 30.359999999999996
+    },
+    "expected": 78679.49214623283
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 22.439999999999998
+    },
+    "expected": 78577.03836415116
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 30.359999999999996
+    },
+    "expected": 78687.73139747269
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 22.439999999999998
+    },
+    "expected": 78568.7991129113
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 1.15
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 0.85
+    },
+    "expected": 71385.97154603507
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.88205
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.65195
+    },
+    "expected": 74354.26013918895
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.11844999999999999
+    },
+    "expected": 78586.4653592633
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.08754999999999999
+    },
+    "expected": 78195.17569378701
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.15295
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.11305
+    },
+    "expected": 77981.72900605098
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "weaponBonus.fist",
+    "overrides": {
+      "weaponBonus.fist": 0.0851
+    },
+    "expected": 78959.24660744703
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "weaponBonus.fist",
+    "overrides": {
+      "weaponBonus.fist": 0.0629
+    },
+    "expected": 78297.28390293696
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "weaponBonus.ropeDart",
+    "overrides": {
+      "weaponBonus.ropeDart": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "weaponBonus.ropeDart",
+    "overrides": {
+      "weaponBonus.ropeDart": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.08279999999999998
+    },
+    "expected": 78993.39464109365
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.06119999999999999
+    },
+    "expected": 78263.13586929037
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.08739999999999999
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.06459999999999999
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "skillBonus.singleTarget",
+    "overrides": {
+      "skillBonus.singleTarget": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "skillBonus.aoe",
+    "overrides": {
+      "skillBonus.aoe": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "generalBonus.general",
+    "overrides": {
+      "generalBonus.general": 0.33464999999999995
+    },
+    "expected": 80497.02552500667
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "generalBonus.general",
+    "overrides": {
+      "generalBonus.general": 0.24735
+    },
+    "expected": 76759.50498537732
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 78628.265255192
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "generalBonus.fistCharge",
+    "overrides": {
+      "generalBonus.fistCharge": 0.322
+    },
+    "expected": 79915.39317232561
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "generalBonus.fistCharge",
+    "overrides": {
+      "generalBonus.fistCharge": 0.23800000000000002
+    },
+    "expected": 77341.13733805837
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "fistExpectation",
+    "overrides": {
+      "fistExpectation": 0.575
+    },
+    "expected": 88638.80659331554
+  },
+  {
+    "build": "bamboocut-kite",
+    "label": "fistExpectation",
+    "overrides": {
+      "fistExpectation": 0.425
+    },
+    "expected": 68617.72391706843
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "preset",
+    "overrides": {},
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1698.0899999999997
+    },
+    "expected": 64987.281670430304
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1255.11
+    },
+    "expected": 61536.2726966159
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 4698.554999999999
+    },
+    "expected": 69561.72343721103
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 3472.845
+    },
+    "expected": 56961.83092983519
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 58.879999999999995
+    },
+    "expected": 64749.83379083543
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 43.52
+    },
+    "expected": 61773.720576210784
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 463.3349999999999
+    },
+    "expected": 63758.93860507221
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 342.465
+    },
+    "expected": 62764.61576197399
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 829.15
+    },
+    "expected": 64434.78028096319
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 612.85
+    },
+    "expected": 62088.77408608302
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 34.04
+    },
+    "expected": 63503.65928809914
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 25.16
+    },
+    "expected": 63019.89507894708
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0.1357
+    },
+    "expected": 63462.08722773674
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0.10029999999999999
+    },
+    "expected": 63061.46713930949
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 30.359999999999996
+    },
+    "expected": 63294.35365790606
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 22.439999999999998
+    },
+    "expected": 63229.200709140154
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 30.359999999999996
+    },
+    "expected": 63304.727643679034
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 22.439999999999998
+    },
+    "expected": 63218.82672336718
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 1.1361999999999999
+    },
+    "expected": 63708.795931551314
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 0.8398
+    },
+    "expected": 57741.0956453747
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.759
+    },
+    "expected": 63731.227625240266
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.561
+    },
+    "expected": 60178.3740990557
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.22194999999999998
+    },
+    "expected": 63447.193594281904
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.16405
+    },
+    "expected": 62330.85080985747
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.052899999999999996
+    },
+    "expected": 63319.31041657675
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.039099999999999996
+    },
+    "expected": 63046.873332181465
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.scratchDamageBonus",
+    "overrides": {
+      "panelAttributes.scratchDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.scratchDamageBonus",
+    "overrides": {
+      "panelAttributes.scratchDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.critDamageBonus",
+    "overrides": {
+      "panelAttributes.critDamageBonus": 0.6658499999999999
+    },
+    "expected": 65450.32491951323
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.critDamageBonus",
+    "overrides": {
+      "panelAttributes.critDamageBonus": 0.49215
+    },
+    "expected": 61073.22944753298
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.affDamageBonus",
+    "overrides": {
+      "panelAttributes.affDamageBonus": 0.40249999999999997
+    },
+    "expected": 63746.30538709569
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.affDamageBonus",
+    "overrides": {
+      "panelAttributes.affDamageBonus": 0.2975
+    },
+    "expected": 62777.24897995051
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.dotDamageBonus",
+    "overrides": {
+      "panelAttributes.dotDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.dotDamageBonus",
+    "overrides": {
+      "panelAttributes.dotDamageBonus": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.fixedDamageBonus",
+    "overrides": {
+      "panelAttributes.fixedDamageBonus": 0.08337499999999999
+    },
+    "expected": 63284.538180620126
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "panelAttributes.fixedDamageBonus",
+    "overrides": {
+      "panelAttributes.fixedDamageBonus": 0.06162499999999999
+    },
+    "expected": 63239.01618642606
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "weaponBonus.dualBlade",
+    "overrides": {
+      "weaponBonus.dualBlade": 0.0851
+    },
+    "expected": 63393.73129004278
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "weaponBonus.dualBlade",
+    "overrides": {
+      "weaponBonus.dualBlade": 0.0629
+    },
+    "expected": 63129.823077003406
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "weaponBonus.ropeDart",
+    "overrides": {
+      "weaponBonus.ropeDart": 0.0851
+    },
+    "expected": 63418.74588134358
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "weaponBonus.ropeDart",
+    "overrides": {
+      "weaponBonus.ropeDart": 0.0629
+    },
+    "expected": 63104.808485702626
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.08279999999999998
+    },
+    "expected": 63542.89126342163
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.06119999999999999
+    },
+    "expected": 62980.66310362456
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.08739999999999999
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.06459999999999999
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "generalBonus.general",
+    "overrides": {
+      "generalBonus.general": 0.33464999999999995
+    },
+    "expected": 64755.50499223289
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "generalBonus.general",
+    "overrides": {
+      "generalBonus.general": 0.24735
+    },
+    "expected": 61768.04937481332
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 63261.7771835231
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "generalBonus.dingyin",
+    "overrides": {
+      "generalBonus.dingyin": 0.322
+    },
+    "expected": 64351.192339491565
+  },
+  {
+    "build": "bamboocut-wind",
+    "label": "generalBonus.dingyin",
+    "overrides": {
+      "generalBonus.dingyin": 0.23800000000000002
+    },
+    "expected": 62172.362027554635
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "preset",
+    "overrides": {},
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1814.2399999999998
+    },
+    "expected": 69993.61048509066
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1340.9599999999998
+    },
+    "expected": 66560.24693859187
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 4890.605
+    },
+    "expected": 73965.96830619358
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 3614.7949999999996
+    },
+    "expected": 62587.88911748896
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 58.879999999999995
+    },
+    "expected": 69697.79096986928
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 43.52
+    },
+    "expected": 66856.06645381324
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 49.334999999999994
+    },
+    "expected": 68320.31300249175
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 36.464999999999996
+    },
+    "expected": 68233.54442119079
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0.034499999999999996
+    },
+    "expected": 68278.1923319573
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0.0255
+    },
+    "expected": 68275.66509172523
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 429.29499999999996
+    },
+    "expected": 68860.44900988365
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 317.305
+    },
+    "expected": 67693.40841379887
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 859.6249999999999
+    },
+    "expected": 69714.70283629131
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 635.375
+    },
+    "expected": 66839.15458739124
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 34.04
+    },
+    "expected": 68616.73011473875
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 25.16
+    },
+    "expected": 67937.12730894379
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0.1357
+    },
+    "expected": 68555.12129295924
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0.10029999999999999
+    },
+    "expected": 67998.7361307233
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 30.359999999999996
+    },
+    "expected": 68318.19561746226
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 22.439999999999998
+    },
+    "expected": 68235.66180622025
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 30.359999999999996
+    },
+    "expected": 68327.70762406265
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 22.439999999999998
+    },
+    "expected": 68226.14979961989
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 1.13505
+    },
+    "expected": 68690.65407306702
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 0.83895
+    },
+    "expected": 63565.23334803571
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.62445
+    },
+    "expected": 69052.91515094624
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.46155
+    },
+    "expected": 65247.155092399895
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.1725
+    },
+    "expected": 68912.86449447663
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.1275
+    },
+    "expected": 67588.53861158754
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.052899999999999996
+    },
+    "expected": 68533.59461698729
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.039099999999999996
+    },
+    "expected": 68020.26280669523
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.scratchDamageBonus",
+    "overrides": {
+      "panelAttributes.scratchDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.scratchDamageBonus",
+    "overrides": {
+      "panelAttributes.scratchDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.critDamageBonus",
+    "overrides": {
+      "panelAttributes.critDamageBonus": 0.6256
+    },
+    "expected": 70450.0978816125
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.critDamageBonus",
+    "overrides": {
+      "panelAttributes.critDamageBonus": 0.46240000000000003
+    },
+    "expected": 66103.75954207002
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.affDamageBonus",
+    "overrides": {
+      "panelAttributes.affDamageBonus": 0.40249999999999997
+    },
+    "expected": 68650.14823272366
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.affDamageBonus",
+    "overrides": {
+      "panelAttributes.affDamageBonus": 0.2975
+    },
+    "expected": 67903.70919095888
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.dotDamageBonus",
+    "overrides": {
+      "panelAttributes.dotDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.dotDamageBonus",
+    "overrides": {
+      "panelAttributes.dotDamageBonus": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.fixedDamageBonus",
+    "overrides": {
+      "panelAttributes.fixedDamageBonus": 0.08337499999999999
+    },
+    "expected": 68358.08771328354
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "panelAttributes.fixedDamageBonus",
+    "overrides": {
+      "panelAttributes.fixedDamageBonus": 0.06162499999999999
+    },
+    "expected": 68195.76971039899
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "weaponBonus.modao",
+    "overrides": {
+      "weaponBonus.modao": 0.0851
+    },
+    "expected": 68621.83976868224
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "weaponBonus.modao",
+    "overrides": {
+      "weaponBonus.modao": 0.0629
+    },
+    "expected": 67932.01765500028
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "weaponBonus.qiang",
+    "overrides": {
+      "weaponBonus.qiang": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "weaponBonus.qiang",
+    "overrides": {
+      "weaponBonus.qiang": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.08279999999999998
+    },
+    "expected": 68619.45198403705
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.06119999999999999
+    },
+    "expected": 67934.40543964549
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.08739999999999999
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.06459999999999999
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "generalBonus.general",
+    "overrides": {
+      "generalBonus.general": 0.24264999999999998
+    },
+    "expected": 69368.20510943174
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "generalBonus.general",
+    "overrides": {
+      "generalBonus.general": 0.17934999999999998
+    },
+    "expected": 67185.65231425078
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 68276.92871184126
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "generalBonus.dingyin",
+    "overrides": {
+      "generalBonus.dingyin": 0.322
+    },
+    "expected": 70364.01930874767
+  },
+  {
+    "build": "stonesplit-might",
+    "label": "generalBonus.dingyin",
+    "overrides": {
+      "generalBonus.dingyin": 0.23800000000000002
+    },
+    "expected": 66189.83811493487
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "preset",
+    "overrides": {},
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "buffs.tieyishuhun",
+    "overrides": {
+      "buffs.tieyishuhun": 0.092
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "buffs.tieyishuhun",
+    "overrides": {
+      "buffs.tieyishuhun": 0.068
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1957.0699999999997
+    },
+    "expected": 67097.06901726425
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.physicalAttackMin",
+    "overrides": {
+      "panelAttributes.physicalAttackMin": 1446.53
+    },
+    "expected": 62924.589970182074
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 4653.014999999999
+    },
+    "expected": 70252.87781693404
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.physicalAttackMax",
+    "overrides": {
+      "panelAttributes.physicalAttackMax": 3439.185
+    },
+    "expected": 59768.78117051228
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 58.879999999999995
+    },
+    "expected": 66309.51205578369
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.physicalPenetration",
+    "overrides": {
+      "panelAttributes.physicalPenetration": 43.52
+    },
+    "expected": 63712.14693166262
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.physicalDamageBonus",
+    "overrides": {
+      "panelAttributes.physicalDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.bellstrikeAttackMin",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMin": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.bellstrikeAttackMax",
+    "overrides": {
+      "panelAttributes.bellstrikeAttackMax": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.bellstrikePenetration",
+    "overrides": {
+      "panelAttributes.bellstrikePenetration": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.bellstrikeDamageBonus",
+    "overrides": {
+      "panelAttributes.bellstrikeDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 430.445
+    },
+    "expected": 65679.2928579538
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.stonesplitAttackMin",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMin": 318.15500000000003
+    },
+    "expected": 64342.366129492504
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 861.925
+    },
+    "expected": 66423.69254520038
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.stonesplitAttackMax",
+    "overrides": {
+      "panelAttributes.stonesplitAttackMax": 637.0749999999999
+    },
+    "expected": 63597.96644224595
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 34.04
+    },
+    "expected": 65319.20341891088
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.stonesplitPenetration",
+    "overrides": {
+      "panelAttributes.stonesplitPenetration": 25.16
+    },
+    "expected": 64702.45556853543
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0.1357
+    },
+    "expected": 65282.81052308281
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.stonesplitDamageBonus",
+    "overrides": {
+      "panelAttributes.stonesplitDamageBonus": 0.10029999999999999
+    },
+    "expected": 64738.848464363524
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.qiansiAttackMin",
+    "overrides": {
+      "panelAttributes.qiansiAttackMin": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.qiansiAttackMax",
+    "overrides": {
+      "panelAttributes.qiansiAttackMax": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.qiansiPenetration",
+    "overrides": {
+      "panelAttributes.qiansiPenetration": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.qiansiDamageBonus",
+    "overrides": {
+      "panelAttributes.qiansiDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.pozhuAttackMin",
+    "overrides": {
+      "panelAttributes.pozhuAttackMin": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.pozhuAttackMax",
+    "overrides": {
+      "panelAttributes.pozhuAttackMax": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.pozhuPenetration",
+    "overrides": {
+      "panelAttributes.pozhuPenetration": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.pozhuDamageBonus",
+    "overrides": {
+      "panelAttributes.pozhuDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 30.359999999999996
+    },
+    "expected": 65057.977323847896
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.wuxiangAttackMin",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMin": 22.439999999999998
+    },
+    "expected": 64963.68166359841
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 30.359999999999996
+    },
+    "expected": 65060.59545043964
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.wuxiangAttackMax",
+    "overrides": {
+      "panelAttributes.wuxiangAttackMax": 22.439999999999998
+    },
+    "expected": 64961.0635370067
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.wuxiangPenetration",
+    "overrides": {
+      "panelAttributes.wuxiangPenetration": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 1.13505
+    },
+    "expected": 65218.81559382419
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.precisionRate",
+    "overrides": {
+      "panelAttributes.precisionRate": 0.83895
+    },
+    "expected": 62642.18779218799
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.9038999999999999
+    },
+    "expected": 65186.70174250239
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.criticalRate",
+    "overrides": {
+      "panelAttributes.criticalRate": 0.6681
+    },
+    "expected": 63529.73391293247
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.11844999999999999
+    },
+    "expected": 65199.597171217196
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.affinityRate",
+    "overrides": {
+      "panelAttributes.affinityRate": 0.08754999999999999
+    },
+    "expected": 64822.06181622911
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.10579999999999999
+    },
+    "expected": 65184.18928180553
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.directCriticalRate",
+    "overrides": {
+      "panelAttributes.directCriticalRate": 0.07819999999999999
+    },
+    "expected": 64837.46970564078
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.directAffinityRate",
+    "overrides": {
+      "panelAttributes.directAffinityRate": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.scratchDamageBonus",
+    "overrides": {
+      "panelAttributes.scratchDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.scratchDamageBonus",
+    "overrides": {
+      "panelAttributes.scratchDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.critDamageBonus",
+    "overrides": {
+      "panelAttributes.critDamageBonus": 0.736
+    },
+    "expected": 67974.79840362263
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.critDamageBonus",
+    "overrides": {
+      "panelAttributes.critDamageBonus": 0.544
+    },
+    "expected": 62046.86058382366
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.affDamageBonus",
+    "overrides": {
+      "panelAttributes.affDamageBonus": 0.40249999999999997
+    },
+    "expected": 65113.65568535052
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.affDamageBonus",
+    "overrides": {
+      "panelAttributes.affDamageBonus": 0.2975
+    },
+    "expected": 64908.00330209581
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.dotDamageBonus",
+    "overrides": {
+      "panelAttributes.dotDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.dotDamageBonus",
+    "overrides": {
+      "panelAttributes.dotDamageBonus": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.fixedDamageBonus",
+    "overrides": {
+      "panelAttributes.fixedDamageBonus": 0.08337499999999999
+    },
+    "expected": 65071.12303983239
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "panelAttributes.fixedDamageBonus",
+    "overrides": {
+      "panelAttributes.fixedDamageBonus": 0.06162499999999999
+    },
+    "expected": 64950.53594761391
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "weaponBonus.modao",
+    "overrides": {
+      "weaponBonus.modao": 0.0851
+    },
+    "expected": 65238.39070238271
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "weaponBonus.modao",
+    "overrides": {
+      "weaponBonus.modao": 0.0629
+    },
+    "expected": 64783.26828506361
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "weaponBonus.hengdao",
+    "overrides": {
+      "weaponBonus.hengdao": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "weaponBonus.hengdao",
+    "overrides": {
+      "weaponBonus.hengdao": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.08279999999999998
+    },
+    "expected": 65334.43612909552
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "weaponBonus.allWeapon",
+    "overrides": {
+      "weaponBonus.allWeapon": 0.06119999999999999
+    },
+    "expected": 64687.222858350775
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.08739999999999999
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "weaponBonus.boss",
+    "overrides": {
+      "weaponBonus.boss": 0.06459999999999999
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "generalBonus.general",
+    "overrides": {
+      "generalBonus.general": 0.42665
+    },
+    "expected": 67092.28734745715
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "generalBonus.general",
+    "overrides": {
+      "generalBonus.general": 0.31534999999999996
+    },
+    "expected": 62929.371639989164
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "generalBonus.charge",
+    "overrides": {
+      "generalBonus.charge": 0
+    },
+    "expected": 65010.82949372316
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "generalBonus.dingyin",
+    "overrides": {
+      "generalBonus.dingyin": 0.322
+    },
+    "expected": 66315.81555496146
+  },
+  {
+    "build": "stonesplit-scale",
+    "label": "generalBonus.dingyin",
+    "overrides": {
+      "generalBonus.dingyin": 0.23800000000000002
+    },
+    "expected": 63705.84343248484
+  }
+]

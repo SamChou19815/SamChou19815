@@ -1,0 +1,61 @@
+{
+  "defaultBuildId": "stonesplit-scale",
+  "builds": [
+    {
+      "id": "bellstrike-umbra",
+      "name": "鸣金影",
+      "baselineKey": "mingjinying",
+      "mainWeapon": "sword",
+      "rawRates": true
+    },
+    {
+      "id": "bellstrike-splendor",
+      "name": "鸣金虹",
+      "baselineKey": "mingjinhong",
+      "mainWeapon": "sword",
+      "rawRates": false
+    },
+    {
+      "id": "silkbind-jade",
+      "name": "牵丝玉",
+      "baselineKey": "qiansiyu",
+      "mainWeapon": "umbrella",
+      "rawRates": false
+    },
+    {
+      "id": "bamboocut-dust",
+      "name": "破竹尘",
+      "baselineKey": "pozhuchen",
+      "mainWeapon": "umbrella",
+      "rawRates": false
+    },
+    {
+      "id": "bamboocut-kite",
+      "name": "破竹鸢",
+      "baselineKey": "pozhuyuan",
+      "mainWeapon": "fist",
+      "rawRates": false
+    },
+    {
+      "id": "bamboocut-wind",
+      "name": "破竹风",
+      "baselineKey": "pozhufeng",
+      "mainWeapon": "dualBlade",
+      "rawRates": false
+    },
+    {
+      "id": "stonesplit-might",
+      "name": "裂石威",
+      "baselineKey": "lieshiwei",
+      "mainWeapon": "modao",
+      "rawRates": false
+    },
+    {
+      "id": "stonesplit-scale",
+      "name": "裂石钧",
+      "baselineKey": "lieshijun",
+      "mainWeapon": "modao",
+      "rawRates": false
+    }
+  ]
+}

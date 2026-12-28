@@ -1,0 +1,62 @@
+use { ChartData } from "./types.contract"
+
+component VectorChart(data: ChartData, label: string, testId: string):
+  view:
+    column width="100%" gap=6:
+      if data.has_data:
+        row width="100%" align-items="start" gap=8:
+          column width="4.5rem" height=240 justify-content="space-between" box-sizing="border-box":
+            for yl in data.y_labels key=yl.id:
+              text yl.text font="-exact-caption1" color="-exact-secondary-label" text-align="end"
+          column flex=1 min-width=0 gap=4:
+            svg width="100%" height=240 viewBox="0 0 1000 240" aria-label=label testId=testId:
+              line x1=8 y1=12 x2=992 y2=12 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
+              line x1=8 y1=120 x2=992 y2=120 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
+              line x1=8 y1=228 x2=992 y2=228 stroke="#d1d5db" stroke-width=1
+              for r in data.rects key=r.id:
+                rect x=r.x y=r.y width=r.w height=r.h fill=r.fill
+              for p in data.polys key=p.id:
+                polyline points=p.points
+                  stroke=p.stroke
+                  stroke-width=p.width
+                  fill=p.fill
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+            row width="100%" justify-content="space-between":
+              for xl in data.x_labels key=xl.id:
+                text xl.text font="-exact-caption1" color="-exact-secondary-label"
+      else:
+        text "No data in this range" font="-exact-caption1" color="-exact-secondary-label"
+      if data.legend.length > 0:
+        row width="100%" flex-wrap="wrap" gap=16 padding-top=4:
+          for lg in data.legend key=lg.label:
+            row align-items="center" gap=6:
+              column width=10 height=10 background-color=lg.color
+              text lg.label font="-exact-caption1"
+              if lg.value_text != "":
+                text lg.value_text font="-exact-caption1" color="-exact-secondary-label"
+
+component DonutChart(data: ChartData, label: string, testId: string):
+  view:
+    if data.has_data:
+      row width="100%" align-items="center" gap=20:
+        column width=200 height=200 position="relative":
+          svg width="100%" height="100%" viewBox="0 0 220 220" aria-label=label testId=testId:
+            for s in data.slices key=s.id:
+              path d=s.d fill=s.fill
+          column position="absolute" inset=0 align-items="center" justify-content="center":
+            text data.summary font-size=14 font-weight=600 text-align="center"
+        column flex=1 min-width=0 gap=8:
+          for lg in data.legend.slice(0, 12) key=lg.label:
+            column width="100%" gap=3:
+              row width="100%" align-items="center" gap=8:
+                column width=10 height=10 background-color=lg.color
+                text lg.label flex=1
+                  font="-exact-caption1"
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                  white-space="nowrap"
+                text lg.value_text font="-exact-caption1" color="-exact-secondary-label"
+              progress value=lg.share aria-label=lg.label
+    else:
+      text "No data in this range" font="-exact-caption1" color="-exact-secondary-label"

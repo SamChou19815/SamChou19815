@@ -1,0 +1,63 @@
+component SignInPrompt:
+  inject:
+    doSignIn: action(string, string)
+    signInBusy: bool
+    authProblem: string
+  state email = ""
+  state password = ""
+  action typeEmail(v: string):
+    email = v
+  action typePassword(v: string):
+    password = v
+  action submit:
+    if email.trim() != "" && password != "" && !signInBusy:
+      doSignIn(email.trim(), password)
+  view:
+    column flex=1 height="100%" align-items="center" justify-content="center" padding=32:
+      column width="21.25rem" gap=12:
+        row width="100%" justify-content="center":
+          image "symbol:lock" font="-exact-large-title"
+            color="-exact-secondary-label"
+            aria-label="Sign in"
+        text "Sign in to Sam Apps" role="heading"
+          font="-exact-title2"
+          text-align="center"
+          testId="login-title"
+        text "Use your Sam account. The session is stored on this Mac." color="-exact-secondary-label"
+          text-align="center"
+        input type="email"
+          value=email
+          input=typeEmail
+          placeholder="Email"
+          aria-label="Email"
+          testId="auth-email"
+          -exact-smart-quotes=false
+          -exact-text-replacement=false
+        input type="password"
+          value=password
+          input=typePassword
+          submit=submit
+          placeholder="Password"
+          aria-label="Password"
+          testId="auth-password"
+        row width="100%" justify-content="center" gap=10:
+          button "Sign In" press=submit
+            buttonStyle="bordered-prominent"
+            disabled=(signInBusy || email.trim() == "" || password == "")
+            testId="auth-submit"
+          if signInBusy:
+            progress aria-label="Signing in"
+        if authProblem != "":
+          text authProblem color="-exact-system-red" role="alert" testId="auth-problem"
+
+component KV(label: string, value: string):
+  view:
+    row width="100%"
+      align-items="center"
+      justify-content="space-between"
+      gap=16
+      padding-top=4
+      padding-bottom=4
+      box-sizing="border-box"
+      text label color="-exact-secondary-label"
+      text value text-align="end"

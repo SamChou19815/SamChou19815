@@ -1,0 +1,28 @@
+{
+  "name": "Sam Apps",
+  "app": {
+    "id": "com.developersam.sam-apps",
+    "name": "Sam Apps"
+  },
+  "icons": [
+    {
+      "src": "assets/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "grants": ["net.fetch https://yrklwvnpkqhmhsmmaele.supabase.co", "clipboard.write"],
+  "host": {
+    "macos": {
+      "minimumOS": "14.0",
+      "window": {
+        "width": 1280,
+        "height": 820,
+        "minWidth": 1060,
+        "minHeight": 680
+      }
+    }
+  },
+  "start_url": "/in-canada"
+}
