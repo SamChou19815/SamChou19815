@@ -1,0 +1,100 @@
+name: sam-apps release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "sam-apps/**"
+      - ".github/workflows/sam-apps-release.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sam-apps-release
+  cancel-in-progress: true
+
+env:
+  EXACT_COMMIT: a3e4fd0c73d78437bf506eb22d84ecf904a943af
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rust-src,rustfmt,clippy
+          rustup default 1.100.1
+      - name: Cache Cargo and Exact build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/exact-target
+          key: exact-macos-${{ env.EXACT_COMMIT }}
+          restore-keys: |
+            exact-macos-
+      - name: Install Exact from pinned commit
+        env:
+          CARGO_TARGET_DIR: /Users/runner/exact-target
+        run: |
+          git clone --no-checkout --filter=blob:none https://github.com/expo/exact.git "$HOME/exact-sdk"
+          git -C "$HOME/exact-sdk" checkout --detach "$EXACT_COMMIT"
+          cd "$HOME/exact-sdk"
+          bun install --frozen-lockfile
+          cargo install --locked --path cli --force
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/exact" --version
+      - name: Check and test app
+        run: |
+          cd "$GITHUB_WORKSPACE/sam-apps"
+          mkdir -p .exact
+          ln -sfn "$HOME/exact-sdk" .exact/checkout
+          SAM_APPS_TEST_MODE=1 exact check macos --strict
+          SAM_APPS_TEST_MODE=1 exact test
+      - name: Build signed release bundle
+        run: |
+          unset DEVELOPER_DIR
+          cd "$GITHUB_WORKSPACE/sam-apps"
+          mkdir -p .exact
+          ln -sfn "$HOME/exact-sdk" .exact/checkout
+          exact build macos --release --version 1.0.0 --build-number "$(date +%s)" --out "$RUNNER_TEMP/sam-apps-release"
+      - name: Package app zip
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/sam-apps/dist"
+          ditto -c -k --keepParent "$RUNNER_TEMP/sam-apps-release/SamApps.app" "$GITHUB_WORKSPACE/sam-apps/dist/SamApps.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sam-apps-macos
+          path: sam-apps/dist/SamApps.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sam-apps-macos
+          path: dist
+      - name: Write commit stamp
+        run: printf '%s\n' "$GITHUB_SHA" > dist/commit.txt
+      - name: Publish rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete sam-apps-latest --cleanup-tag --yes || true
+          gh release create sam-apps-latest dist/SamApps.zip dist/commit.txt \
+            --title "Sam Apps latest" \
+            --notes "Rolling build from ${GITHUB_SHA}" \
+            --target "${GITHUB_SHA}" \
+            --latest=false
