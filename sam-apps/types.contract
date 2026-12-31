@@ -479,3 +479,11 @@ type MassEdit = {
   market: string = "",
   rate: string = "",
 }
+
+type ViewportSize = {
+  width: number = 1280,
+}
+
+type PageInfo = {
+  platform: string = "web",
+}

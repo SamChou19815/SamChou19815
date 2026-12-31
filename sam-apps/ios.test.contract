@@ -1,0 +1,151 @@
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/auth/v1/token?grant_type=password" method POST with 200 { "access_token": "tok1", "refresh_token": "ref1", "expires_in": 36000, "user": { "id": "u-owner", "email": "sam@developersam.com" } }
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method GET with 200 [{ "user_id": "u-owner", "missing_days": "2025-06-01\n2025-06-02 (d)", "pr_date": "2026-01-01", "updated_at": "2026-12-30T10:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method POST with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method GET with 200 [{ "id": "e1", "user_id": "u-owner", "name": "Lunch", "category": "Dining", "amount": 25, "date": "2026-12-05", "notes": "work lunch", "created_at": "2026-12-05T12:00:00Z" }, { "id": "e2", "user_id": "u-owner", "name": "Rent", "category": "Rent", "amount": 1500, "date": "2026-12-06", "notes": null, "created_at": "2026-12-06T12:00:00Z" }, { "id": "e3", "user_id": "u-owner", "name": "Book", "category": "Dining", "amount": 30, "date": "2026-12-08", "notes": null, "created_at": "2026-12-08T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method GET with 200 [{ "id": "i1", "user_id": "u-owner", "name": "Salary", "source": "Employer", "amount": 5000, "date": "2026-12-01", "notes": null, "created_at": "2026-12-01T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method GET with 200 [{ "id": "inv-1", "user_id": "u-owner", "name": "SP500 ETF", "type": "ETF", "currency": "CAD", "total_cost": 10000, "total_market_value": 12000, "exchange_rate": 1, "updated_at": "2026-12-20T12:00:00Z", "created_at": "2026-12-20T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method POST with 200 [{ "id": "inv-new" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method GET with 200 [{ "id": "s-1", "user_id": "u-owner", "investment_id": "inv-1", "total_cost": 10000, "total_market_value": 12000, "exchange_rate": 1, "recorded_at": "2026-12-20T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method GET with 200 [{ "user_id": "u-owner", "app_id": "wwm-gear-tracker", "data": { "version": 5, "activeSetId": "set-1", "sets": [{ "id": "set-1", "name": "默认配装", "target": { "主武器": ["最大外功攻击"] }, "worn": ["g1"], "dps": { "build": "stonesplit-scale", "level": 100, "panels": { } } }], "gears": [{ "id": "g1", "name": "入门长剑", "slot": "主武器", "affixCount": 2, "affixes": [{ "id": "a1", "affix": "最大外功攻击", "value": "100" }, { "id": "a2", "affix": "劲", "value": "20" }] }, { "id": "g2", "name": "备用长剑", "slot": "主武器", "affixCount": 1, "affixes": [{ "id": "a3", "affix": "会心率", "value": "5" }] }] } }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method POST with 200 ""
+
+test "iOS launches on In-Canada tab root without a spurious Back stack":
+  at "/"
+  resize 393x852
+  expect state nav.tab == "inCanada"
+  expect tree has "nav-in-canada"
+  expect tree has "nav-budget"
+  expect tree has "nav-small-apps"
+  expect tree has "login-title"
+
+test "iOS bottom tabs switch between apps and keep section switching instant":
+  at "/in-canada"
+  resize 393x852
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  expect text "nav-ic-travel" == "Travel Days"
+  tap "nav-budget"
+  clock settle
+  expect state nav.tab == "budget"
+  expect text "kpi-income" == "$5,000.00"
+  expect text "nav-b-dash" == "Summary"
+  tap "nav-b-expenses"
+  clock settle
+  expect text "nav-b-dash" == "Summary"
+  expect tree has "exp-name-e1"
+  expect tree has "exp-search"
+  tap "nav-budget"
+  clock settle
+
+test "iOS expense sheet opens with Cancel and Done and saves":
+  at "/budget"
+  resize 393x852
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-b-expenses"
+  clock settle
+  tap "exp-add-btn"
+  clock settle
+  expect tree has "exp-form-save"
+  type "exp-name" "Taxi"
+  type "exp-category" "Travel"
+  type "exp-amount" "42"
+  tap "exp-form-save"
+  clock settle
+  expect fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method POST times == 1
+  expect tree missing "exp-form-save"
+  tap "exp-add-btn"
+  clock settle
+  back
+  clock settle
+  expect tree missing "exp-form-save"
+
+test "iOS snapshot and mass snapshot sheets fit and close with Back":
+  at "/budget"
+  resize 393x852
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-b-investments"
+  clock settle
+  tap "snap-add-btn"
+  clock settle
+  expect tree has "snap-form-save"
+  back
+  clock settle
+  expect tree missing "snap-form-save"
+  tap "mass-snapshot-btn"
+  clock settle
+  expect tree has "mass-save-btn"
+  expect tree has "mass-market-inv-1"
+  back
+  clock settle
+  expect tree missing "mass-save-btn"
+
+test "iOS gear screens, compare and target sheet work on narrow width":
+  at "/small-apps"
+  resize 390x844
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  clock settle
+  expect state nav.tab == "smallApps"
+  expect tree has "gear-name-g1"
+  tap "gear-add-btn"
+  clock settle
+  expect tree has "gear-form-save"
+  type "gear-name-input" "测试剑"
+  tap "gear-add-affix"
+  clock data
+  tap "gear-form-save"
+  clock settle
+  tap "gt-tab-compare"
+  clock settle
+  tap "target-btn-主武器"
+  clock settle
+  expect tree has "target-done"
+  tap "target-done"
+  clock settle
+  tap "nav-sa-json"
+  clock settle
+  expect tree has "json-valid"
+
+test "iOS In-Canada travel editor saves from bottom bar and width switch updates layout":
+  at "/in-canada"
+  resize 393x852
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-ic-travel"
+  clock settle
+  type "travel-input" "2025-06-01"
+  tap "ic-save"
+  clock settle
+  expect text "ic-status" == "Travel log saved"
+  resize 1280x820
+  tap "nav-ic-overview"
+  clock settle
+  expect tree has "calendar-heading"
