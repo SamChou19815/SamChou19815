@@ -249,8 +249,7 @@ jobs:
             exit 0
           fi
           cd "$GITHUB_WORKSPACE/sam-apps"
-          npx -y appdrop@0.14.1 dist-ios/SamApps.ipa --update "$APPDROP_UPDATE_URL" --json > "$RUNNER_TEMP/appdrop.json"
-          jq '{id, url, version, shortVersion, revision, bundleId}' "$RUNNER_TEMP/appdrop.json"
+          node appdrop-publish.mjs dist-ios/SamApps.ipa --update "$APPDROP_UPDATE_URL"
           echo "### Sam Apps on iPhone" >> "$GITHUB_STEP_SUMMARY"
           echo "Install / update link: ${{ vars.APPDROP_SHARE_URL }}" >> "$GITHUB_STEP_SUMMARY"
 

@@ -45,5 +45,5 @@ cp -R "$APP_BUNDLE" "$STAGE/Payload/"
 echo "Built $OUT_DIR/SamApps.ipa"
 
 if [ -n "${APPDROP_UPDATE_URL:-}" ]; then
-  npx -y appdrop@0.14.1 "$OUT_DIR/SamApps.ipa" --update "$APPDROP_UPDATE_URL" --json
+  node appdrop-publish.mjs "$OUT_DIR/SamApps.ipa" --update "$APPDROP_UPDATE_URL"
 fi
