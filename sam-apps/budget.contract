@@ -1,6 +1,6 @@
 use {
   BudgetOverview, ExpenseRow, IncomeRow, InvestmentRow, SnapshotRow, ChoiceOption, SaveReply,
-  BudgetEditItem, BulkPreview, FireInputs, FireResult, McResultView, BudgetCharts, ChartData, MassEdit, ViewportSize,
+  BudgetEditItem, BulkPreview, FireInputs, FireResult, McResultView, BudgetCharts, ChartData, MassEdit, ViewportSize, ExpenseFormData, IncomeFormData, InvestmentFormData, SnapshotFormData,
 } from "./types.contract"
 use { SignInPrompt, FieldBox } from "./shared.contract"
 use { VectorChart, DonutChart } from "./charts.contract"
@@ -14,6 +14,9 @@ component BudgetScreen(section: string):
     budgetTick: number
     bumpBudget: action()
     setBulkSelection: action(string, string)
+    optExp: ExpenseRow[20]
+    optInc: IncomeRow[20]
+    saveNotice: string
   state rangeKey = "12m"
   state customStart = ""
   state customEnd = ""
@@ -27,6 +30,7 @@ component BudgetScreen(section: string):
   state pendingDeleteIds: string[] = []
   state pendingDeleteKind = ""
   state statusNote = ""
+  state hiddenIds: string[5000] = []
   state monthlyView = "table"
   state chartsTick = 0
   resource viewport = exactViewport() as shape ViewportSize
@@ -34,18 +38,21 @@ component BudgetScreen(section: string):
   resource charts = budgetCharts(rangeKey, customStart, customEnd, budgetTick + chartsTick) when signedIn && budgetOk as shape BudgetCharts
   derive narrow = viewport.width < 800
   derive budgetTitle = section == "expenses" ? "Expenses" : section == "income" ? "Income" : section == "investments" ? "Investments" : section == "fire" ? "FIRE" : "Budget"
-  derive expRows = budget.expenses.slice(0, 5000).filter(r => (expCat == "" || r.category == expCat) && (expQuery == "" || r.name.toLowerCase().includes(expQuery.toLowerCase()) || r.category.toLowerCase().includes(expQuery.toLowerCase()) || r.notes.toLowerCase().includes(expQuery.toLowerCase())))
+  derive expRows = optExp.concat(budget.expenses.slice(0, 5000)).filter(r => !hiddenIds.includes(r.id) && (expCat == "" || r.category == expCat) && (expQuery == "" || r.name.toLowerCase().includes(expQuery.toLowerCase()) || r.category.toLowerCase().includes(expQuery.toLowerCase()) || r.notes.toLowerCase().includes(expQuery.toLowerCase())))
   derive expCats = budget.exp_categories
-  derive incRows = budget.incomes.slice(0, 5000).filter(r => (incSource == "" || r.source == incSource) && (incQuery == "" || r.name.toLowerCase().includes(incQuery.toLowerCase()) || r.source.toLowerCase().includes(incQuery.toLowerCase()) || r.notes.toLowerCase().includes(incQuery.toLowerCase())))
+  derive incRows = optInc.concat(budget.incomes.slice(0, 5000)).filter(r => !hiddenIds.includes(r.id) && (incSource == "" || r.source == incSource) && (incQuery == "" || r.name.toLowerCase().includes(incQuery.toLowerCase()) || r.source.toLowerCase().includes(incQuery.toLowerCase()) || r.notes.toLowerCase().includes(incQuery.toLowerCase())))
   derive incSources = budget.inc_sources
-  derive invRows = budget.investments
-  derive snapRows = budget.snapshots.slice(0, 5000).filter(s => selectedInv.length != 1 || s.investment_id == (selectedInv.at(0) ?? ""))
+  derive invRows = budget.investments.slice(0, 5000).filter(r => !hiddenIds.includes(r.id))
+  derive snapRows = budget.snapshots.slice(0, 5000).filter(s => !hiddenIds.includes(s.id) && (selectedInv.length != 1 || s.investment_id == (selectedInv.at(0) ?? "")))
   task chartsSync when budget.loaded key=(budget.expense_count + budget.income_count):
     change(bumpChartsTick)
   action bumpChartsTick:
     chartsTick = chartsTick + 1
   mutation reloadMut as shape SaveReply refreshes budget then afterReload
-  mutation deleteMut as shape SaveReply then afterDelete
+  mutation deleteMut as shape SaveReply refreshes budget then afterDelete
+    on failed(e):
+      hiddenIds = []
+      statusNote = e.message
   mutation copyExpMut as shape string then copyTextNow
   mutation copyIncMut as shape string then copyTextNowInc
   mutation copyInvMut as shape string then copyTextNowInv
@@ -54,12 +61,11 @@ component BudgetScreen(section: string):
     statusNote = r.message
   action afterDelete(r: SaveReply):
     statusNote = r.message
+    hiddenIds = []
     pendingDeleteIds = []
     selectedExp = []
     selectedInc = []
     selectedInv = []
-    if r.ok:
-      bumpBudget()
   action copyTextNow(t: string):
     copyText(t)
   action copyTextNowInc(t: string):
@@ -157,7 +163,12 @@ component BudgetScreen(section: string):
     if nextIds.length > 0:
       showModal("confirm-budget-delete")
   action confirmDelete:
-    send deleteMut = deleteRows(pendingDeleteKind, pendingDeleteIds)
+    let ids = pendingDeleteIds
+    let kind = pendingDeleteKind
+    hiddenIds = hiddenIds.concat(ids)
+    pendingDeleteIds = []
+    statusNote = `Deleting ${ids.length} item(s)…`
+    send deleteMut = deleteRows(kind, ids)
   action copyExpMenu:
     if selectedExp.length > 0:
       send copyExpMut = clipboardRows("expense", selectedExp)
@@ -315,22 +326,19 @@ component BudgetScreen(section: string):
                   testId="custom-end"
             if budgetErr != "":
               text budgetErr color="-exact-system-red" role="alert" testId="budget-err"
-            row width="100%" gap=(narrow ? 16 : 24) flex-wrap="wrap" box-sizing="border-box":
-              column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
-                text "Income (range)" color="-exact-secondary-label" font="-exact-caption1"
-                text (budget.loaded ? budget.income_text : "—") font="-exact-title2"
-                  testId="kpi-income"
-              column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
-                text "Expenses (range)" color="-exact-secondary-label" font="-exact-caption1"
-                text (budget.loaded ? budget.expense_text : "—") font="-exact-title2"
-                  testId="kpi-expense"
-              column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
-                text "Net Cash Flow" color="-exact-secondary-label" font="-exact-caption1"
-                text (budget.loaded ? budget.net_text : "—") font="-exact-title2" testId="kpi-net"
-              column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
-                text "Investments (CAD)" color="-exact-secondary-label" font="-exact-caption1"
-                text (budget.loaded ? budget.invested_text : "—") font="-exact-title2"
-                  testId="kpi-invested"
+            row width="100%" gap=(narrow ? 12 : 16) flex-wrap="wrap" box-sizing="border-box":
+              column width=(narrow ? "48%" : "22%") gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+                text (budget.loaded ? budget.income_text : "—") font-size=(narrow ? 20 : 24) font-weight=700 color="-exact-system-blue" max-width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId="kpi-income"
+                text "Income (range)" color="-exact-secondary-label" font="-exact-caption1" text-align="center" width="100%"
+              column width=(narrow ? "48%" : "22%") gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+                text (budget.loaded ? budget.expense_text : "—") font-size=(narrow ? 20 : 24) font-weight=700 color="-exact-system-blue" max-width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId="kpi-expense"
+                text "Expenses (range)" color="-exact-secondary-label" font="-exact-caption1" text-align="center" width="100%"
+              column width=(narrow ? "48%" : "22%") gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+                text (budget.loaded ? budget.net_text : "—") font-size=(narrow ? 20 : 24) font-weight=700 color="-exact-system-blue" max-width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId="kpi-net"
+                text "Net Cash Flow" color="-exact-secondary-label" font="-exact-caption1" text-align="center" width="100%"
+              column width=(narrow ? "48%" : "22%") gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+                text (budget.loaded ? budget.invested_text : "—") font-size=(narrow ? 20 : 24) font-weight=700 color="-exact-system-blue" max-width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId="kpi-invested"
+                text "Investments (CAD)" color="-exact-secondary-label" font="-exact-caption1" text-align="center" width="100%"
 
             hr
             row width="100%" align-items="center" justify-content="space-between" flex-wrap="wrap" gap=10 box-sizing="border-box":
@@ -351,23 +359,24 @@ component BudgetScreen(section: string):
                 testId="chart-monthly"
               )
             else:
-              row width="100%" font="-exact-caption1" color="-exact-secondary-label" box-sizing="border-box":
-                text "Month" flex=1 min-width=0
-                text "Income" width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
-                text "Expenses" width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
-                text "Net" width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
-              for m in budget.months.slice(0, 120) key=m.month:
-                row width="100%" align-items="center" padding-top=3 padding-bottom=3 box-sizing="border-box":
-                  text m.month flex=1 min-width=0 testId=`b-month-${m.month}`
-                  text m.income_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
-                  text m.expense_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
-                  text m.net_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
-              hr
-              row width="100%" align-items="center" font="-exact-headline" box-sizing="border-box":
-                text "Total" flex=1
-                text budget.income_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
-                text budget.expense_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
-                text budget.net_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
+              column width="100%" gap=2 padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+                row width="100%" font="-exact-caption1" color="-exact-secondary-label" box-sizing="border-box":
+                  text "Month" flex=3 min-width=0
+                  text "Income" flex=4 min-width=0 text-align="end"
+                  text "Expenses" flex=4 min-width=0 text-align="end"
+                  text "Net" flex=4 min-width=0 text-align="end"
+                for m in budget.months.slice(0, 120) key=m.month:
+                  row width="100%" align-items="center" padding-top=4 padding-bottom=4 font="-exact-caption1" box-sizing="border-box":
+                    text m.month flex=3 min-width=0 font="-exact-body" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`b-month-${m.month}`
+                    text m.income_text flex=4 min-width=0 text-align="end" color="-exact-system-green" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                    text m.expense_text flex=4 min-width=0 text-align="end" color="-exact-system-red" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                    text m.net_text flex=4 min-width=0 text-align="end" color=(m.net_pos ? "-exact-system-green" : "-exact-system-red") overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                hr
+                row width="100%" align-items="center" font="-exact-headline" box-sizing="border-box":
+                  text "Total" flex=3 min-width=0
+                  text budget.income_text flex=4 min-width=0 text-align="end" font="-exact-caption1" color="-exact-system-green" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                  text budget.expense_text flex=4 min-width=0 text-align="end" font="-exact-caption1" color="-exact-system-red" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                  text budget.net_text flex=4 min-width=0 text-align="end" font="-exact-caption1" color=(budget.net_pos ? "-exact-system-green" : "-exact-system-red") overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
 
             hr
             text "Charts" font="-exact-title2" testId="charts-heading"
@@ -429,30 +438,6 @@ component BudgetScreen(section: string):
                 testId="donut-allocation"
               )
 
-            hr
-            row width="100%" align-items="start" gap=28 box-sizing="border-box":
-              column flex=1 gap=6:
-                text "Expense shares" font="-exact-headline"
-                for c in budget.categories.slice(0, 30) key=c.label:
-                  column width="100%" gap=3:
-                    row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
-                      text c.label flex=1 font="-exact-caption1"
-                      text c.amount_text font="-exact-caption1" color="-exact-secondary-label"
-                    progress value=c.share aria-label=c.label
-              column flex=1 gap=6:
-                text "Income & allocation shares" font="-exact-headline"
-                for s in budget.sources.slice(0, 15) key=s.label:
-                  column width="100%" gap=3:
-                    row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
-                      text s.label flex=1 font="-exact-caption1"
-                      text s.amount_text font="-exact-caption1" color="-exact-secondary-label"
-                    progress value=s.share aria-label=s.label
-                for a in budget.allocations.slice(0, 15) key=a.label:
-                  column width="100%" gap=3:
-                    row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
-                      text a.label flex=1 font="-exact-caption1"
-                      text a.amount_text font="-exact-caption1" color="-exact-secondary-label"
-                    progress value=a.share aria-label=a.label
       elif section == "expenses":
         column flex=1 min-height=0 width="100%":
           row width="100%" align-items="center" gap=8 padding="8 16 4 16" box-sizing="border-box" flex-wrap="wrap":
@@ -461,6 +446,8 @@ component BudgetScreen(section: string):
                 option o.label value=o.value
             button "Bulk Import" press=openBulkExp testId="exp-bulk-btn"
             button "Actions" popovertarget="exp-menu" testId="exp-menu-btn"
+          if statusNote != "" || saveNotice != "":
+            text (saveNotice != "" ? saveNotice : statusNote) font="-exact-caption1" color="-exact-secondary-label" padding="0 16 4 16" width="100%" box-sizing="border-box"
           if selectedExp.length > 0:
             row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box" flex-wrap="wrap":
               text `${selectedExp.length} selected` font="-exact-headline"
@@ -528,6 +515,8 @@ component BudgetScreen(section: string):
             select value=incSource change=pickIncSource aria-label="Filter by source" testId="inc-source-select" max-width="100%":
               for o in incSources key=o.value:
                 option o.label value=o.value
+          if statusNote != "" || saveNotice != "":
+            text (saveNotice != "" ? saveNotice : statusNote) font="-exact-caption1" color="-exact-secondary-label" padding="0 16 4 16" width="100%" box-sizing="border-box"
           if selectedInc.length > 0:
             row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box" flex-wrap="wrap":
               text `${selectedInc.length} selected` font="-exact-headline"
@@ -829,7 +818,7 @@ component BudgetScreen(section: string):
 
 component ExpenseFormSheet(id: string):
   inject:
-    bumpBudget: action()
+    saveExpForm: action(ExpenseFormData)
   resource item = budgetEditItem("expense", id) as shape BudgetEditItem
   resource nameOpts = nameOptions("expense") as shape ChoiceOption[]
   resource catOpts = expenseCategories(0) as shape ChoiceOption[]
@@ -844,7 +833,6 @@ component ExpenseFormSheet(id: string):
   state formErr = ""
   task init when !pending(item) key=(item.name + "|" + item.date + "|" + item.amount + "|" + item.category):
     change(fill)
-  mutation saveExp as shape SaveReply then done
   mutation pairCatMut as shape string then afterPairCat
     on failed(e):
       formErr = e.message
@@ -857,11 +845,6 @@ component ExpenseFormSheet(id: string):
     amount = item.amount
     date = item.date
     notes = item.notes
-  action done(r: SaveReply):
-    formErr = r.message
-    if r.ok:
-      bumpBudget()
-      nav = back(nav)
   action afterPairCat(t: string):
     if t != "":
       category = t
@@ -889,14 +872,15 @@ component ExpenseFormSheet(id: string):
   action cancel:
     nav = back(nav)
   action submit:
-    send saveExp = saveExpense(id, name, category, amount, date, notes)
+    saveExpForm(ExpenseFormData(id=id, name=name, category=category, amount=amount, date=date, notes=notes))
+    nav = back(nav)
   view:
     column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text (id == "" ? "Add Expense" : "Edit Expense") role="heading"
         button press=submit
-          disabled=(pending(saveExp) || name.trim() == "")
+          disabled=(name.trim() == "")
           -exact-button-role="confirm"
           testId="exp-form-save"
       list listStyle="inset-grouped" flex=1 min-height=0:
@@ -953,7 +937,7 @@ component ExpenseFormSheet(id: string):
 
 component IncomeFormSheet(id: string):
   inject:
-    bumpBudget: action()
+    saveIncForm: action(IncomeFormData)
   resource item = budgetEditItem("income", id) as shape BudgetEditItem
   resource nameOpts = nameOptions("income") as shape ChoiceOption[]
   resource srcOpts = incomeSources(0) as shape ChoiceOption[]
@@ -968,7 +952,6 @@ component IncomeFormSheet(id: string):
   state formErr = ""
   task init when !pending(item) key=(item.name + "|" + item.date + "|" + item.amount + "|" + item.source):
     change(fill)
-  mutation saveInc as shape SaveReply then done
   mutation pairSrcMut as shape string then afterPairSrc
     on failed(e):
       formErr = e.message
@@ -981,11 +964,6 @@ component IncomeFormSheet(id: string):
     amount = item.amount
     date = item.date
     notes = item.notes
-  action done(r: SaveReply):
-    formErr = r.message
-    if r.ok:
-      bumpBudget()
-      nav = back(nav)
   action afterPairSrc(t: string):
     if t != "":
       source = t
@@ -1013,14 +991,15 @@ component IncomeFormSheet(id: string):
   action cancel:
     nav = back(nav)
   action submit:
-    send saveInc = saveIncome(id, name, source, amount, date, notes)
+    saveIncForm(IncomeFormData(id=id, name=name, source=source, amount=amount, date=date, notes=notes))
+    nav = back(nav)
   view:
     column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text (id == "" ? "Add Income" : "Edit Income") role="heading"
         button press=submit
-          disabled=(pending(saveInc) || name.trim() == "")
+          disabled=(name.trim() == "")
           -exact-button-role="confirm"
           testId="inc-form-save"
       list listStyle="inset-grouped" flex=1 min-height=0:
@@ -1070,7 +1049,7 @@ component IncomeFormSheet(id: string):
 
 component InvestmentFormSheet(id: string):
   inject:
-    bumpBudget: action()
+    saveInvForm: action(InvestmentFormData)
   resource item = budgetEditItem("investment", id) as shape BudgetEditItem
   state name = ""
   state kind = ""
@@ -1081,7 +1060,6 @@ component InvestmentFormSheet(id: string):
   state formErr = ""
   task init when !pending(item) key=(item.name + "|" + item.kind + "|" + item.market):
     change(fill)
-  mutation saveInv as shape SaveReply then done
   action fill:
     name = item.name
     kind = item.kind
@@ -1089,11 +1067,6 @@ component InvestmentFormSheet(id: string):
     cost = item.cost
     market = item.market
     rate = item.rate
-  action done(r: SaveReply):
-    formErr = r.message
-    if r.ok:
-      bumpBudget()
-      nav = back(nav)
   action setName(v: string):
     name = v
   action setKind(v: string):
@@ -1109,14 +1082,15 @@ component InvestmentFormSheet(id: string):
   action cancel:
     nav = back(nav)
   action submit:
-    send saveInv = saveInvestment(id, name, kind, currency, cost, market, rate)
+    saveInvForm(InvestmentFormData(id=id, name=name, kind=kind, currency=currency, cost=cost, market=market, rate=rate))
+    nav = back(nav)
   view:
     column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text (id == "" ? "Add Investment" : "Edit Investment") role="heading"
         button press=submit
-          disabled=(pending(saveInv) || name.trim() == "")
+          disabled=(name.trim() == "")
           -exact-button-role="confirm"
           testId="inv-form-save"
       list listStyle="inset-grouped" flex=1 min-height=0:
@@ -1164,7 +1138,7 @@ component InvestmentFormSheet(id: string):
 
 component SnapshotFormSheet(invId: string):
   inject:
-    bumpBudget: action()
+    saveSnapForm: action(SnapshotFormData)
   resource invOpts = investmentOptions(0) as shape ChoiceOption[]
   state investmentId = ""
   state cost = ""
@@ -1173,14 +1147,8 @@ component SnapshotFormSheet(invId: string):
   state formErr = ""
   task snapInit when !pending(invOpts) key=invOpts.length:
     change(fill)
-  mutation saveSnap as shape SaveReply then done
   action fill:
     investmentId = invId != "" ? invId : (invOpts.at(0)?.value ?? "")
-  action done(r: SaveReply):
-    formErr = r.message
-    if r.ok:
-      bumpBudget()
-      nav = back(nav)
   action setInv(v: string):
     investmentId = v
   action setCost(v: string):
@@ -1192,14 +1160,15 @@ component SnapshotFormSheet(invId: string):
   action cancel:
     nav = back(nav)
   action submit:
-    send saveSnap = saveSnapshot(investmentId, cost, market, rate, "")
+    saveSnapForm(SnapshotFormData(invId=investmentId, cost=cost, market=market, rate=rate))
+    nav = back(nav)
   view:
     column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text "Record Snapshot" role="heading"
         button press=submit
-          disabled=(pending(saveSnap) || investmentId == "")
+          disabled=(investmentId == "")
           -exact-button-role="confirm"
           testId="snap-form-save"
       list listStyle="inset-grouped" flex=1 min-height=0:

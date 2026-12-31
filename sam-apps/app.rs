@@ -1,4 +1,5 @@
 mod budget_api;
+mod build_info;
 mod charts_api;
 mod gear_api;
 mod in_canada_api;
@@ -23,7 +24,8 @@ exact_app::export!(App:
     renameGearSet, setGearBuild, setGearLevel, toggleGearWorn, setGearWorn, setGearsWornMany, saveGearItem, deleteGears,
     targetAddAffix, targetRemoveAt, targetAffixList, setPanelField, resetPanels,
     slotOptions, slotOnlyOptions, buildOptions, levelOptions, affixOptions, saveGearDoc, slotGroups, targetFromWorn, duplicateGearSet, moveGearSet,
-    loadSmallAppJson, validateJsonText, formatJsonText, saveSmallAppJson
+    loadSmallAppJson, validateJsonText, formatJsonText, saveSmallAppJson,
+    buildStatus, saveGithubToken, clearGithubToken
 );
 
 #[derive(Default)]
@@ -33,6 +35,7 @@ struct App {
     gear_doc: State<Option<WwmDocument>>,
     gear_dirty: State<bool>,
     gear_rev: State<f64>,
+    build_token: State<Option<String>>,
 }
 
 impl App {
@@ -382,5 +385,17 @@ impl App {
 
     async fn save_small_app_json(&self, app_id: String, text: String) -> Result<SaveReply, Error> {
         json_api::save_small_app_json(&self.session, &app_id, &text).await
+    }
+
+    async fn build_status(&self, tick: f64) -> Result<BuildStatus, Error> {
+        build_info::load_status(&self.build_token, tick).await
+    }
+
+    async fn save_github_token(&self, token: String) -> Result<SaveReply, Error> {
+        Ok(build_info::save_token(token, &self.build_token))
+    }
+
+    async fn clear_github_token(&self) -> Result<SaveReply, Error> {
+        Ok(build_info::clear_token(&self.build_token))
     }
 }

@@ -1,0 +1,58 @@
+answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/releases/tags/sam-apps-latest" method GET with 200 { "tag_name": "sam-apps-latest", "name": "Sam Apps latest", "published_at": "2026-12-31T16:41:32Z", "body": "Rolling build from 2222222222222222222222222222222222222222.", "html_url": "https://github.com/SamChou19815/SamChou19815/releases/tag/sam-apps-latest" }
+answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/releases/tags/sam-apps-ios-latest" method GET with 200 { "tag_name": "sam-apps-ios-latest", "name": "Sam Apps iOS latest", "published_at": "2026-12-31T16:41:32Z", "body": "Unsigned iOS build from 2222222222222222222222222222222222222222.", "html_url": "https://github.com/SamChou19815/SamChou19815/releases/tag/sam-apps-ios-latest" }
+answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/compare/" method GET with 200 { "status": "behind", "behind_by": 3, "ahead_by": 0, "total_commits": 3 }
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/auth/v1/token?grant_type=password" method POST with 200 { "access_token": "tok1", "refresh_token": "ref1", "expires_in": 36000, "user": { "id": "u-owner", "email": "sam@developersam.com" } }
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method GET with 200 [{ "user_id": "u-owner", "missing_days": "2025-06-01\n2025-06-02 (d)", "pr_date": "2026-01-01", "updated_at": "2026-12-30T10:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method POST with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method GET with 200 [{ "id": "e1", "user_id": "u-owner", "name": "Lunch", "category": "Dining", "amount": 25, "date": "2026-12-05", "notes": "work lunch", "created_at": "2026-12-05T12:00:00Z" }, { "id": "e2", "user_id": "u-owner", "name": "Rent", "category": "Rent", "amount": 1500, "date": "2026-12-06", "notes": null, "created_at": "2026-12-06T12:00:00Z" }, { "id": "e3", "user_id": "u-owner", "name": "Book", "category": "Dining", "amount": 30, "date": "2026-12-08", "notes": null, "created_at": "2026-12-08T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method GET with 200 [{ "id": "i1", "user_id": "u-owner", "name": "Salary", "source": "Employer", "amount": 5000, "date": "2026-12-01", "notes": null, "created_at": "2026-12-01T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method GET with 200 [{ "id": "inv-1", "user_id": "u-owner", "name": "SP500 ETF", "type": "ETF", "currency": "CAD", "total_cost": 10000, "total_market_value": 12000, "exchange_rate": 1, "updated_at": "2026-12-20T12:00:00Z", "created_at": "2026-12-20T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method POST with 200 [{ "id": "inv-new" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method GET with 200 [{ "id": "s-1", "user_id": "u-owner", "investment_id": "inv-1", "total_cost": 10000, "total_market_value": 12000, "exchange_rate": 1, "recorded_at": "2026-12-20T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method GET with 200 [{ "user_id": "u-owner", "app_id": "wwm-gear-tracker", "data": { "version": 5, "activeSetId": "set-1", "sets": [{ "id": "set-1", "name": "默认配装", "target": { "主武器": ["最大外功攻击"] }, "worn": ["g1"], "dps": { "build": "stonesplit-scale", "level": 100, "panels": { } } }], "gears": [{ "id": "g1", "name": "入门长剑", "slot": "主武器", "affixCount": 2, "affixes": [{ "id": "a1", "affix": "最大外功攻击", "value": "100" }, { "id": "a2", "affix": "劲", "value": "20" }] }, { "id": "g2", "name": "备用长剑", "slot": "主武器", "affixCount": 1, "affixes": [{ "id": "a3", "affix": "会心率", "value": "5" }] }] } }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method POST with 200 ""
+
+test "mac sidebar tabs and section controls navigate cleanly":
+  at "/in-canada"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  expect tree has "nav-in-canada"
+  expect tree has "nav-budget"
+  expect tree has "nav-small-apps"
+  expect tree has "nav-build"
+  tap "nav-budget"
+  clock settle
+  expect state nav.tab == "budget"
+  expect text "nav-b-dash" == "Dashboard"
+  expect text "kpi-income" == "$5,000.00"
+  tap "nav-b-expenses"
+  clock settle
+  expect tree has "exp-list"
+  expect tree has "exp-name-e1"
+  tap "nav-small-apps"
+  clock settle
+  expect state nav.tab == "smallApps"
+  expect tree has "gear-name-g1"
+  tap "nav-build"
+  clock settle
+  expect state nav.tab == "build"
+  expect tree has "build-lag-summary"

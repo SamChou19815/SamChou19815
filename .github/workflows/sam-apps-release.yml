@@ -98,12 +98,22 @@ jobs:
           SAM_APPS_TEST_MODE=1 exact check macos --strict
           SAM_APPS_TEST_MODE=1 exact test
           SAM_APPS_TEST_MODE=1 exact test ios.test.contract --target ios
+          SAM_APPS_TEST_MODE=1 exact test mac.test.contract --target macos
+          SAM_APPS_TEST_MODE=1 exact test build.test.contract --target ios --target macos
       - name: Build signed release bundle
         run: |
           unset DEVELOPER_DIR
           cd "$GITHUB_WORKSPACE/sam-apps"
           mkdir -p .exact
           ln -sfn "$HOME/exact-sdk" .exact/checkout
+          node -e '
+            const fs = require("fs");
+            const p = "app.json";
+            const m = JSON.parse(fs.readFileSync(p, "utf8"));
+            m.host.macos.infoPlist = m.host.macos.infoPlist || {};
+            m.host.macos.infoPlist.SamAppsCommit = process.env.GITHUB_SHA;
+            fs.writeFileSync(p, JSON.stringify(m, null, 2) + "\n");
+          '
           exact build macos --release --version 1.0.0 --build-number "$(date +%s)" --out "$RUNNER_TEMP/sam-apps-release"
       - name: Package app zip
         run: |
@@ -209,6 +219,8 @@ jobs:
             const p = "app.json";
             const m = JSON.parse(fs.readFileSync(p, "utf8"));
             m.host.ios.buildNumber = String(Math.floor(Date.now() / 1000));
+            m.host.ios.infoPlist = m.host.ios.infoPlist || {};
+            m.host.ios.infoPlist.SamAppsCommit = process.env.GITHUB_SHA;
             fs.writeFileSync(p, JSON.stringify(m, null, 2) + "\n");
           '
           if ! exact build ios --sdk device --release --unsigned --out "$RUNNER_TEMP/ios-out" --json > "$RUNNER_TEMP/ios-build.json"; then

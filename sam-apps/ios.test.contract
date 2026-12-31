@@ -1,3 +1,6 @@
+answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/releases/tags/sam-apps-latest" method GET with 200 { "tag_name": "sam-apps-latest", "name": "Sam Apps latest", "published_at": "2026-12-31T16:41:32Z", "body": "Rolling build from 2222222222222222222222222222222222222222.", "html_url": "https://github.com/SamChou19815/SamChou19815/releases/tag/sam-apps-latest" }
+answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/releases/tags/sam-apps-ios-latest" method GET with 200 { "tag_name": "sam-apps-ios-latest", "name": "Sam Apps iOS latest", "published_at": "2026-12-31T16:41:32Z", "body": "Unsigned iOS build from 2222222222222222222222222222222222222222.", "html_url": "https://github.com/SamChou19815/SamChou19815/releases/tag/sam-apps-ios-latest" }
+answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/compare/" method GET with 200 { "status": "behind", "behind_by": 3, "ahead_by": 0, "total_commits": 3 }
 answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/auth/v1/token?grant_type=password" method POST with 200 { "access_token": "tok1", "refresh_token": "ref1", "expires_in": 36000, "user": { "id": "u-owner", "email": "sam@developersam.com" } }
 
 answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method GET with 200 [{ "user_id": "u-owner", "missing_days": "2025-06-01\n2025-06-02 (d)", "pr_date": "2026-01-01", "updated_at": "2026-12-30T10:00:00Z" }]
@@ -149,3 +152,40 @@ test "iOS In-Canada travel editor saves from bottom bar and width switch updates
   tap "nav-ic-overview"
   clock settle
   expect tree has "calendar-heading"
+
+test "iOS expense save closes instantly with optimistic row before network replies":
+  at "/budget"
+  resize 393x852
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-b-expenses"
+  clock settle
+  tap "exp-add-btn"
+  clock settle
+  type "exp-name" "Taxi"
+  type "exp-category" "Travel"
+  type "exp-amount" "42"
+  defer send expSaveMut
+  tap "exp-form-save"
+  expect tree missing "exp-form-save"
+  expect text "exp-name-opt-exp" == "Taxi"
+  release send expSaveMut
+  clock settle
+  expect tree missing "exp-name-opt-exp"
+
+test "iOS gear shows web match badges, progress bars and affix stack rows":
+  at "/small-apps"
+  resize 393x852
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  clock settle
+  expect text "gear-badge-g1" == "1/2"
+  expect tree has "gear-bar-g1"
+  expect text "aff-lbl-g1-r0" == "最大外功攻击"
+  tap "gt-tab-compare"
+  clock settle
+  expect tree has "aff-lbl-主武器-r0"
