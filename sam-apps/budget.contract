@@ -1,8 +1,8 @@
 use {
   BudgetOverview, ExpenseRow, IncomeRow, InvestmentRow, SnapshotRow, ChoiceOption, SaveReply,
-  BudgetEditItem, BulkPreview, FireInputs, FireResult, McResultView, BudgetCharts, ChartData, MassEdit,
+  BudgetEditItem, BulkPreview, FireInputs, FireResult, McResultView, BudgetCharts, ChartData, MassEdit, ViewportSize,
 } from "./types.contract"
-use { SignInPrompt } from "./shared.contract"
+use { SignInPrompt, FieldBox } from "./shared.contract"
 use { VectorChart, DonutChart } from "./charts.contract"
 
 fn blankMcView() -> McResultView = McResultView(fan_chart=ChartData())
@@ -29,8 +29,11 @@ component BudgetScreen(section: string):
   state statusNote = ""
   state monthlyView = "table"
   state chartsTick = 0
+  resource viewport = exactViewport() as shape ViewportSize
   resource budget = loadBudget(rangeKey, customStart, customEnd, budgetTick) when signedIn && budgetOk as shape BudgetOverview
   resource charts = budgetCharts(rangeKey, customStart, customEnd, budgetTick + chartsTick) when signedIn && budgetOk as shape BudgetCharts
+  derive narrow = viewport.width < 800
+  derive budgetTitle = section == "expenses" ? "Expenses" : section == "income" ? "Income" : section == "investments" ? "Investments" : section == "fire" ? "FIRE" : "Budget"
   derive expRows = budget.expenses.slice(0, 5000).filter(r => (expCat == "" || r.category == expCat) && (expQuery == "" || r.name.toLowerCase().includes(expQuery.toLowerCase()) || r.category.toLowerCase().includes(expQuery.toLowerCase()) || r.notes.toLowerCase().includes(expQuery.toLowerCase())))
   derive expCats = budget.exp_categories
   derive incRows = budget.incomes.slice(0, 5000).filter(r => (incSource == "" || r.source == incSource) && (incQuery == "" || r.name.toLowerCase().includes(incQuery.toLowerCase()) || r.source.toLowerCase().includes(incQuery.toLowerCase()) || r.notes.toLowerCase().includes(incQuery.toLowerCase())))
@@ -76,6 +79,8 @@ component BudgetScreen(section: string):
     customEnd = v
   action pickMonthlyView(v: string):
     monthlyView = v
+  action showSection(v: string):
+    nav = replace(nav, path("budget", section=v))
   action typeExpQuery(v: string):
     expQuery = v
   action pickExpCat(v: string):
@@ -247,7 +252,7 @@ component BudgetScreen(section: string):
   view:
     column width="100%" height="100%" position="absolute" inset=0 display="flex" flex-direction="column":
       header:
-        text "Budget" role="heading"
+        text budgetTitle role="heading" aria-level=2
         if section == "dashboard":
           select value=rangeKey change=pickRange aria-label="Time range" testId="range-select":
             option "3M" value="3m"
@@ -257,27 +262,25 @@ component BudgetScreen(section: string):
             option "All" value="all"
             option "Custom" value="custom"
         elif section == "expenses":
-          input type="search"
-            value=expQuery
-            input=typeExpQuery
-            aria-label="Search expenses"
-            placeholder="Search expenses"
-            testId="exp-search"
-          button "Add Expense" press=openNewExpense testId="exp-add-btn"
+          input type="search" value=expQuery input=typeExpQuery aria-label="Search expenses" placeholder="Search expenses" testId="exp-search"
+          button press=openNewExpense aria-label="Add expense" testId="exp-add-btn":
+            image "symbol:add"
         elif section == "income":
-          input type="search"
-            value=incQuery
-            input=typeIncQuery
-            aria-label="Search income"
-            placeholder="Search income"
-            testId="inc-search"
-          button "Add Income" press=openNewIncome testId="inc-add-btn"
+          input type="search" value=incQuery input=typeIncQuery aria-label="Search income" placeholder="Search income" testId="inc-search"
+          button press=openNewIncome aria-label="Add income" testId="inc-add-btn":
+            image "symbol:add"
         elif section == "investments":
-          button "Reload" press=reloadBudget disabled=pending(reloadMut) testId="inv-reload"
-          button "Bulk Snapshot" press=openBulkSnap testId="snap-bulk-btn"
-          button "Add Investment" press=openNewInvestment testId="inv-add-btn"
+          button press=openNewInvestment aria-label="Add investment" testId="inv-add-btn":
+            image "symbol:add"
         else:
-          button "Reload Data" press=reloadBudget disabled=pending(reloadMut) testId="fire-reload"
+          button press=reloadBudget disabled=pending(reloadMut) aria-label="Reload FIRE data" testId="fire-reload":
+            image "symbol:refresh"
+      row role="radiogroup" aria-label="Budget views" width="100%" padding="8 12 4 12" box-sizing="border-box" flex-shrink=0:
+        button (narrow ? "Summary" : "Dashboard") role="radio" flex=1 aria-checked=(section == "dashboard") press=showSection("dashboard") testId="nav-b-dash"
+        button "Expenses" role="radio" flex=1 aria-checked=(section == "expenses") press=showSection("expenses") testId="nav-b-expenses"
+        button "Income" role="radio" flex=1 aria-checked=(section == "income") press=showSection("income") testId="nav-b-income"
+        button (narrow ? "Invest" : "Investments") role="radio" flex=1 aria-checked=(section == "investments") press=showSection("investments") testId="nav-b-investments"
+        button "FIRE" role="radio" flex=1 aria-checked=(section == "fire") press=showSection("fire") testId="nav-b-fire"
       if !signedIn:
         SignInPrompt()
       elif !budgetOk:
@@ -285,7 +288,7 @@ component BudgetScreen(section: string):
           text "This account is not on the budget whitelist." color="-exact-secondary-label"
       elif section == "dashboard":
         scroll flex=1 min-height=0 width="100%" testId="b-dash-scroll":
-          column width="100%" padding=20 gap=18 box-sizing="border-box":
+          column width="100%" padding=(narrow ? 16 : 20) gap=(narrow ? 14 : 18) box-sizing="border-box":
             row width="100%" justify-content="space-between" align-items="center" box-sizing="border-box":
               text budget.range_label color="-exact-secondary-label"
                 font="-exact-caption1"
@@ -297,7 +300,7 @@ component BudgetScreen(section: string):
                   disabled=pending(reloadMut)
                   testId="dash-refresh"
             if rangeKey == "custom":
-              row align-items="center" gap=10:
+              row align-items="center" gap=10 flex-wrap="wrap":
                 text "From" font="-exact-caption1" color="-exact-secondary-label"
                 input type="date"
                   value=customStart
@@ -312,33 +315,33 @@ component BudgetScreen(section: string):
                   testId="custom-end"
             if budgetErr != "":
               text budgetErr color="-exact-system-red" role="alert" testId="budget-err"
-            row width="100%" gap=24 box-sizing="border-box":
-              column flex=1 gap=4:
+            row width="100%" gap=(narrow ? 16 : 24) flex-wrap="wrap" box-sizing="border-box":
+              column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                 text "Income (range)" color="-exact-secondary-label" font="-exact-caption1"
                 text (budget.loaded ? budget.income_text : "—") font="-exact-title2"
                   testId="kpi-income"
-              column flex=1 gap=4:
+              column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                 text "Expenses (range)" color="-exact-secondary-label" font="-exact-caption1"
                 text (budget.loaded ? budget.expense_text : "—") font="-exact-title2"
                   testId="kpi-expense"
-              column flex=1 gap=4:
+              column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                 text "Net Cash Flow" color="-exact-secondary-label" font="-exact-caption1"
                 text (budget.loaded ? budget.net_text : "—") font="-exact-title2" testId="kpi-net"
-              column flex=1 gap=4:
+              column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                 text "Investments (CAD)" color="-exact-secondary-label" font="-exact-caption1"
                 text (budget.loaded ? budget.invested_text : "—") font="-exact-title2"
                   testId="kpi-invested"
 
             hr
-            row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
+            row width="100%" align-items="center" justify-content="space-between" flex-wrap="wrap" gap=10 box-sizing="border-box":
               text "Monthly summary" font="-exact-title2" testId="monthly-summary-heading"
-              row role="tablist" aria-label="Monthly summary view":
-                button "Table" role="tab"
-                  aria-selected=(monthlyView == "table")
+              row role="radiogroup" aria-label="Monthly summary view":
+                button "Table" role="radio" flex=1
+                  aria-checked=(monthlyView == "table")
                   press=pickMonthlyView("table")
                   testId="ms-table-tab"
-                button "Chart" role="tab"
-                  aria-selected=(monthlyView == "chart")
+                button "Chart" role="radio" flex=1
+                  aria-checked=(monthlyView == "chart")
                   press=pickMonthlyView("chart")
                   testId="ms-chart-tab"
             if monthlyView == "chart":
@@ -349,22 +352,22 @@ component BudgetScreen(section: string):
               )
             else:
               row width="100%" font="-exact-caption1" color="-exact-secondary-label" box-sizing="border-box":
-                text "Month" flex=1
-                text "Income" width="7.5rem" text-align="end" flex-shrink=0
-                text "Expenses" width="7.5rem" text-align="end" flex-shrink=0
-                text "Net" width="7.5rem" text-align="end" flex-shrink=0
+                text "Month" flex=1 min-width=0
+                text "Income" width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
+                text "Expenses" width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
+                text "Net" width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
               for m in budget.months.slice(0, 120) key=m.month:
                 row width="100%" align-items="center" padding-top=3 padding-bottom=3 box-sizing="border-box":
-                  text m.month flex=1 testId=`b-month-${m.month}`
-                  text m.income_text width="7.5rem" text-align="end" flex-shrink=0
-                  text m.expense_text width="7.5rem" text-align="end" flex-shrink=0
-                  text m.net_text width="7.5rem" text-align="end" flex-shrink=0
+                  text m.month flex=1 min-width=0 testId=`b-month-${m.month}`
+                  text m.income_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
+                  text m.expense_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
+                  text m.net_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
               hr
               row width="100%" align-items="center" font="-exact-headline" box-sizing="border-box":
                 text "Total" flex=1
-                text budget.income_text width="7.5rem" text-align="end" flex-shrink=0
-                text budget.expense_text width="7.5rem" text-align="end" flex-shrink=0
-                text budget.net_text width="7.5rem" text-align="end" flex-shrink=0
+                text budget.income_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
+                text budget.expense_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
+                text budget.net_text width=(narrow ? "5.2rem" : "7.5rem") text-align="end" flex-shrink=0
 
             hr
             text "Charts" font="-exact-title2" testId="charts-heading"
@@ -452,56 +455,62 @@ component BudgetScreen(section: string):
                     progress value=a.share aria-label=a.label
       elif section == "expenses":
         column flex=1 min-height=0 width="100%":
-          row width="100%" align-items="center" gap=8 padding="8 16" box-sizing="border-box":
-            button "Bulk Import" press=openBulkExp testId="exp-bulk-btn"
-            select value=expCat change=pickExpCat aria-label="Filter by category" testId="exp-cat-select":
+          row width="100%" align-items="center" gap=8 padding="8 16 4 16" box-sizing="border-box" flex-wrap="wrap":
+            select value=expCat change=pickExpCat aria-label="Filter by category" testId="exp-cat-select" max-width="100%":
               for o in expCats key=o.value:
                 option o.label value=o.value
+            button "Bulk Import" press=openBulkExp testId="exp-bulk-btn"
             button "Actions" popovertarget="exp-menu" testId="exp-menu-btn"
-            button "Edit" press=openEditExp disabled=(selectedExp.length != 1) testId="exp-edit-btn"
-            text statusNote color="-exact-secondary-label"
-              font="-exact-caption1"
-              flex=1
-              text-align="end"
           if selectedExp.length > 0:
-            row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box":
+            row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box" flex-wrap="wrap":
               text `${selectedExp.length} selected` font="-exact-headline"
               button "Select All Matches" press=selectAllExp testId="exp-select-all"
               button "Clear" press=clearSelExp testId="exp-clear-sel"
               button "Edit Fields" press=bulkEditExp testId="exp-bulk-edit"
               button "Delete Selected" destructive=true press=askDeleteExp testId="exp-bulk-delete"
-          row width="100%" padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
-            text "Date" width="5.5rem" flex-shrink=0
-            text "Name" flex=2 padding-left=8
-            text "Category" width="8rem" flex-shrink=0
-            text "Amount" width="7rem" text-align="end" flex-shrink=0
-            text "Notes" flex=2 padding-left=10
-          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedExp delete=askDeleteExp estimated-item-height=34 testId="exp-list":
+          if !narrow:
+            row width="100%" padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
+              text "Date" width="5.5rem" flex-shrink=0
+              text "Name" flex=2 padding-left=8
+              text "Category" width="8rem" flex-shrink=0
+              text "Amount" width="7rem" text-align="end" flex-shrink=0
+              text "Notes" flex=2 padding-left=10
+          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedExp delete=askDeleteExp estimated-item-height=60 testId="exp-list":
             for r in expRows.slice(0, 5000) key=r.id:
-              row width="100%" height=34 align-items="center" padding="0 16" box-sizing="border-box":
-                text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
-                text r.name testId=`exp-name-${r.id}`
-                  flex=2
-                  min-width=0
-                  padding-left=8
-                  overflow="hidden"
-                  text-overflow="ellipsis"
-                  white-space="nowrap"
-                text r.category width="8rem"
-                  flex-shrink=0
-                  overflow="hidden"
-                  text-overflow="ellipsis"
-                  white-space="nowrap"
-                text r.amount_text width="7rem" text-align="end" flex-shrink=0
-                text r.notes flex=2
-                  padding-left=10
-                  font="-exact-caption1"
-                  color="-exact-secondary-label"
-                  overflow="hidden"
-                  text-overflow="ellipsis"
-                  white-space="nowrap"
+              row width="100%" min-height=(narrow ? 62 : 34) align-items=(narrow ? "start" : "center") padding=(narrow ? "9 16" : "0 16") box-sizing="border-box":
+                if narrow:
+                  column width="100%" gap=3 min-width=0:
+                    row width="100%" align-items="center" gap=8:
+                      text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`exp-name-${r.id}`
+                      text r.amount_text font="-exact-headline" flex-shrink=0
+                    row width="100%" align-items="center" gap=8:
+                      text r.date font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
+                      text r.category font="-exact-caption1" color="-exact-system-blue" flex-shrink=0
+                      text r.notes flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                else:
+                  text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
+                  text r.name testId=`exp-name-${r.id}`
+                    flex=2
+                    min-width=0
+                    padding-left=8
+                    overflow="hidden"
+                    text-overflow="ellipsis"
+                    white-space="nowrap"
+                  text r.category width="8rem"
+                    flex-shrink=0
+                    overflow="hidden"
+                    text-overflow="ellipsis"
+                    white-space="nowrap"
+                  text r.amount_text width="7rem" text-align="end" flex-shrink=0
+                  text r.notes flex=2
+                    padding-left=10
+                    font="-exact-caption1"
+                    color="-exact-secondary-label"
+                    overflow="hidden"
+                    text-overflow="ellipsis"
+                    white-space="nowrap"
           column id="exp-menu" role="menu" popover="auto":
-            button "Edit…" press=openEditExp popovertarget="exp-menu" popovertargetaction="hide"
+            button "Edit…" press=openEditExp testId="exp-edit-btn" popovertarget="exp-menu" popovertargetaction="hide"
             button "Copy Rows (TSV)" press=copyExpMenu
               aria-keyshortcuts="Meta+C"
               popovertarget="exp-menu"
@@ -513,56 +522,62 @@ component BudgetScreen(section: string):
               popovertargetaction="hide"
       elif section == "income":
         column flex=1 min-height=0 width="100%":
-          row width="100%" align-items="center" gap=8 padding="8 16" box-sizing="border-box":
+          row width="100%" align-items="center" gap=8 padding="8 16 4 16" box-sizing="border-box" flex-wrap="wrap":
             button "Bulk Import" press=openBulkInc testId="inc-bulk-btn"
-            select value=incSource change=pickIncSource aria-label="Filter by source" testId="inc-source-select":
+            button "Actions" popovertarget="inc-menu" testId="inc-menu-btn"
+            select value=incSource change=pickIncSource aria-label="Filter by source" testId="inc-source-select" max-width="100%":
               for o in incSources key=o.value:
                 option o.label value=o.value
-            button "Actions" popovertarget="inc-menu" testId="inc-menu-btn"
-            button "Edit" press=openEditInc disabled=(selectedInc.length != 1) testId="inc-edit-btn"
-            text statusNote color="-exact-secondary-label"
-              font="-exact-caption1"
-              flex=1
-              text-align="end"
           if selectedInc.length > 0:
-            row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box":
+            row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box" flex-wrap="wrap":
               text `${selectedInc.length} selected` font="-exact-headline"
               button "Select All Matches" press=selectAllInc testId="inc-select-all"
               button "Clear" press=clearSelInc testId="inc-clear-sel"
               button "Edit Fields" press=bulkEditInc testId="inc-bulk-edit"
               button "Delete Selected" destructive=true press=askDeleteInc testId="inc-bulk-delete"
-          row width="100%" padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
-            text "Date" width="5.5rem" flex-shrink=0
-            text "Name" flex=2 padding-left=8
-            text "Source" width="8rem" flex-shrink=0
-            text "Amount" width="7rem" text-align="end" flex-shrink=0
-            text "Notes" flex=2 padding-left=10
-          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedInc delete=askDeleteInc estimated-item-height=34 testId="inc-list":
+          if !narrow:
+            row width="100%" padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
+              text "Date" width="5.5rem" flex-shrink=0
+              text "Name" flex=2 padding-left=8
+              text "Source" width="8rem" flex-shrink=0
+              text "Amount" width="7rem" text-align="end" flex-shrink=0
+              text "Notes" flex=2 padding-left=10
+          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedInc delete=askDeleteInc estimated-item-height=60 testId="inc-list":
             for r in incRows.slice(0, 5000) key=r.id:
-              row width="100%" height=34 align-items="center" padding="0 16" box-sizing="border-box":
-                text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
-                text r.name testId=`inc-name-${r.id}`
-                  flex=2
-                  min-width=0
-                  padding-left=8
-                  overflow="hidden"
-                  text-overflow="ellipsis"
-                  white-space="nowrap"
-                text r.source width="8rem"
-                  flex-shrink=0
-                  overflow="hidden"
-                  text-overflow="ellipsis"
-                  white-space="nowrap"
-                text r.amount_text width="7rem" text-align="end" flex-shrink=0
-                text r.notes flex=2
-                  padding-left=10
-                  font="-exact-caption1"
-                  color="-exact-secondary-label"
-                  overflow="hidden"
-                  text-overflow="ellipsis"
-                  white-space="nowrap"
+              row width="100%" min-height=(narrow ? 62 : 34) align-items=(narrow ? "start" : "center") padding=(narrow ? "9 16" : "0 16") box-sizing="border-box":
+                if narrow:
+                  column width="100%" gap=3 min-width=0:
+                    row width="100%" align-items="center" gap=8:
+                      text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`inc-name-${r.id}`
+                      text r.amount_text font="-exact-headline" flex-shrink=0
+                    row width="100%" align-items="center" gap=8:
+                      text r.date font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
+                      text r.source font="-exact-caption1" color="-exact-system-blue" flex-shrink=0
+                      text r.notes flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                else:
+                  text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
+                  text r.name testId=`inc-name-${r.id}`
+                    flex=2
+                    min-width=0
+                    padding-left=8
+                    overflow="hidden"
+                    text-overflow="ellipsis"
+                    white-space="nowrap"
+                  text r.source width="8rem"
+                    flex-shrink=0
+                    overflow="hidden"
+                    text-overflow="ellipsis"
+                    white-space="nowrap"
+                  text r.amount_text width="7rem" text-align="end" flex-shrink=0
+                  text r.notes flex=2
+                    padding-left=10
+                    font="-exact-caption1"
+                    color="-exact-secondary-label"
+                    overflow="hidden"
+                    text-overflow="ellipsis"
+                    white-space="nowrap"
           column id="inc-menu" role="menu" popover="auto":
-            button "Edit…" press=openEditInc popovertarget="inc-menu" popovertargetaction="hide"
+            button "Edit…" press=openEditInc testId="inc-edit-btn" popovertarget="inc-menu" popovertargetaction="hide"
             button "Copy Rows (TSV)" press=copyIncMenu
               aria-keyshortcuts="Meta+C"
               popovertarget="inc-menu"
@@ -574,72 +589,90 @@ component BudgetScreen(section: string):
               popovertargetaction="hide"
       elif section == "investments":
         column flex=1 min-height=0 width="100%":
-          row width="100%" align-items="center" gap=8 padding="8 16" box-sizing="border-box":
+          row width="100%" align-items="center" gap=8 padding="8 16 4 16" box-sizing="border-box" flex-wrap="wrap":
             button "Actions" popovertarget="inv-menu" testId="inv-menu-btn"
             button "Edit" press=openEditInv disabled=(selectedInv.length != 1) testId="inv-edit-btn"
-            button "Record Snapshot" press=openNewSnapshot testId="snap-add-btn"
+            button "Snapshot" press=openNewSnapshot testId="snap-add-btn"
             button "Mass Snapshot" press=openMassSnapshot testId="mass-snapshot-btn"
             button "Bulk Import" press=openBulkInv testId="inv-bulk-btn"
-            text `Total: ${budget.invested_text}` color="-exact-secondary-label"
-              font="-exact-caption1"
-              flex=1
-              text-align="end"
-          if selectedInv.length > 0:
-            row width="100%" align-items="center" gap=8 padding="4 16" background-color="-exact-secondary-background" box-sizing="border-box":
-              text `${selectedInv.length} selected` font="-exact-caption1"
-              button "Bulk Edit" press=bulkEditInv testId="inv-bulk-edit"
-              button "Clear" press=clearSelInv
-          row width="100%" gap=8 padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
-            text "Name" flex=1 min-width="5rem"
-            text "Type" width="6.5rem" flex-shrink=0 white-space="nowrap"
-            text "Cur" width="2.75rem" flex-shrink=0
-            text "Cost" width="6.5rem" text-align="end" flex-shrink=0
-            text "Market" width="6.5rem" text-align="end" flex-shrink=0
-            text "FX→CAD" width="4.5rem" text-align="end" flex-shrink=0
-            text "Value CAD" width="7rem" text-align="end" flex-shrink=0
-            text "Updated" width="6rem" text-align="end" flex-shrink=0
-          list virtualized=true listStyle="none" flex=3 min-height=140 bind=selectedInv delete=askDeleteInv estimated-item-height=34 testId="inv-list":
+            button press=reloadBudget disabled=pending(reloadMut) aria-label="Reload investments" testId="inv-reload":
+              image "symbol:refresh"
+          row width="100%" align-items="center" gap=8 padding="0 16 6 16" box-sizing="border-box":
+            text `Total: ${budget.invested_text}` color="-exact-secondary-label" font="-exact-caption1"
+            if selectedInv.length > 0:
+              row align-items="center" gap=8 flex-wrap="wrap":
+                text `${selectedInv.length} selected` font="-exact-caption1"
+                button "Bulk Edit" press=bulkEditInv testId="inv-bulk-edit"
+                button "Clear" press=clearSelInv
+          if !narrow:
+            row width="100%" gap=8 padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
+              text "Name" flex=1 min-width="5rem"
+              text "Type" width="6.5rem" flex-shrink=0 white-space="nowrap"
+              text "Cur" width="2.75rem" flex-shrink=0
+              text "Cost" width="6.5rem" text-align="end" flex-shrink=0
+              text "Market" width="6.5rem" text-align="end" flex-shrink=0
+              text "FX→CAD" width="4.5rem" text-align="end" flex-shrink=0
+              text "Value CAD" width="7rem" text-align="end" flex-shrink=0
+              text "Updated" width="6rem" text-align="end" flex-shrink=0
+          list virtualized=true listStyle="none" flex=3 min-height=140 bind=selectedInv delete=askDeleteInv estimated-item-height=60 testId="inv-list":
             for r in invRows.slice(0, 500) key=r.id:
-              row width="100%" height=34 gap=8 align-items="center" padding="0 16" box-sizing="border-box":
-                text r.name flex=1
-                  min-width=0
-                  overflow="hidden"
-                  text-overflow="ellipsis"
-                  white-space="nowrap"
-                text r.kind width="6.5rem"
-                  flex-shrink=0
-                  white-space="nowrap"
-                  overflow="hidden"
-                  text-overflow="ellipsis"
-                text r.currency width="2.75rem" flex-shrink=0
-                text r.cost_text width="6.5rem"
-                  text-align="end"
-                  flex-shrink=0
-                  font="-exact-caption1"
-                text r.market_text width="6.5rem"
-                  text-align="end"
-                  flex-shrink=0
-                  font="-exact-caption1"
-                text r.fx_short width="4.5rem"
-                  text-align="end"
-                  flex-shrink=0
-                  font="-exact-caption1"
-                  color="-exact-secondary-label"
-                text r.cad_text width="7rem" text-align="end" flex-shrink=0
-                text r.updated_short width="6rem"
-                  text-align="end"
-                  flex-shrink=0
-                  font="-exact-caption1"
-                  color="-exact-secondary-label"
+              row width="100%" min-height=(narrow ? 62 : 34) gap=(narrow ? 4 : 8) align-items=(narrow ? "start" : "center") padding=(narrow ? "9 16" : "0 16") box-sizing="border-box":
+                if narrow:
+                  column width="100%" gap=3 min-width=0:
+                    row width="100%" align-items="center" gap=8:
+                      text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                      text r.cad_text font="-exact-headline" flex-shrink=0
+                    row width="100%" align-items="center" gap=8 flex-wrap="wrap":
+                      text `${r.kind} · ${r.currency}` font="-exact-caption1" color="-exact-system-blue"
+                      text `Cost ${r.cost_text} · Mkt ${r.market_text}` flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label"
+                else:
+                  text r.name flex=1
+                    min-width=0
+                    overflow="hidden"
+                    text-overflow="ellipsis"
+                    white-space="nowrap"
+                  text r.kind width="6.5rem"
+                    flex-shrink=0
+                    white-space="nowrap"
+                    overflow="hidden"
+                    text-overflow="ellipsis"
+                  text r.currency width="2.75rem" flex-shrink=0
+                  text r.cost_text width="6.5rem"
+                    text-align="end"
+                    flex-shrink=0
+                    font="-exact-caption1"
+                  text r.market_text width="6.5rem"
+                    text-align="end"
+                    flex-shrink=0
+                    font="-exact-caption1"
+                  text r.fx_short width="4.5rem"
+                    text-align="end"
+                    flex-shrink=0
+                    font="-exact-caption1"
+                    color="-exact-secondary-label"
+                  text r.cad_text width="7rem" text-align="end" flex-shrink=0
+                  text r.updated_short width="6rem"
+                    text-align="end"
+                    flex-shrink=0
+                    font="-exact-caption1"
+                    color="-exact-secondary-label"
           text (selectedInv.length == 1 ? "Snapshots for selected investment" : "Snapshots") font="-exact-headline"
             padding="8 16 4 16"
           list listStyle="none" flex=2 min-height=100:
             for s in snapRows.slice(0, 5000) key=s.id:
-              row width="100%" padding="4 16" align-items="center" font="-exact-caption1" box-sizing="border-box":
-                text s.investment_name flex=1
-                text s.recorded_text width="10rem" color="-exact-secondary-label"
-                text s.market_text width="7.5rem" text-align="end"
-                text s.cad_text width="7.5rem" text-align="end"
+              if narrow:
+                row width="100%" padding="8 16" align-items="center" font="-exact-caption1" box-sizing="border-box" gap=8:
+                  column flex=1 min-width=0 gap=2:
+                    text s.investment_name font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                    text s.recorded_text color="-exact-secondary-label"
+                  text s.cad_text font="-exact-headline" flex-shrink=0
+              else:
+                  row width="100%" padding="4 16" align-items="center" font="-exact-caption1" box-sizing="border-box":
+                    text s.investment_name flex=1
+                    text s.recorded_text width="10rem" color="-exact-secondary-label"
+                    text s.market_text width="7.5rem" text-align="end"
+                    text s.cad_text width="7.5rem" text-align="end"
+
           column id="inv-menu" role="menu" popover="auto":
             button "Edit…" press=openEditInv popovertarget="inv-menu" popovertargetaction="hide"
             button "Copy Rows (TSV)" press=copyInvMenu
@@ -653,8 +686,8 @@ component BudgetScreen(section: string):
               popovertargetaction="hide"
       else:
         scroll flex=1 min-height=0 width="100%" testId="fire-scroll":
-          column width="100%" padding=20 gap=18 box-sizing="border-box":
-            row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
+          column width="100%" padding=(narrow ? 16 : 20) gap=(narrow ? 14 : 18) box-sizing="border-box":
+            row width="100%" align-items="center" justify-content="space-between" flex-wrap="wrap" gap=10 box-sizing="border-box":
               text "FIRE Planning" font="-exact-headline"
               row gap=8 align-items="center":
                 text fire.real_return_text color="-exact-secondary-label" font="-exact-caption1"
@@ -665,66 +698,66 @@ component BudgetScreen(section: string):
                   testId="mc-run-btn"
             column gap=8 box-sizing="border-box":
               text "Shared Inputs" font="-exact-headline" color="-exact-secondary-label"
-              row width="100%" gap=12 box-sizing="border-box":
-                column flex=1 gap=4:
+              row width="100%" gap=12 flex-wrap="wrap" box-sizing="border-box":
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Annual expenses" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=annualExpenses
+                  input value=annualExpenses class=FieldBox
                     input=setExp
                     aria-label="Annual expenses"
                     testId="fire-exp"
-                column flex=1 gap=4:
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Withdrawal rate (%)" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=withdrawalRate input=setWr aria-label="Withdrawal rate percent"
-                column flex=1 gap=4:
+                  input value=withdrawalRate input=setWr aria-label="Withdrawal rate percent" class=FieldBox
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Current portfolio" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=portfolio input=setPv aria-label="Current portfolio" testId="fire-pv"
-                column flex=1 gap=4:
+                  input value=portfolio input=setPv aria-label="Current portfolio" testId="fire-pv" class=FieldBox
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Annual savings" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=annualSavings input=setSav aria-label="Annual savings"
-              row width="100%" gap=12 box-sizing="border-box":
-                column flex=1 gap=4:
+                  input value=annualSavings input=setSav aria-label="Annual savings" class=FieldBox
+              row width="100%" gap=12 flex-wrap="wrap" box-sizing="border-box":
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Expected return (%)" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=expectedReturn input=setRet aria-label="Expected return percent"
-                column flex=1 gap=4:
+                  input value=expectedReturn input=setRet aria-label="Expected return percent" class=FieldBox
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Inflation (%)" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=inflation input=setInf aria-label="Inflation percent"
-            row width="100%" gap=24 box-sizing="border-box":
-              column flex=1 gap=2:
+                  input value=inflation input=setInf aria-label="Inflation percent" class=FieldBox
+            row width="100%" gap=24 flex-wrap="wrap" box-sizing="border-box":
+              column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                 text "FIRE number" color="-exact-secondary-label" font="-exact-caption1"
                 text fire.fire_number_text font="-exact-title2" testId="fire-number"
-              column flex=1 gap=2:
+              column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                 text "Gap from today" color="-exact-secondary-label" font="-exact-caption1"
                 text fire.gap_text font="-exact-title2"
-              column flex=1 gap=2:
+              column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                 text "Years to FIRE" color="-exact-secondary-label" font="-exact-caption1"
                 text fire.years_text font="-exact-title2" testId="fire-years"
             text fire.classic_reach_text color="-exact-secondary-label" font="-exact-caption1"
             hr
             column gap=8 box-sizing="border-box":
               text "Coast FIRE & Ages" font="-exact-headline"
-              row width="100%" gap=12 box-sizing="border-box":
-                column flex=1 gap=4:
+              row width="100%" gap=12 flex-wrap="wrap" box-sizing="border-box":
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Current age" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=currentAge input=setAge aria-label="Current age" testId="fire-age"
-                column flex=1 gap=4:
+                  input value=currentAge input=setAge aria-label="Current age" testId="fire-age" class=FieldBox
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Coast start age" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=coastStartAge input=setCoastAge aria-label="Coast start age"
-                column flex=1 gap=4:
+                  input value=coastStartAge input=setCoastAge aria-label="Coast start age" class=FieldBox
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Retirement age (withdrawals begin)" font="-exact-caption1"
                     color="-exact-secondary-label"
-                  input value=retireAge input=setRetireAge aria-label="Retirement age"
-                column flex=1 gap=4:
+                  input value=retireAge input=setRetireAge aria-label="Retirement age" class=FieldBox
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Plan-until age" font="-exact-caption1" color="-exact-secondary-label"
-                  input value=endAge input=setEndAge aria-label="Plan-until age"
-              row width="100%" gap=24 padding-top=4 box-sizing="border-box":
-                column flex=1 gap=2:
+                  input value=endAge input=setEndAge aria-label="Plan-until age" class=FieldBox
+              row width="100%" gap=24 padding-top=4 flex-wrap="wrap" box-sizing="border-box":
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                   text "Coast FIRE target (today)" color="-exact-secondary-label"
                     font="-exact-caption1"
                   text fire.coast_target_text font="-exact-headline" testId="coast-target"
-                column flex=1 gap=2:
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                   text fire.coast_gap_label color="-exact-secondary-label" font="-exact-caption1"
                   text fire.coast_gap_text font="-exact-headline"
-                column flex=1 gap=2:
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                   text "Projected at retirement age" color="-exact-secondary-label"
                     font="-exact-caption1"
                   text fire.coast_projected_text font="-exact-headline"
@@ -739,12 +772,12 @@ component BudgetScreen(section: string):
             hr
             column gap=8 box-sizing="border-box":
               text "Monte Carlo Simulation" font="-exact-headline"
-              row width="100%" align-items="end" gap=12 box-sizing="border-box":
-                column flex=1 gap=4:
+              row width="100%" align-items="end" gap=12 flex-wrap="wrap" box-sizing="border-box":
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Real return std dev (%)" font="-exact-caption1"
                     color="-exact-secondary-label"
-                  input value=mcStdDev input=setSd aria-label="Real return standard deviation"
-                column flex=1 gap=4:
+                  input value=mcStdDev input=setSd aria-label="Real return standard deviation" class=FieldBox
+                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
                   text "Number of simulations" font="-exact-caption1" color="-exact-secondary-label"
                   select value=mcNumSims change=setSims aria-label="Number of simulations":
                     option "1,000" value="1000"
@@ -759,19 +792,19 @@ component BudgetScreen(section: string):
                 text mcView.sims_text color="-exact-secondary-label"
                   font="-exact-caption1"
                   testId="mc-summary"
-                row width="100%" gap=20 box-sizing="border-box":
-                  column flex=1 gap=2:
+                row width="100%" gap=20 flex-wrap="wrap" box-sizing="border-box":
+                  column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                     text "Success rate" color="-exact-secondary-label" font="-exact-caption1"
                     text mcView.success_text font="-exact-title3" testId="mc-success"
-                  column flex=1 gap=2:
+                  column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                     text "Effective withdrawal rate" color="-exact-secondary-label"
                       font="-exact-caption1"
                     text mcView.eff_wr_text font="-exact-headline"
-                  column flex=1 gap=2:
+                  column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                     text "Median portfolio at retirement" color="-exact-secondary-label"
                       font="-exact-caption1"
                     text mcView.median_retire_text font="-exact-headline"
-                  column flex=1 gap=2:
+                  column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
                     text "Median ending portfolio" color="-exact-secondary-label"
                       font="-exact-caption1"
                     text mcView.median_end_text font="-exact-headline"
@@ -790,6 +823,8 @@ component BudgetScreen(section: string):
         button "Cancel" commandfor="confirm-budget-delete"
           command="close"
           testId="cancel-delete-btn"
+
+
 
 
 component ExpenseFormSheet(id: string):
@@ -856,7 +891,7 @@ component ExpenseFormSheet(id: string):
   action submit:
     send saveExp = saveExpense(id, name, category, amount, date, notes)
   view:
-    column width=500:
+    column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text (id == "" ? "Add Expense" : "Edit Expense") role="heading"
@@ -864,7 +899,7 @@ component ExpenseFormSheet(id: string):
           disabled=(pending(saveExp) || name.trim() == "")
           -exact-button-role="confirm"
           testId="exp-form-save"
-      list listStyle="inset-grouped" height=340:
+      list listStyle="inset-grouped" flex=1 min-height=0:
         section:
           row align-items="center" gap=12:
             text "Name" width="6rem" color="-exact-secondary-label"
@@ -980,7 +1015,7 @@ component IncomeFormSheet(id: string):
   action submit:
     send saveInc = saveIncome(id, name, source, amount, date, notes)
   view:
-    column width=500:
+    column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text (id == "" ? "Add Income" : "Edit Income") role="heading"
@@ -988,7 +1023,7 @@ component IncomeFormSheet(id: string):
           disabled=(pending(saveInc) || name.trim() == "")
           -exact-button-role="confirm"
           testId="inc-form-save"
-      list listStyle="inset-grouped" height=340:
+      list listStyle="inset-grouped" flex=1 min-height=0:
         section:
           row align-items="center" gap=12:
             text "Name" width="6rem" color="-exact-secondary-label"
@@ -1076,7 +1111,7 @@ component InvestmentFormSheet(id: string):
   action submit:
     send saveInv = saveInvestment(id, name, kind, currency, cost, market, rate)
   view:
-    column width=500:
+    column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text (id == "" ? "Add Investment" : "Edit Investment") role="heading"
@@ -1084,7 +1119,7 @@ component InvestmentFormSheet(id: string):
           disabled=(pending(saveInv) || name.trim() == "")
           -exact-button-role="confirm"
           testId="inv-form-save"
-      list listStyle="inset-grouped" height=380:
+      list listStyle="inset-grouped" flex=1 min-height=0:
         section:
           row align-items="center" gap=12:
             text "Name" width="7rem" color="-exact-secondary-label"
@@ -1159,7 +1194,7 @@ component SnapshotFormSheet(invId: string):
   action submit:
     send saveSnap = saveSnapshot(investmentId, cost, market, rate, "")
   view:
-    column width=500:
+    column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text "Record Snapshot" role="heading"
@@ -1167,7 +1202,7 @@ component SnapshotFormSheet(invId: string):
           disabled=(pending(saveSnap) || investmentId == "")
           -exact-button-role="confirm"
           testId="snap-form-save"
-      list listStyle="inset-grouped" height=320:
+      list listStyle="inset-grouped" flex=1 min-height=0:
         section:
           row align-items="center" gap=12:
             text "Investment" width="7rem" color="-exact-secondary-label"
@@ -1223,7 +1258,7 @@ component BulkFormSheet(kind: string):
   derive title = kind == "incomes" ? "Bulk Import Income" : kind == "investments" ? "Bulk Import Investments" : kind == "snapshots" ? "Bulk Import Snapshots" : "Bulk Import Expenses"
   derive hint = kind == "incomes" ? "date, name, source, amount, notes" : kind == "investments" ? "name, type, currency (CAD/USD), total_cost, total_market_value, exchange_rate, updated_at" : kind == "snapshots" ? "recorded_at (ISO or YYYY-MM-DDTHH:MM), total_cost, total_market_value, exchange_rate" : "date, name, category, amount, notes"
   view:
-    column width=620:
+    column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text title role="heading"
@@ -1231,7 +1266,7 @@ component BulkFormSheet(kind: string):
           disabled=(preview.count <= 0 || pending(bulkSave))
           -exact-button-role="confirm"
           testId="bulk-save"
-      column padding=16 gap=10:
+      column padding=16 gap=10 flex=1 min-height=0 width="100%" box-sizing="border-box":
         if kind == "snapshots":
           row align-items="center" gap=10:
             text "Investment" width="6rem" color="-exact-secondary-label"
@@ -1243,7 +1278,8 @@ component BulkFormSheet(kind: string):
         textarea value=text
           input=editText
           placeholder=hint
-          height=220
+          flex=1
+          min-height=160
           width="100%"
           resize="none"
           aria-label="Paste bulk rows"
@@ -1311,7 +1347,7 @@ component BulkEditFormSheet(kind: string):
   action submit:
     send bulkMut = bulkUpdateRows(kind, targetIds, fList.slice(0, 10), vList.slice(0, 10))
   view:
-    column width=540:
+    column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text `Bulk Edit (${targetIds.length} selected)` role="heading"
@@ -1319,7 +1355,7 @@ component BulkEditFormSheet(kind: string):
           disabled=(pending(bulkMut) || fList.length == 0)
           -exact-button-role="confirm"
           testId="bulk-edit-save"
-      list listStyle="inset-grouped" height=380:
+      list listStyle="inset-grouped" flex=1 min-height=0:
         section:
           row align-items="center" gap=10:
             input type="checkbox" switch
@@ -1383,9 +1419,8 @@ component BulkEditFormSheet(kind: string):
                 testId="bulk-use-5"
               text "Notes" width="5.5rem" font="-exact-caption1" color="-exact-secondary-label"
               input value=v5 input=setV5 disabled=!use5 flex=1 aria-label="Bulk notes"
-      text "Only switched-on fields are changed on the selected rows." color="-exact-secondary-label"
-        font="-exact-caption1"
-        padding=12
+          footer:
+            text "Only switched-on fields are changed on the selected rows." font="-exact-caption1"
       if formErr != "":
         text formErr color="-exact-system-red"
           padding="0 12 12 12"
@@ -1422,7 +1457,7 @@ component MassSnapshotSheet:
   action submit:
     send massSave = saveMassSnapshots(idsL, costsL, marketsL, ratesL, recTime)
   view:
-    column width=760:
+    column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
         text "Record All Snapshots" role="heading"
@@ -1430,18 +1465,19 @@ component MassSnapshotSheet:
           disabled=(pending(massSave) || vals.length == 0)
           -exact-button-role="confirm"
           testId="mass-save-btn"
-      row align-items="center" gap=10 padding="12 16 0 16" box-sizing="border-box":
+      row align-items="center" gap=10 padding="12 16" box-sizing="border-box" flex-wrap="wrap":
         text "Recorded at:" color="-exact-secondary-label"
         input type="datetime-local"
           value=recTime
           input=setRecTime
           placeholder="YYYY-MM-DDTHH:MM"
-          width="15rem"
+          flex=1
+          min-width="12rem"
           aria-label="Recorded at"
           testId="mass-time"
         text (recTime == "" ? "Blank uses now" : "") color="-exact-secondary-label"
           font="-exact-caption1"
-      scroll width="100%" height=380:
+      scroll flex=1 min-height=0 width="100%":
         column width="100%" padding=16 gap=8 box-sizing="border-box":
           for r in invRows.slice(0, 100) key=r.id:
             MassSnapRow(row=r, changed=rowChanged)
@@ -1462,16 +1498,15 @@ component MassSnapRow(row: InvestmentRow, changed: action(string, string, string
     fx = v
     changed(row.id, c, m, v)
   view:
-    row width="100%" align-items="center" gap=10 box-sizing="border-box":
-      text row.name flex=1 font="-exact-headline" overflow="hidden" text-overflow="ellipsis"
-      input value=c input=editC width="8.5rem" aria-label=`Cost ${row.name}`
-      input value=m
-        input=editM
-        width="8.5rem"
-        aria-label=`Market ${row.name}`
-        testId=`mass-market-${row.id}`
-      input value=fx
-        input=editFx
-        width="6rem"
-        disabled=(row.currency == "CAD")
-        aria-label=`FX ${row.name}`
+    column width="100%" gap=8 padding="8 0" box-sizing="border-box":
+      text row.name font="-exact-headline" width="100%"
+      row width="100%" gap=10 align-items="end" box-sizing="border-box":
+        column flex=1 min-width=0 gap=3:
+          text "Cost" font="-exact-caption1" color="-exact-secondary-label"
+          input class=FieldBox value=c input=editC width="100%" aria-label=`Cost ${row.name}`
+        column flex=1 min-width=0 gap=3:
+          text "Market" font="-exact-caption1" color="-exact-secondary-label"
+          input class=FieldBox value=m input=editM width="100%" aria-label=`Market ${row.name}` testId=`mass-market-${row.id}`
+        column flex=1 min-width=0 gap=3:
+          text "FX" font="-exact-caption1" color="-exact-secondary-label"
+          input class=FieldBox value=fx input=editFx width="100%" disabled=(row.currency == "CAD") aria-label=`FX ${row.name}`

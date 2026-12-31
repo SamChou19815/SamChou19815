@@ -1,5 +1,5 @@
-use { InCanadaData, SaveReply } from "./types.contract"
-use { SignInPrompt, KV } from "./shared.contract"
+use { InCanadaData, CalMonth, SaveReply, ViewportSize } from "./types.contract"
+use { SignInPrompt, FieldBox } from "./shared.contract"
 
 component InCanadaScreen(section: string):
   inject:
@@ -11,13 +11,17 @@ component InCanadaScreen(section: string):
   state savedMissing = ""
   state savedPr = ""
   state statusMsg = ""
+  resource viewport = exactViewport() as shape ViewportSize
   resource ic = loadInCanada() when signedIn && isOwner as shape InCanadaData
   resource live = inCanadaAt(travelDate, travelDraft, prDraft) as shape InCanadaData
   mutation icSave as shape SaveReply refreshes ic then afterIcSave
+  derive narrow = viewport.width < 800
+  derive icLoadErr = match failure(ic) { case some(f) => f.message, case none => "" }
   derive icError = match failure(icSave) { case some(f) => f.message, case none => "" }
   derive dirty = travelDraft != savedMissing || prDraft != savedPr
   derive preBarW = `${((live.pre_pr_credit / live.target_days) * 100).toFixed(2)}%`
   derive prBarW = `${((live.pr_days / live.target_days) * 100).toFixed(2)}%`
+  derive allMonths = live.month_rows.map(r => r.months).flat()
   task loadDraft when signedIn && isOwner && !pending(ic) key=(ic.missing_text + "|" + ic.pr_date):
     change(initDrafts)
   action initDrafts:
@@ -47,92 +51,95 @@ component InCanadaScreen(section: string):
     send icSave = saveInCanada(travelDraft, prDraft)
   action reloadIc:
     refresh ic
+  action showSection(v: string):
+    nav = replace(nav, path("inCanada", section=v))
   view:
     column width="100%" height="100%" position="absolute" inset=0 display="flex" flex-direction="column":
       header:
-        text "In-Canada" role="heading"
+        text (section == "travel" ? "Travel Days" : "In-Canada") role="heading" aria-level=2
         if section == "overview":
-          button "Reload" press=reloadIc disabled=pending(ic) testId="ic-reload"
-        else:
-          button "Save Travel Log" press=saveTravel
-            disabled=(pending(icSave) || !dirty || !isOwner)
-            testId="ic-save"
+          button press=reloadIc disabled=pending(ic) aria-label="Reload" testId="ic-reload":
+            image "symbol:refresh"
+      row role="radiogroup" aria-label="In-Canada views" width="100%" padding="8 16 4 16" box-sizing="border-box" flex-shrink=0:
+        button "Overview" role="radio" flex=1 aria-checked=(section == "overview") press=showSection("overview") testId="nav-ic-overview"
+        button "Travel Days" role="radio" flex=1 aria-checked=(section == "travel") press=showSection("travel") testId="nav-ic-travel"
       if !signedIn:
         SignInPrompt()
       elif !isOwner:
         column padding=24:
           text "In-Canada is only available on the owner account." color="-exact-secondary-label"
       elif section == "overview":
-        if !current(ic):
+        if icLoadErr != "":
+          column flex=1 align-items="center" justify-content="center" gap=12 padding=24:
+            text "Couldn’t load travel log" font="-exact-headline"
+            text icLoadErr color="-exact-secondary-label" text-align="center" testId="ic-load-err"
+            button "Retry" press=reloadIc buttonStyle="bordered-prominent" testId="ic-load-retry"
+        elif !current(ic):
           column flex=1 align-items="center" justify-content="center" gap=10:
             progress aria-label="Loading citizenship progress"
             text "Loading travel log…" color="-exact-secondary-label"
         else:
           scroll flex=1 min-height=0 width="100%" testId="ic-scroll":
-            column width="100%" padding=24 gap=22 box-sizing="border-box":
+            column width="100%" padding=(narrow ? 16 : 24) gap=(narrow ? 16 : 22) box-sizing="border-box":
               column width="100%" gap=12 box-sizing="border-box":
-                row width="100%" align-items="end" justify-content="space-between" gap=24 box-sizing="border-box":
-                  column gap=6:
-                    row align-items="baseline" gap=8:
-                      text live.percent.toFixed(2) font-size=48 font-weight=700 testId="ic-percent"
-                      text "% toward citizenship" font="-exact-title3"
-                        color="-exact-secondary-label"
-                    text live.hero_subtitle font="-exact-body"
-                      color="-exact-secondary-label"
-                      testId="ic-total-credit"
-                  column align-items="end" gap=4:
-                    text (live.is_eligible_now ? "Status" : "Projected eligibility") font="-exact-caption1"
-                      color="-exact-secondary-label"
-                    text live.status_date_text font="-exact-title2" testId="ic-status-date"
-                    text `Counting since ${live.start_long_text}` font="-exact-caption1"
-                      color="-exact-secondary-label"
+                if narrow:
+                  column width="100%" gap=4 box-sizing="border-box":
+                    row align-items="baseline" gap=6 flex-wrap="wrap":
+                      text live.percent.toFixed(2) font-size=40 font-weight=700 testId="ic-percent"
+                      text "% toward citizenship" font="-exact-headline" color="-exact-secondary-label"
+                    text live.hero_subtitle font="-exact-body" color="-exact-secondary-label" testId="ic-total-credit"
+                    column align-items="start" gap=2 padding-top=4:
+                      text (live.is_eligible_now ? "Status" : "Projected eligibility") font="-exact-caption1" color="-exact-secondary-label"
+                      text live.status_date_text font="-exact-title3" testId="ic-status-date"
+                      text `Counting since ${live.start_long_text}` font="-exact-caption1" color="-exact-secondary-label"
+                else:
+                  row width="100%" align-items="end" justify-content="space-between" gap=24 box-sizing="border-box":
+                    column gap=6:
+                      row align-items="baseline" gap=8:
+                        text live.percent.toFixed(2) font-size=48 font-weight=700 testId="ic-percent"
+                        text "% toward citizenship" font="-exact-title3" color="-exact-secondary-label"
+                      text live.hero_subtitle font="-exact-body" color="-exact-secondary-label" testId="ic-total-credit"
+                    column align-items="end" gap=4:
+                      text (live.is_eligible_now ? "Status" : "Projected eligibility") font="-exact-caption1" color="-exact-secondary-label"
+                      text live.status_date_text font="-exact-title2" testId="ic-status-date"
+                      text `Counting since ${live.start_long_text}` font="-exact-caption1" color="-exact-secondary-label"
                 row width="100%" height=12 overflow="hidden" align-items="center":
                   column width=preBarW height=12 background-color="-exact-system-blue"
                   column width=prBarW height=12 background-color="-exact-system-green"
                   column flex=1 height=12
-                row width="100%" flex-wrap="wrap" gap=20 align-items="center":
+                row width="100%" flex-wrap="wrap" gap=(narrow ? 8 : 20) align-items="center":
                   row align-items="center" gap=6:
                     column width=10 height=10 background-color="-exact-system-blue"
-                    text `Pre-PR credit — ${live.pre_pr_days.toFixed(0)} days at ½, capped at 365` font="-exact-caption1"
-                      color="-exact-secondary-label"
+                    text `Pre-PR credit — ${live.pre_pr_days.toFixed(0)} days at ½, capped at 365` font="-exact-caption1" color="-exact-secondary-label"
                   row align-items="center" gap=6:
                     column width=10 height=10 background-color="-exact-system-green"
-                    text `Days as a PR — ${live.pr_days.toFixed(0)} days at full rate` font="-exact-caption1"
-                      color="-exact-secondary-label"
+                    text `Days as a PR — ${live.pr_days.toFixed(0)} days at full rate` font="-exact-caption1" color="-exact-secondary-label"
                   if live.is_time_travel:
-                    text `Time travelling · As of ${live.as_of_text}` font="-exact-caption1"
-                      color="-exact-system-blue"
-                      testId="ic-traveling-label"
+                    text `Time travelling · As of ${live.as_of_text}` font="-exact-caption1" color="-exact-system-blue" testId="ic-traveling-label"
                     button "Back to Today" press=backToToday testId="ic-back-today"
-
               hr
               row width="100%" align-items="center" gap=10 flex-wrap="wrap" box-sizing="border-box":
                 text "Time travel" font="-exact-headline"
-                select value=travelDate change=pickTravelDate aria-label="Time travel stop" testId="time-travel-select":
+                select value=travelDate change=pickTravelDate aria-label="Time travel stop" testId="time-travel-select" max-width="100%":
                   option "Today" value=""
                   for s in live.stops.slice(0, 40).filter(s => s.date_text != "—") key=s.row_key:
                     option `${s.label} · ${s.date_text}` value=s.date_text
                 text live.today_text color="-exact-secondary-label" font="-exact-caption1"
-              text "1,095 days of physical presence in the last 5 years. Days before permanent residency count as half a day each, up to 365 days of credit; days from the PR date onward count in full." color="-exact-secondary-label"
-                font="-exact-caption1"
-                width="100%"
-
-              row width="100%" gap=24 box-sizing="border-box":
-                column flex=1 gap=3:
-                  text live.days_in_canada.toFixed(0) font="-exact-title1"
-                    testId="ic-days-in-canada"
-                  text "Days in Canada" font="-exact-caption1" color="-exact-secondary-label"
-                column flex=1 gap=3:
-                  text live.missing_count.toFixed(0) font="-exact-title1" testId="ic-days-away"
-                  text "Days away" font="-exact-caption1" color="-exact-secondary-label"
-                column flex=1 gap=3:
-                  text (live.days_in_canada + live.missing_count).toFixed(0) font="-exact-title1"
-                  text "Total days since start" font="-exact-caption1"
-                    color="-exact-secondary-label"
-                column flex=1 gap=3:
-                  text live.planned_away.toFixed(0) font="-exact-title1" testId="ic-planned-away"
-                  text "Planned days away" font="-exact-caption1" color="-exact-secondary-label"
-
+              text "1,095 days of physical presence in the last 5 years. Days before permanent residency count as half a day each, up to 365 days of credit; days from the PR date onward count in full." color="-exact-secondary-label" font="-exact-caption1" width="100%"
+              if narrow:
+                column width="100%" gap=12 box-sizing="border-box":
+                  row width="100%" gap=16 box-sizing="border-box":
+                    IcStat(value=live.days_in_canada.toFixed(0), label="Days in Canada", tid="ic-days-in-canada")
+                    IcStat(value=live.missing_count.toFixed(0), label="Days away", tid="ic-days-away")
+                  row width="100%" gap=16 box-sizing="border-box":
+                    IcStat(value=(live.days_in_canada + live.missing_count).toFixed(0), label="Total days since start", tid="ic-total-days")
+                    IcStat(value=live.planned_away.toFixed(0), label="Planned days away", tid="ic-planned-away")
+              else:
+                row width="100%" gap=24 box-sizing="border-box":
+                  IcStat(value=live.days_in_canada.toFixed(0), label="Days in Canada", tid="ic-days-in-canada")
+                  IcStat(value=live.missing_count.toFixed(0), label="Days away", tid="ic-days-away")
+                  IcStat(value=(live.days_in_canada + live.missing_count).toFixed(0), label="Total days since start", tid="ic-total-days")
+                  IcStat(value=live.planned_away.toFixed(0), label="Planned days away", tid="ic-planned-away")
               hr
               column width="100%" gap=10 box-sizing="border-box":
                 text "Calendar View" font="-exact-headline" testId="calendar-heading"
@@ -146,99 +153,68 @@ component InCanadaScreen(section: string):
                   row align-items="center" gap=5:
                     column width=10 height=10 background-color="-exact-system-red"
                     text "Outside Canada" font="-exact-caption1" color="-exact-secondary-label"
-                  text "Outlined = planned away" font="-exact-caption1"
-                    color="-exact-secondary-label"
-                  text "Blue ring = PR date" font="-exact-caption1" color="-exact-system-blue"
-                for mr in live.month_rows key=mr.id:
-                  row width="100%" align-items="start" gap=14 box-sizing="border-box":
-                    for m in mr.months key=m.id:
-                      column flex=1 min-width=0 gap=3:
-                        text m.label font="-exact-headline" text-align="center"
-                        row width="100%":
-                          text "S" flex=1
-                            text-align="center"
-                            font="-exact-caption1"
-                            color="-exact-tertiary-label"
-                          text "M" flex=1
-                            text-align="center"
-                            font="-exact-caption1"
-                            color="-exact-tertiary-label"
-                          text "T" flex=1
-                            text-align="center"
-                            font="-exact-caption1"
-                            color="-exact-tertiary-label"
-                          text "W" flex=1
-                            text-align="center"
-                            font="-exact-caption1"
-                            color="-exact-tertiary-label"
-                          text "T" flex=1
-                            text-align="center"
-                            font="-exact-caption1"
-                            color="-exact-tertiary-label"
-                          text "F" flex=1
-                            text-align="center"
-                            font="-exact-caption1"
-                            color="-exact-tertiary-label"
-                          text "S" flex=1
-                            text-align="center"
-                            font="-exact-caption1"
-                            color="-exact-tertiary-label"
-                        for w in m.weeks key=w.id:
-                          row width="100%" gap=1:
-                            for d in w.days key=d.id:
-                              text d.label flex=1
-                                text-align="center"
-                                font="-exact-caption1"
-                                padding-top=2
-                                padding-bottom=2
-                                background-color=(d.kind == "in" ? "light-dark(#dcfce7, #1c4732)" : d.kind == "travel" ? "light-dark(#e0f2fe, #164e63)" : d.kind == "away" ? "light-dark(#fee2e2, #7f1d1d)" : "transparent")
-                                border-style="solid"
-                                border-width=1
-                                border-color=(d.is_pr ? "-exact-system-blue" : d.kind == "planned-away" ? "-exact-system-red" : d.kind == "planned-travel" ? "-exact-system-mint" : "-exact-separator")
-
+                  text "Outlined = planned away" font="-exact-caption1" color="-exact-secondary-label"
+                if narrow:
+                  column width="100%" gap=14 box-sizing="border-box":
+                    for m in allMonths key=m.id:
+                      MonthCalendar(m=m)
+                else:
+                  for mr in live.month_rows key=mr.id:
+                    row width="100%" align-items="start" gap=14 box-sizing="border-box":
+                      for m in mr.months key=m.id:
+                        column flex=1 min-width=0:
+                          MonthCalendar(m=m)
               hr
               column width="100%" gap=4 box-sizing="border-box":
                 text "Milestones" font="-exact-headline"
                 for m in live.milestones key=m.row_key:
-                  row width="100%" align-items="center" gap=12 padding-top=4 padding-bottom=4 box-sizing="border-box":
-                    text m.label width="3.5rem" flex-shrink=0 font="-exact-headline"
-                    text m.threshold_text width="6rem"
-                      flex-shrink=0
-                      color="-exact-secondary-label"
-                      font="-exact-caption1"
-                    text m.date_text flex=1 text-align="end" font="-exact-body"
+                  row width="100%" align-items="center" gap=(narrow ? 8 : 12) padding-top=4 padding-bottom=4 box-sizing="border-box":
+                    text m.label width=(narrow ? "3rem" : "3.5rem") flex-shrink=0 font="-exact-headline"
+                    text m.threshold_text width=(narrow ? "5rem" : "6rem") flex-shrink=0 color="-exact-secondary-label" font="-exact-caption1"
+                    text m.date_text flex=1 min-width=0 text-align="end" font="-exact-body"
                     if m.reached:
                       image "symbol:checkmark" color="-exact-system-green" alt=""
                     else:
                       text "·" color="-exact-tertiary-label" width="1rem" text-align="center"
       else:
         column flex=1 min-height=0 width="100%" padding=16 gap=10 box-sizing="border-box":
-          row width="100%" align-items="center" gap=10 box-sizing="border-box":
-            text "PR Date:"
+          row width="100%" align-items="center" gap=10 flex-wrap="wrap" box-sizing="border-box":
+            text "PR Date:" flex-shrink=0
             input type="date" value=prDraft input=editPr aria-label="PR date" testId="pr-date-input"
             button "Clear" press=clearPr testId="pr-clear"
-            text (ic.updated_text != "" ? `Saved on server: ${ic.updated_text}` : "Not yet saved to server") color="-exact-secondary-label"
-              flex=1
-              text-align="end"
-          text "One YYYY-MM-DD per line. A plain date is a day away; add (d) or (a) for travel/transit days that count as days in Canada." color="-exact-secondary-label"
-            font="-exact-caption1"
-          textarea value=travelDraft
-            input=editTravel
-            placeholder="2025-06-01\n2025-06-02 (d)"
-            aria-label="Days away and travel days"
-            testId="travel-input"
-            flex=1
-            min-height=200
-            width="100%"
-            resize="none"
-            -exact-smart-quotes=false
-            -exact-smart-dashes=false
-            -exact-text-replacement=false
-          row width="100%" align-items="center" gap=16 box-sizing="border-box":
-            text `${travelDraft.length} ${travelDraft.length == 1 ? "character" : "characters"}` font="-exact-caption1"
-              color="-exact-secondary-label"
-              testId="travel-char-count"
+          text (ic.updated_text != "" ? `Saved on server: ${ic.updated_text}` : "Not yet saved to server") color="-exact-secondary-label" font="-exact-caption1" width="100%"
+          text "One YYYY-MM-DD per line. A plain date is a day away; add (d) or (a) for travel/transit days that count as days in Canada." color="-exact-secondary-label" font="-exact-caption1" width="100%"
+          textarea class=FieldBox value=travelDraft input=editTravel placeholder="2025-06-01\n2025-06-02 (d)" aria-label="Days away and travel days" testId="travel-input" flex=1 min-height=200 width="100%" resize="none" -exact-smart-quotes=false -exact-smart-dashes=false -exact-text-replacement=false
+          row width="100%" align-items="center" gap=12 flex-wrap="wrap" box-sizing="border-box":
+            text `${travelDraft.length} ${travelDraft.length == 1 ? "character" : "characters"}` font="-exact-caption1" color="-exact-secondary-label" testId="travel-char-count"
             text statusMsg role="status" color="-exact-secondary-label" testId="ic-status"
             text (dirty ? "Unsaved changes" : "") color="-exact-system-blue" font="-exact-caption1"
           if icError != "":
-            text icError color="-exact-system-red" role="alert" testId="ic-error"
+            text icError color="-exact-system-red" role="alert" testId="ic-error" width="100%"
+      if signedIn && isOwner && section == "travel":
+        row role="toolbar" toolbarPlacement="bottom" aria-label="Travel log actions" width="100%" padding="8 16" box-sizing="border-box" justify-content="space-between":
+          text statusMsg font="-exact-caption1" color="-exact-secondary-label" flex=1 min-width=0
+          button "Save Travel Log" press=saveTravel buttonStyle="bordered-prominent" disabled=(pending(icSave) || !dirty || !isOwner) testId="ic-save"
+
+component IcStat(value: string, label: string, tid: string):
+  view:
+    column flex=1 min-width=0 gap=3:
+      text value font="-exact-title1" testId=tid
+      text label font="-exact-caption1" color="-exact-secondary-label"
+
+component MonthCalendar(m: CalMonth):
+  view:
+    column width="100%" gap=3 box-sizing="border-box" testId=`month-${m.id}`:
+      text m.label font="-exact-headline" text-align="center"
+      row width="100%":
+        text "S" flex=1 text-align="center" font="-exact-caption1" color="-exact-tertiary-label"
+        text "M" flex=1 text-align="center" font="-exact-caption1" color="-exact-tertiary-label"
+        text "T" flex=1 text-align="center" font="-exact-caption1" color="-exact-tertiary-label"
+        text "W" flex=1 text-align="center" font="-exact-caption1" color="-exact-tertiary-label"
+        text "T" flex=1 text-align="center" font="-exact-caption1" color="-exact-tertiary-label"
+        text "F" flex=1 text-align="center" font="-exact-caption1" color="-exact-tertiary-label"
+        text "S" flex=1 text-align="center" font="-exact-caption1" color="-exact-tertiary-label"
+      for w in m.weeks key=w.id:
+        row width="100%" gap=1:
+          for d in w.days key=d.id:
+            text d.label flex=1 min-width=0 text-align="center" font="-exact-caption1" padding-top=2 padding-bottom=2 background-color=(d.kind == "in" ? "light-dark(#dcfce7, #1c4732)" : d.kind == "travel" ? "light-dark(#e0f2fe, #164e63)" : d.kind == "away" ? "light-dark(#fee2e2, #7f1d1d)" : "transparent") border-style="solid" border-width=1 border-color=(d.is_pr ? "-exact-system-blue" : d.kind == "planned-away" ? "-exact-system-red" : d.kind == "planned-travel" ? "-exact-system-mint" : "-exact-separator")

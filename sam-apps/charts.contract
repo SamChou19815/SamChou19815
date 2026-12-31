@@ -1,4 +1,4 @@
-use { ChartData } from "./types.contract"
+use { ChartData, ViewportSize } from "./types.contract"
 
 component VectorChart(data: ChartData, label: string, testId: string):
   view:
@@ -37,16 +37,18 @@ component VectorChart(data: ChartData, label: string, testId: string):
                 text lg.value_text font="-exact-caption1" color="-exact-secondary-label"
 
 component DonutChart(data: ChartData, label: string, testId: string):
+  resource viewport = exactViewport() as shape ViewportSize
+  derive narrow = viewport.width < 480
   view:
     if data.has_data:
-      row width="100%" align-items="center" gap=20:
-        column width=200 height=200 position="relative":
+      row width="100%" align-items="center" gap=(narrow ? 14 : 20) flex-direction=(narrow ? "column" : "row") box-sizing="border-box":
+        column width=(narrow ? 168 : 200) height=(narrow ? 168 : 200) position="relative" flex-shrink=0:
           svg width="100%" height="100%" viewBox="0 0 220 220" aria-label=label testId=testId:
             for s in data.slices key=s.id:
               path d=s.d fill=(s.fill == "#3b82f6" ? "#3b82f6" : (s.fill == "#10b981" ? "#10b981" : (s.fill == "#f59e0b" ? "#f59e0b" : (s.fill == "#8b5cf6" ? "#8b5cf6" : (s.fill == "#ef4444" ? "#ef4444" : (s.fill == "#14b8a6" ? "#14b8a6" : (s.fill == "#f97316" ? "#f97316" : (s.fill == "#6366f1" ? "#6366f1" : (s.fill == "#84cc16" ? "#84cc16" : (s.fill == "#ec4899" ? "#ec4899" : (s.fill == "#0ea5e9" ? "#0ea5e9" : "#a855f7")))))))))))
           column position="absolute" inset=0 align-items="center" justify-content="center":
             text data.summary font-size=14 font-weight=600 text-align="center"
-        column flex=1 min-width=0 gap=8:
+        column flex=1 min-width=0 width=(narrow ? "100%" : "0") gap=8:
           for lg in data.legend.slice(0, 12) key=lg.label:
             column width="100%" gap=3:
               row width="100%" align-items="center" gap=8:

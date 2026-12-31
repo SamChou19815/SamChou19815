@@ -13,51 +13,39 @@ component SignInPrompt:
     if email.trim() != "" && password != "" && !signInBusy:
       doSignIn(email.trim(), password)
   view:
-    column flex=1 height="100%" align-items="center" justify-content="center" padding=32:
-      column width="21.25rem" gap=12:
-        row width="100%" justify-content="center":
-          image "symbol:lock" font="-exact-large-title"
-            color="-exact-secondary-label"
-            aria-label="Sign in"
-        text "Sign in to Sam Apps" role="heading"
-          font="-exact-title2"
-          text-align="center"
-          testId="login-title"
-        text "Use your Sam account. The session is stored on this Mac." color="-exact-secondary-label"
-          text-align="center"
-        input type="email"
-          value=email
-          input=typeEmail
-          placeholder="Email"
-          aria-label="Email"
-          testId="auth-email"
-          -exact-smart-quotes=false
-          -exact-text-replacement=false
-        input type="password"
-          value=password
-          input=typePassword
-          submit=submit
-          placeholder="Password"
-          aria-label="Password"
-          testId="auth-password"
-        row width="100%" justify-content="center" gap=10:
-          button "Sign In" press=submit
-            buttonStyle="bordered-prominent"
-            disabled=(signInBusy || email.trim() == "" || password == "")
-            testId="auth-submit"
-          if signInBusy:
+    column flex=1 min-height=0 width="100%" align-items="center" justify-content="center" padding=24 box-sizing="border-box":
+      column width="100%" max-width="22rem" gap=14 box-sizing="border-box":
+        column width="100%" align-items="center" gap=8:
+          image "symbol:lock" font="-exact-large-title" color="-exact-secondary-label" aria-label="Sign in"
+          text "Sign in to Sam Apps" role="heading" font="-exact-title2" text-align="center" testId="login-title"
+          text "Use your Sam account. The session is stored on this device." color="-exact-secondary-label" font="-exact-body" text-align="center" width="100%"
+        column width="100%" gap=10:
+          input class=FieldBox type="email" value=email input=typeEmail placeholder="Email" aria-label="Email" testId="auth-email" autocomplete="username" -exact-smart-quotes=false -exact-text-replacement=false width="100%" height=44
+          input class=FieldBox type="password" value=password input=typePassword submit=submit placeholder="Password" aria-label="Password" testId="auth-password" autocomplete="current-password" width="100%" height=44
+        button "Sign In" press=submit buttonStyle="bordered-prominent" disabled=(signInBusy || email.trim() == "" || password == "") testId="auth-submit" width="100%" height=44
+        if signInBusy:
+          row width="100%" justify-content="center":
             progress aria-label="Signing in"
         if authProblem != "":
-          text authProblem color="-exact-system-red" role="alert" testId="auth-problem"
+          text authProblem color="-exact-system-red" role="alert" testId="auth-problem" width="100%" text-align="center" font="-exact-body"
 
 component KV(label: string, value: string):
   view:
     row width="100%"
       align-items="center"
       justify-content="space-between"
-      gap=16
+      gap=12
       padding-top=4
       padding-bottom=4
       box-sizing="border-box"
-      text label color="-exact-secondary-label"
-      text value text-align="end"
+      text label color="-exact-secondary-label" flex-shrink=0
+      text value text-align="end" flex=1 min-width=0
+
+style FieldBox:
+  border-width=1
+  border-style="solid"
+  border-color="-exact-separator"
+  border-radius=8
+  padding="6 10"
+  background-color="-exact-background"
+  box-sizing="border-box"
