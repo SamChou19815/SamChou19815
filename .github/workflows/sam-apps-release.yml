@@ -49,6 +49,7 @@ jobs:
           git clone --no-checkout --filter=blob:none https://github.com/expo/exact.git "$HOME/exact-sdk"
           git -C "$HOME/exact-sdk" checkout --detach "$EXACT_COMMIT"
           cd "$HOME/exact-sdk"
+          cargo fetch --locked
           bun install --frozen-lockfile
           cargo install --locked --path cli --force
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
@@ -111,6 +112,7 @@ jobs:
           git clone --no-checkout --filter=blob:none https://github.com/expo/exact.git "$HOME/exact-sdk"
           git -C "$HOME/exact-sdk" checkout --detach "$EXACT_COMMIT"
           cd "$HOME/exact-sdk"
+          cargo fetch --locked
           bun install --frozen-lockfile
           cargo install --locked --path cli --force
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
