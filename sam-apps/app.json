@@ -22,6 +22,9 @@
         "minWidth": 1060,
         "minHeight": 680
       }
+    },
+    "ios": {
+      "buildNumber": "1"
     }
   },
   "start_url": "/in-canada"

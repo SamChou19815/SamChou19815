@@ -77,6 +77,100 @@ jobs:
           path: sam-apps/dist/SamApps.zip
           if-no-files-found: error
 
+  build-ios:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Select Xcode 27.3
+        run: |
+          XCODE_APP="$(ls -d /Applications/Xcode_27.3*.app | head -n 1)"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rust-src,rustfmt,clippy --target aarch64-apple-ios
+          rustup default 1.100.1
+      - name: Cache Cargo and Exact build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/exact-target-ios
+          key: exact-ios-${{ env.EXACT_COMMIT }}
+          restore-keys: |
+            exact-ios-
+      - name: Install Exact from pinned commit
+        env:
+          CARGO_TARGET_DIR: $HOME/exact-target-ios
+        run: |
+          git clone --no-checkout --filter=blob:none https://github.com/expo/exact.git "$HOME/exact-sdk"
+          git -C "$HOME/exact-sdk" checkout --detach "$EXACT_COMMIT"
+          cd "$HOME/exact-sdk"
+          bun install --frozen-lockfile
+          cargo install --locked --path cli --force
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/exact" --version
+      - name: Check iOS app
+        run: |
+          cd "$GITHUB_WORKSPACE/sam-apps"
+          mkdir -p .exact
+          ln -sfn "$HOME/exact-sdk" .exact/checkout
+          SAM_APPS_TEST_MODE=1 exact check ios
+      - name: Build unsigned iOS device app
+        run: |
+          unset DEVELOPER_DIR
+          cd "$GITHUB_WORKSPACE/sam-apps"
+          mkdir -p .exact
+          ln -sfn "$HOME/exact-sdk" .exact/checkout
+          node -e '
+            const fs = require("fs");
+            const p = "app.json";
+            const m = JSON.parse(fs.readFileSync(p, "utf8"));
+            m.host.ios.buildNumber = String(Math.floor(Date.now() / 1000));
+            fs.writeFileSync(p, JSON.stringify(m, null, 2) + "\n");
+          '
+          if ! exact build ios --sdk device --release --unsigned --out "$RUNNER_TEMP/ios-out" --json > "$RUNNER_TEMP/ios-build.json"; then
+            jq -r '.findings[]? | .message' "$RUNNER_TEMP/ios-build.json" || cat "$RUNNER_TEMP/ios-build.json"
+            exit 1
+          fi
+          jq -r '.result.bundle' "$RUNNER_TEMP/ios-build.json" > "$RUNNER_TEMP/ios-bundle-path.txt"
+          cat "$RUNNER_TEMP/ios-bundle-path.txt"
+      - name: Package unsigned IPA
+        run: |
+          cd "$GITHUB_WORKSPACE/sam-apps"
+          APP_BUNDLE="$(cat "$RUNNER_TEMP/ios-bundle-path.txt")"
+          test -d "$APP_BUNDLE"
+          STAGE="$RUNNER_TEMP/ipa-stage"
+          DEST_IPA="$GITHUB_WORKSPACE/sam-apps/dist-ios/SamApps.ipa"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload" dist-ios
+          cp -R "$APP_BUNDLE" "$STAGE/Payload/"
+          (cd "$STAGE" && COPYFILE_DISABLE=1 /usr/bin/zip -qry "$DEST_IPA" Payload)
+          ls -lh "$DEST_IPA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sam-apps-ios
+          path: sam-apps/dist-ios/SamApps.ipa
+          if-no-files-found: error
+      - name: Publish update to AppDrop
+        env:
+          APPDROP_UPDATE_URL: ${{ secrets.APPDROP_UPDATE_URL }}
+        run: |
+          if [ -z "$APPDROP_UPDATE_URL" ]; then
+            echo "APPDROP_UPDATE_URL secret is not configured; skipping AppDrop publish."
+            exit 0
+          fi
+          cd "$GITHUB_WORKSPACE/sam-apps"
+          npx -y appdrop@0.14.1 dist-ios/SamApps.ipa --update "$APPDROP_UPDATE_URL" --json > "$RUNNER_TEMP/appdrop.json"
+          jq '{id, url, version, shortVersion, revision, bundleId}' "$RUNNER_TEMP/appdrop.json"
+          echo "### Sam Apps on iPhone" >> "$GITHUB_STEP_SUMMARY"
+          echo "Install / update link: ${{ vars.APPDROP_SHARE_URL }}" >> "$GITHUB_STEP_SUMMARY"
+
   release:
     needs: build
     runs-on: ubuntu-latest

@@ -343,36 +343,6 @@ component SmallAppsScreen(section: string):
                         font="-exact-caption1"
                         color="-exact-secondary-label"
                       PanelFieldInput(field=f, committed=panelFieldCommitted)
-          column id="set-manage-pop" popover="auto":
-            column width="18rem" padding=14 gap=10:
-              text "配装设置" font="-exact-headline"
-              input value=renameText
-                input=setRenameText
-                placeholder="新的配装名称"
-                aria-label="Set name"
-                testId="set-rename-input"
-              button "重命名配装" press=applyRenameSet
-                popovertarget="set-manage-pop"
-                popovertargetaction="hide"
-                testId="apply-rename-set"
-              hr
-              button "复制当前配装" press=duplicateSet
-                popovertarget="set-manage-pop"
-                popovertargetaction="hide"
-                testId="duplicate-set-btn"
-              row gap=8:
-                button "前移一位" press=moveSetUp
-                  popovertarget="set-manage-pop"
-                  popovertargetaction="hide"
-                button "后移一位" press=moveSetDown
-                  popovertarget="set-manage-pop"
-                  popovertargetaction="hide"
-              hr
-              button "删除当前配装…" destructive=true
-                press=askDeleteSet
-                popovertarget="set-manage-pop"
-                popovertargetaction="hide"
-                testId="delete-set-btn"
           dialog id="confirm-gear-one-delete" role="alertdialog" aria-label="删除选中的装备？":
             text "确定删除这件装备吗？（点击 Save Gear 同步到云端）"
             button "Delete" press=confirmDeleteOne
@@ -381,6 +351,13 @@ component SmallAppsScreen(section: string):
               command="close"
               testId="gear-confirm-delete"
             button "Cancel" commandfor="confirm-gear-one-delete" command="close"
+          column id="set-manage-pop" role="menu" popover="auto":
+            button "重命名配装" commandfor="rename-set-dialog" command="show-modal"
+            button "复制当前配装" press=duplicateSet popovertarget="set-manage-pop" popovertargetaction="hide" testId="duplicate-set-btn"
+            button "前移一位" press=moveSetUp popovertarget="set-manage-pop" popovertargetaction="hide"
+            button "后移一位" press=moveSetDown popovertarget="set-manage-pop" popovertargetaction="hide"
+            hr
+            button "删除当前配装…" destructive=true press=askDeleteSet popovertarget="set-manage-pop" popovertargetaction="hide" testId="delete-set-btn"
           dialog id="confirm-gear-set-delete" role="alertdialog" aria-label="删除当前配装？":
             text "删除这套配装？装备本身不会被删除。（点击 Save Gear 同步到云端）"
             button "Delete" press=confirmDeleteSet
@@ -389,6 +366,18 @@ component SmallAppsScreen(section: string):
               command="close"
               testId="set-confirm-delete"
             button "Cancel" commandfor="confirm-gear-set-delete" command="close"
+          dialog id="rename-set-dialog" role="alertdialog" aria-label="重命名配装":
+            text "输入新的配装名称"
+            input value=renameText
+              input=setRenameText
+              placeholder="新的配装名称"
+              aria-label="Set name"
+              testId="set-rename-input"
+            button "Save" press=applyRenameSet
+              commandfor="rename-set-dialog"
+              command="close"
+              testId="apply-rename-set"
+            button "Cancel" commandfor="rename-set-dialog" command="close"
       else:
         column flex=1 min-height=0 width="100%":
           row width="100%" align-items="center" gap=8 padding="10 16" box-sizing="border-box":
