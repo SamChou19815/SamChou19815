@@ -14,12 +14,12 @@ component VectorChart(data: ChartData, label: string, testId: string):
               line x1=8 y1=120 x2=992 y2=120 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
               line x1=8 y1=228 x2=992 y2=228 stroke="#d1d5db" stroke-width=1
               for r in data.rects key=r.id:
-                rect x=r.x y=r.y width=r.w height=r.h fill=r.fill
+                rect x=r.x y=r.y width=r.w height=r.h fill=(r.fill == "#3b82f6" ? "#3b82f6" : (r.fill == "#10b981" ? "#10b981" : (r.fill == "#f59e0b" ? "#f59e0b" : (r.fill == "#8b5cf6" ? "#8b5cf6" : (r.fill == "#ef4444" ? "#ef4444" : (r.fill == "#14b8a6" ? "#14b8a6" : (r.fill == "#f97316" ? "#f97316" : (r.fill == "#6366f1" ? "#6366f1" : (r.fill == "#84cc16" ? "#84cc16" : (r.fill == "#ec4899" ? "#ec4899" : (r.fill == "#0ea5e9" ? "#0ea5e9" : "#a855f7")))))))))))
               for p in data.polys key=p.id:
                 polyline points=p.points
-                  stroke=p.stroke
+                  stroke=(p.stroke == "#3b82f6" ? "#3b82f6" : (p.stroke == "#10b981" ? "#10b981" : (p.stroke == "#f59e0b" ? "#f59e0b" : (p.stroke == "#8b5cf6" ? "#8b5cf6" : (p.stroke == "#ef4444" ? "#ef4444" : (p.stroke == "#14b8a6" ? "#14b8a6" : (p.stroke == "#f97316" ? "#f97316" : (p.stroke == "#6366f1" ? "#6366f1" : (p.stroke == "#84cc16" ? "#84cc16" : (p.stroke == "#ec4899" ? "#ec4899" : (p.stroke == "#0ea5e9" ? "#0ea5e9" : "#a855f7")))))))))))
                   stroke-width=p.width
-                  fill=p.fill
+                  fill=(p.fill == "none" ? "none" : (p.fill == "#3b82f6" ? "#3b82f6" : (p.fill == "#10b981" ? "#10b981" : (p.fill == "#f59e0b" ? "#f59e0b" : (p.fill == "#8b5cf6" ? "#8b5cf6" : (p.fill == "#ef4444" ? "#ef4444" : (p.fill == "#14b8a6" ? "#14b8a6" : (p.fill == "#f97316" ? "#f97316" : (p.fill == "#6366f1" ? "#6366f1" : (p.fill == "#84cc16" ? "#84cc16" : (p.fill == "#ec4899" ? "#ec4899" : (p.fill == "#0ea5e9" ? "#0ea5e9" : "#a855f7"))))))))))))
                   stroke-linecap="round"
                   stroke-linejoin="round"
             row width="100%" justify-content="space-between":
@@ -43,7 +43,7 @@ component DonutChart(data: ChartData, label: string, testId: string):
         column width=200 height=200 position="relative":
           svg width="100%" height="100%" viewBox="0 0 220 220" aria-label=label testId=testId:
             for s in data.slices key=s.id:
-              path d=s.d fill=s.fill
+              path d=s.d fill=(s.fill == "#3b82f6" ? "#3b82f6" : (s.fill == "#10b981" ? "#10b981" : (s.fill == "#f59e0b" ? "#f59e0b" : (s.fill == "#8b5cf6" ? "#8b5cf6" : (s.fill == "#ef4444" ? "#ef4444" : (s.fill == "#14b8a6" ? "#14b8a6" : (s.fill == "#f97316" ? "#f97316" : (s.fill == "#6366f1" ? "#6366f1" : (s.fill == "#84cc16" ? "#84cc16" : (s.fill == "#ec4899" ? "#ec4899" : (s.fill == "#0ea5e9" ? "#0ea5e9" : "#a855f7")))))))))))
           column position="absolute" inset=0 align-items="center" justify-content="center":
             text data.summary font-size=14 font-weight=600 text-align="center"
         column flex=1 min-width=0 gap=8:

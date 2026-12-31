@@ -457,6 +457,7 @@ component BudgetScreen(section: string):
             select value=expCat change=pickExpCat aria-label="Filter by category" testId="exp-cat-select":
               for o in expCats key=o.value:
                 option o.label value=o.value
+            button "Actions" popovertarget="exp-menu" testId="exp-menu-btn"
             button "Edit" press=openEditExp disabled=(selectedExp.length != 1) testId="exp-edit-btn"
             text statusNote color="-exact-secondary-label"
               font="-exact-caption1"
@@ -475,7 +476,7 @@ component BudgetScreen(section: string):
             text "Category" width="8rem" flex-shrink=0
             text "Amount" width="7rem" text-align="end" flex-shrink=0
             text "Notes" flex=2 padding-left=10
-          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedExp delete=askDeleteExp contextPopover="exp-menu" estimated-item-height=34 testId="exp-list":
+          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedExp delete=askDeleteExp estimated-item-height=34 testId="exp-list":
             for r in expRows.slice(0, 5000) key=r.id:
               row width="100%" height=34 align-items="center" padding="0 16" box-sizing="border-box":
                 text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
@@ -517,6 +518,7 @@ component BudgetScreen(section: string):
             select value=incSource change=pickIncSource aria-label="Filter by source" testId="inc-source-select":
               for o in incSources key=o.value:
                 option o.label value=o.value
+            button "Actions" popovertarget="inc-menu" testId="inc-menu-btn"
             button "Edit" press=openEditInc disabled=(selectedInc.length != 1) testId="inc-edit-btn"
             text statusNote color="-exact-secondary-label"
               font="-exact-caption1"
@@ -535,7 +537,7 @@ component BudgetScreen(section: string):
             text "Source" width="8rem" flex-shrink=0
             text "Amount" width="7rem" text-align="end" flex-shrink=0
             text "Notes" flex=2 padding-left=10
-          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedInc delete=askDeleteInc contextPopover="inc-menu" estimated-item-height=34 testId="inc-list":
+          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedInc delete=askDeleteInc estimated-item-height=34 testId="inc-list":
             for r in incRows.slice(0, 5000) key=r.id:
               row width="100%" height=34 align-items="center" padding="0 16" box-sizing="border-box":
                 text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
@@ -573,6 +575,7 @@ component BudgetScreen(section: string):
       elif section == "investments":
         column flex=1 min-height=0 width="100%":
           row width="100%" align-items="center" gap=8 padding="8 16" box-sizing="border-box":
+            button "Actions" popovertarget="inv-menu" testId="inv-menu-btn"
             button "Edit" press=openEditInv disabled=(selectedInv.length != 1) testId="inv-edit-btn"
             button "Record Snapshot" press=openNewSnapshot testId="snap-add-btn"
             button "Mass Snapshot" press=openMassSnapshot testId="mass-snapshot-btn"
@@ -595,7 +598,7 @@ component BudgetScreen(section: string):
             text "FX→CAD" width="4.5rem" text-align="end" flex-shrink=0
             text "Value CAD" width="7rem" text-align="end" flex-shrink=0
             text "Updated" width="6rem" text-align="end" flex-shrink=0
-          list virtualized=true listStyle="none" flex=3 min-height=140 bind=selectedInv delete=askDeleteInv contextPopover="inv-menu" estimated-item-height=34 testId="inv-list":
+          list virtualized=true listStyle="none" flex=3 min-height=140 bind=selectedInv delete=askDeleteInv estimated-item-height=34 testId="inv-list":
             for r in invRows.slice(0, 500) key=r.id:
               row width="100%" height=34 gap=8 align-items="center" padding="0 16" box-sizing="border-box":
                 text r.name flex=1
