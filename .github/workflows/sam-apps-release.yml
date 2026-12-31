@@ -240,19 +240,6 @@ jobs:
           name: sam-apps-ios
           path: sam-apps/dist-ios/SamApps.ipa
           if-no-files-found: error
-      - name: Publish update to AppDrop
-        env:
-          APPDROP_UPDATE_URL: ${{ secrets.APPDROP_UPDATE_URL }}
-        run: |
-          if [ -z "$APPDROP_UPDATE_URL" ]; then
-            echo "APPDROP_UPDATE_URL secret is not configured; skipping AppDrop publish."
-            exit 0
-          fi
-          cd "$GITHUB_WORKSPACE/sam-apps"
-          npx -y appdrop@0.14.1 dist-ios/SamApps.ipa --update "$APPDROP_UPDATE_URL" --json > "$RUNNER_TEMP/appdrop.json"
-          jq '{id, url, version, shortVersion, revision, bundleId}' "$RUNNER_TEMP/appdrop.json"
-          echo "### Sam Apps on iPhone" >> "$GITHUB_STEP_SUMMARY"
-          echo "Install / update link: ${{ vars.APPDROP_SHARE_URL }}" >> "$GITHUB_STEP_SUMMARY"
 
   release:
     if: success() && github.ref == 'refs/heads/main'
@@ -274,5 +261,28 @@ jobs:
           gh release create sam-apps-latest dist/SamApps.zip dist/commit.txt \
             --title "Sam Apps latest" \
             --notes "Rolling build from ${GITHUB_SHA}" \
+            --target "${GITHUB_SHA}" \
+            --latest=false
+
+  release-ios:
+    if: success() && github.ref == 'refs/heads/main'
+    needs: build-ios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sam-apps-ios
+          path: dist
+      - name: Write commit stamp
+        run: printf '%s\n' "$GITHUB_SHA" > dist/commit.txt
+      - name: Publish rolling iOS release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete sam-apps-ios-latest --cleanup-tag --yes || true
+          gh release create sam-apps-ios-latest dist/SamApps.ipa dist/commit.txt \
+            --title "Sam Apps iOS latest" \
+            --notes "Unsigned iOS build from ${GITHUB_SHA}. Sign locally with a free Apple ID via sam-apps/updater-ios." \
             --target "${GITHUB_SHA}" \
             --latest=false
