@@ -95,16 +95,17 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal --component rust-src,rustfmt,clippy --target aarch64-apple-ios
           rustup default 1.100.1
-      - name: Cache Cargo and Exact build
-        uses: actions/cache@v4
+      - name: Restore toolchain cache
+        id: toolchain-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             ~/exact-target-ios
-          key: exact-ios-${{ env.EXACT_COMMIT }}
+          key: exact-ios-toolchain-${{ env.EXACT_COMMIT }}
           restore-keys: |
-            exact-ios-
+            exact-ios-toolchain-
       - name: Install Exact from pinned commit
         env:
           CARGO_TARGET_DIR: $HOME/exact-target-ios
@@ -117,6 +118,22 @@ jobs:
           cargo install --locked --path cli --force
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           "$HOME/.cargo/bin/exact" --version
+      - name: Save toolchain cache
+        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/exact-target-ios
+          key: exact-ios-toolchain-${{ env.EXACT_COMMIT }}
+      - name: Restore iOS incremental build cache
+        uses: actions/cache@v4
+        with:
+          path: sam-apps/.exact/build/ios
+          key: exact-ios-build-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            exact-ios-build-
       - name: Check iOS app
         run: |
           cd "$GITHUB_WORKSPACE/sam-apps"
