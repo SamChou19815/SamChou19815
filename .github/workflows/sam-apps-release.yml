@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sam-apps-release
+  group: sam-apps-release-${{ github.ref_name }}
   cancel-in-progress: true
 
 env:
@@ -22,36 +22,72 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      - name: Select Xcode 27.3
+        run: |
+          XCODE_APP="$(ls -d /Applications/Xcode_27.3*.app | head -n 1)"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
       - name: Install Rust toolchain
         run: |
           rustup toolchain install 1.100.1 --profile minimal --component rust-src,rustfmt,clippy
           rustup default 1.100.1
-      - name: Cache Cargo and Exact build
-        uses: actions/cache@v4
+      - name: Restore Cargo registry cache
+        id: cargo-reg
+        uses: actions/cache/restore@v4
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/exact-target
-          key: exact-macos-${{ env.EXACT_COMMIT }}
+          path: ~/.cargo/registry
+          key: cargo-registry-v1-${{ runner.os }}-${{ runner.arch }}
           restore-keys: |
-            exact-macos-
-      - name: Install Exact from pinned commit
-        env:
-          CARGO_TARGET_DIR: /Users/runner/exact-target
+            cargo-registry-v1-
+      - name: Prepare Exact sources
         run: |
           git clone --no-checkout --filter=blob:none https://github.com/expo/exact.git "$HOME/exact-sdk"
           git -C "$HOME/exact-sdk" checkout --detach "$EXACT_COMMIT"
           cd "$HOME/exact-sdk"
-          cargo fetch --locked
           bun install --frozen-lockfile
-          cargo install --locked --path cli --force
+          cargo fetch --locked
+      - name: Save Cargo registry cache
+        if: steps.cargo-reg.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cargo/registry
+          key: cargo-registry-v1-${{ runner.os }}-${{ runner.arch }}
+      - name: Restore Exact CLI binary cache
+        id: cli-bin-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/exact-cli-bin
+          key: exact-cli-bin-v1-${{ runner.arch }}-host-dev-${{ env.EXACT_COMMIT }}
+      - name: Build Exact CLI (fast profile)
+        if: steps.cli-bin-cache.outputs.cache-hit != 'true'
+        run: |
+          cd "$HOME/exact-sdk"
+          START=$(date +%s)
+          CARGO_INCREMENTAL=0 cargo build --profile host-dev --locked -p exact-cli --bin exact
+          mkdir -p "$HOME/.cache/exact-cli-bin"
+          cp target/host-dev/exact "$HOME/.cache/exact-cli-bin/exact"
+          /usr/bin/strip -x "$HOME/.cache/exact-cli-bin/exact"
+          chmod +x "$HOME/.cache/exact-cli-bin/exact"
+          echo "Built exact CLI in $(($(date +%s) - START))s"
+      - name: Save Exact CLI binary cache
+        if: steps.cli-bin-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/exact-cli-bin
+          key: exact-cli-bin-v1-${{ runner.arch }}-host-dev-${{ env.EXACT_COMMIT }}
+      - name: Link Exact CLI
+        run: |
+          mkdir -p "$HOME/.cargo/bin"
+          cp "$HOME/.cache/exact-cli-bin/exact" "$HOME/.cargo/bin/exact"
+          chmod +x "$HOME/.cargo/bin/exact"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           "$HOME/.cargo/bin/exact" --version
       - name: Check and test app
@@ -95,40 +131,61 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal --component rust-src,rustfmt,clippy --target aarch64-apple-ios
           rustup default 1.100.1
-      - name: Restore toolchain cache
-        id: toolchain-cache
+      - name: Restore Cargo registry cache
+        id: cargo-reg
         uses: actions/cache/restore@v4
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/exact-target-ios
-          key: exact-ios-toolchain-${{ env.EXACT_COMMIT }}
+          path: ~/.cargo/registry
+          key: cargo-registry-v1-${{ runner.os }}-${{ runner.arch }}
           restore-keys: |
-            exact-ios-toolchain-
-      - name: Install Exact from pinned commit
-        env:
-          CARGO_TARGET_DIR: $HOME/exact-target-ios
+            cargo-registry-v1-
+      - name: Prepare Exact sources
         run: |
           git clone --no-checkout --filter=blob:none https://github.com/expo/exact.git "$HOME/exact-sdk"
           git -C "$HOME/exact-sdk" checkout --detach "$EXACT_COMMIT"
           cd "$HOME/exact-sdk"
-          cargo fetch --locked
           bun install --frozen-lockfile
-          cargo install --locked --path cli --force
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          "$HOME/.cargo/bin/exact" --version
-      - name: Save toolchain cache
-        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+          cargo fetch --locked
+      - name: Save Cargo registry cache
+        if: steps.cargo-reg.outputs.cache-hit != 'true'
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/exact-target-ios
-          key: exact-ios-toolchain-${{ env.EXACT_COMMIT }}
+          path: ~/.cargo/registry
+          key: cargo-registry-v1-${{ runner.os }}-${{ runner.arch }}
+      - name: Restore Exact CLI binary cache
+        id: cli-bin-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/exact-cli-bin
+          key: exact-cli-bin-v1-${{ runner.arch }}-host-dev-${{ env.EXACT_COMMIT }}
+      - name: Build Exact CLI (fast profile)
+        if: steps.cli-bin-cache.outputs.cache-hit != 'true'
+        run: |
+          cd "$HOME/exact-sdk"
+          START=$(date +%s)
+          CARGO_INCREMENTAL=0 cargo build --profile host-dev --locked -p exact-cli --bin exact
+          mkdir -p "$HOME/.cache/exact-cli-bin"
+          cp target/host-dev/exact "$HOME/.cache/exact-cli-bin/exact"
+          /usr/bin/strip -x "$HOME/.cache/exact-cli-bin/exact"
+          chmod +x "$HOME/.cache/exact-cli-bin/exact"
+          echo "Built exact CLI in $(($(date +%s) - START))s"
+      - name: Save Exact CLI binary cache
+        if: steps.cli-bin-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/exact-cli-bin
+          key: exact-cli-bin-v1-${{ runner.arch }}-host-dev-${{ env.EXACT_COMMIT }}
+      - name: Link Exact CLI
+        run: |
+          mkdir -p "$HOME/.cargo/bin"
+          cp "$HOME/.cache/exact-cli-bin/exact" "$HOME/.cargo/bin/exact"
+          chmod +x "$HOME/.cargo/bin/exact"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/exact" --version
       - name: Restore iOS incremental build cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: sam-apps/.exact/build/ios
           key: exact-ios-build-${{ github.run_id }}-${{ github.run_attempt }}
@@ -171,6 +228,13 @@ jobs:
           cp -R "$APP_BUNDLE" "$STAGE/Payload/"
           (cd "$STAGE" && COPYFILE_DISABLE=1 /usr/bin/zip -qry "$DEST_IPA" Payload)
           ls -lh "$DEST_IPA"
+      - name: Save iOS incremental build cache
+        if: success()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: sam-apps/.exact/build/ios
+          key: exact-ios-build-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: sam-apps-ios
@@ -191,6 +255,7 @@ jobs:
           echo "Install / update link: ${{ vars.APPDROP_SHARE_URL }}" >> "$GITHUB_STEP_SUMMARY"
 
   release:
+    if: success() && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     steps:
