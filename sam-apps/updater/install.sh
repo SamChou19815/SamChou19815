@@ -1,14 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
-HERE=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 STATE_DIR="$HOME/Library/Application Support/sam-apps-updater"
 LABEL="com.developersam.sam-apps.updater"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 
 mkdir -p "$STATE_DIR" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-cp "$HERE/update.sh" "$STATE_DIR/update.sh"
-chmod 755 "$STATE_DIR/update.sh"
+rm -f "$STATE_DIR/update.sh"
 
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -20,7 +18,8 @@ cat > "$PLIST" <<EOF
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>$STATE_DIR/update.sh</string>
+    <string>-c</string>
+    <string>set -o pipefail; curl -fsSL --max-time 30 https://raw.githubusercontent.com/SamChou19815/SamChou19815/main/sam-apps/updater/update.sh | /bin/bash</string>
   </array>
   <key>RunAtLoad</key>
   <true/>
