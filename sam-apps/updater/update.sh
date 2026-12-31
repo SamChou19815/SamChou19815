@@ -1,20 +1,20 @@
 #!/bin/bash
 set -uo pipefail
 
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 if [ -d /Library/Developer/CommandLineTools ]; then
   export DEVELOPER_DIR=/Library/Developer/CommandLineTools
 fi
+GH_BIN="$(command -v gh 2>/dev/null || echo /opt/homebrew/bin/gh)"
 
 REPO="SamChou19815/SamChou19815"
-TAG="sam-apps-latest"
+TAG="${SAM_APPS_UPDATE_TAG:-sam-apps-latest}"
 ASSET_ZIP="SamApps.zip"
 ASSET_COMMIT="commit.txt"
 DEST_APP="$HOME/Applications/Sam Apps.app"
 STATE_DIR="$HOME/Library/Application Support/sam-apps-updater"
 STAMP_FILE="$STATE_DIR/installed-commit"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
-BASE_URL="${SAM_APPS_UPDATE_BASE_URL:-https://github.com/$REPO/releases/download/$TAG}"
-
 mkdir -p "$STATE_DIR" || exit 1
 LOCK_DIR="$STATE_DIR/run.lock"
 if ! mkdir "$LOCK_DIR" 2>/dev/null; then
@@ -27,9 +27,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if ! REMOTE_COMMIT=$(curl -fsSL --max-time 30 "$BASE_URL/$ASSET_COMMIT" 2>/dev/null | tr -d '[:space:]'); then
+TMP_DIR=$(mktemp -d "$STATE_DIR/dl.XXXXXX") || exit 1
+if ! "$GH_BIN" release download "$TAG" --repo "$REPO" --pattern "$ASSET_COMMIT" --dir "$TMP_DIR" --clobber >/dev/null 2>&1; then
   exit 0
 fi
+if [ ! -f "$TMP_DIR/$ASSET_COMMIT" ]; then
+  exit 1
+fi
+REMOTE_COMMIT=$(tr -d '[:space:]' < "$TMP_DIR/$ASSET_COMMIT")
 if [[ ! "$REMOTE_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) unexpected remote commit value; skipping" >&2
   exit 1
@@ -41,8 +46,7 @@ if [ "$LOCAL_COMMIT" = "$REMOTE_COMMIT" ] && [ -d "$DEST_APP" ] \
   exit 0
 fi
 
-TMP_DIR=$(mktemp -d "$STATE_DIR/dl.XXXXXX") || exit 1
-if ! curl -fL --retry 3 --retry-delay 5 --max-time 600 -sS -o "$TMP_DIR/SamApps.zip" "$BASE_URL/$ASSET_ZIP"; then
+if ! "$GH_BIN" release download "$TAG" --repo "$REPO" --pattern "$ASSET_ZIP" --dir "$TMP_DIR" --clobber; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) download failed for commit $REMOTE_COMMIT" >&2
   exit 1
 fi
