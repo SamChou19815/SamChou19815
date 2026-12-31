@@ -1,0 +1,209 @@
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/auth/v1/token?grant_type=password" method POST with 200 { "access_token": "tok1", "refresh_token": "ref1", "expires_in": 36000, "user": { "id": "u-owner", "email": "sam@developersam.com" } }
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method GET with 200 [{ "user_id": "u-owner", "missing_days": "2025-06-01\n2025-06-02 (d)", "pr_date": "2026-01-01", "updated_at": "2026-12-30T10:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method POST with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method GET with 200 [{ "id": "e1", "user_id": "u-owner", "name": "Lunch", "category": "Dining", "amount": 25, "date": "2026-12-05", "notes": "work lunch", "created_at": "2026-12-05T12:00:00Z" }, { "id": "e2", "user_id": "u-owner", "name": "Rent", "category": "Rent", "amount": 1500, "date": "2026-12-06", "notes": null, "created_at": "2026-12-06T12:00:00Z" }, { "id": "e3", "user_id": "u-owner", "name": "Book", "category": "Dining", "amount": 30, "date": "2026-12-08", "notes": null, "created_at": "2026-12-08T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method GET with 200 [{ "id": "i1", "user_id": "u-owner", "name": "Salary", "source": "Employer", "amount": 5000, "date": "2026-12-01", "notes": null, "created_at": "2026-12-01T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method GET with 200 [{ "id": "inv-1", "user_id": "u-owner", "name": "SP500 ETF", "type": "ETF", "currency": "CAD", "total_cost": 10000, "total_market_value": 12000, "exchange_rate": 1, "updated_at": "2026-12-20T12:00:00Z", "created_at": "2026-12-20T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method POST with 200 [{ "id": "inv-new" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method GET with 200 [{ "id": "s-1", "user_id": "u-owner", "investment_id": "inv-1", "total_cost": 10000, "total_market_value": 12000, "exchange_rate": 1, "recorded_at": "2026-12-20T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method GET with 200 [{ "user_id": "u-owner", "app_id": "wwm-gear-tracker", "data": { "version": 5, "activeSetId": "set-1", "sets": [{ "id": "set-1", "name": "默认配装", "target": { "主武器": ["最大外功攻击"] }, "worn": ["g1"], "dps": { "build": "stonesplit-scale", "level": 100, "panels": { } } }], "gears": [{ "id": "g1", "name": "入门长剑", "slot": "主武器", "affixCount": 2, "affixes": [{ "id": "a1", "affix": "最大外功攻击", "value": "100" }, { "id": "a2", "affix": "劲", "value": "20" }] }, { "id": "g2", "name": "备用长剑", "slot": "主武器", "affixCount": 1, "affixes": [{ "id": "a3", "affix": "会心率", "value": "5" }] }] } }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method POST with 200 ""
+
+test "signs in, edits travel log in pure Rust, and saves":
+  at "/in-canada"
+  resize 1280x820
+  expect tree has "login-title"
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  expect tree has "ic-total-credit"
+  expect tree has "calendar-heading"
+  expect tree has "time-travel-select"
+  tap "nav-ic-travel"
+  clock settle
+  expect text "travel-char-count" == "25 characters"
+  type "travel-input" "2025-06-01\n2025-06-03"
+  expect text "travel-char-count" == "21 characters"
+  expect text "ic-status" == "Unsaved changes"
+  tap "ic-save"
+  clock settle
+  expect text "ic-status" == "Travel log saved"
+  expect fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method POST times == 1
+
+test "rejects a bad password with the server message":
+  at "/in-canada"
+  resize 1280x820
+  answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/auth/v1/token?grant_type=password" method POST with 400 { "message": "Invalid login credentials" }
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "wrong"
+  tap "auth-submit"
+  clock data
+  expect text "auth-problem" == "Invalid login credentials"
+  expect tree has "login-title"
+
+test "budget dashboard KPIs, expense search filter and native add sheet":
+  at "/in-canada"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-budget"
+  clock settle
+  expect text "kpi-income" == "$5,000.00"
+  expect text "kpi-expense" == "$1,555.00"
+  expect text "kpi-net" == "$3,445.00"
+  expect text "kpi-invested" == "$12,000.00"
+  expect tree has "chart-cashflow"
+  expect tree has "chart-investments"
+  expect tree has "donut-expense"
+  expect tree has "chart-big"
+  tap "ms-chart-tab"
+  clock settle
+  expect tree has "chart-monthly"
+  type "range-select" "custom"
+  clock settle
+  expect tree has "custom-start"
+  tap "nav-b-expenses"
+  clock settle
+  expect tree has "exp-name-e1"
+  expect tree has "exp-name-e2"
+  type "exp-search" "Rent"
+  clock settle
+  expect tree has "exp-name-e2"
+  expect tree missing "exp-name-e1"
+  type "exp-search" ""
+  clock settle
+  tap "exp-add-btn"
+  clock settle
+  type "exp-name" "Taxi"
+  type "exp-category" "Travel"
+  type "exp-amount" "42"
+  tap "exp-form-save"
+  clock settle
+  expect fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method POST times == 1
+  expect tree missing "exp-form-save"
+
+test "FIRE computes target live and runs Monte Carlo on a thread":
+  at "/in-canada"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-budget"
+  clock settle
+  tap "nav-b-fire"
+  clock settle
+  type "fire-exp" "60000"
+  clock data
+  expect text "fire-number" == "$3,000,000.00"
+  expect tree has "chart-fire"
+  tap "mc-run-btn"
+  clock settle
+  expect tree has "mc-summary"
+  expect tree has "chart-mc-fan"
+  expect tree has "mc-success"
+
+test "gear tracker edits locally, previews target affixes and saves cloud doc":
+  at "/in-canada"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-small-apps"
+  clock settle
+  expect tree has "gear-name-g1"
+  expect tree has "gt-progress"
+  expect text "gt-dirty" == "已同步"
+  tap "gear-add-btn"
+  clock settle
+  type "gear-name-input" "测试剑"
+  tap "gear-add-affix"
+  clock data
+  tap "gear-form-save"
+  clock settle
+  expect text "gt-dirty" == "● 未保存到云端"
+  tap "gear-save-btn"
+  clock settle
+  expect fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method POST times == 1
+  expect text "gt-dirty" == "已同步"
+  tap "gt-tab-compare"
+  clock data
+  tap "target-btn-主武器"
+  clock settle
+  tap "target-add-btn"
+  clock settle
+  expect tree has "remove-target-0"
+  tap "remove-target-0"
+  clock settle
+  expect tree missing "remove-target-1"
+  tap "target-done"
+  clock settle
+  tap "target-from-worn-btn"
+  clock settle
+  expect text "gt-dirty" == "● 未保存到云端"
+
+test "JSON editor validates, formats and saves document":
+  at "/in-canada"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-small-apps"
+  clock settle
+  tap "nav-sa-json"
+  clock settle
+  expect tree has "json-valid"
+  type "json-text" "{bad json"
+  clock data
+  expect tree has "json-invalid"
+  expect disabled "json-save"
+  type "json-text" "{\"hello\":1}"
+  clock data
+  tap "json-format"
+  clock data
+  expect tree has "json-valid"
+  tap "json-save"
+  clock settle
+  expect text "json-msg" == "Saved JSON for wwm-gear-tracker"
+
+test "sidebar destinations navigate from bare split root and after Back":
+  at "/"
+  resize 1280x820
+  tap "nav-in-canada"
+  clock settle
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  tap "nav-budget"
+  clock settle
+  expect text "kpi-income" == "$5,000.00"
+  tap "nav-small-apps"
+  clock settle
+  expect tree has "gear-name-g1"
+  back
+  clock settle
+  tap "nav-budget"
+  clock settle
+  expect text "kpi-income" == "$5,000.00"

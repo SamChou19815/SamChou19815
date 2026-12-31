@@ -1,0 +1,481 @@
+
+type VRect = {
+  id: string = "",
+  x: number = 0,
+  y: number = 0,
+  w: number = 1,
+  h: number = 1,
+  fill: string = "#3b82f6",
+}
+
+type VPoly = {
+  id: string = "",
+  points: string = "",
+  stroke: string = "#3b82f6",
+  width: string = "2",
+  fill: string = "none",
+}
+
+type VSlice = {
+  id: string = "",
+  d: string = "",
+  fill: string = "#3b82f6",
+}
+
+type VLabel = {
+  id: string = "",
+  text: string = "",
+}
+
+type LegendItem = {
+  label: string = "",
+  color: string = "#3b82f6",
+  value_text: string = "",
+  share: number = 0,
+}
+
+type ChartData = {
+  rects: VRect[600] = [],
+  polys: VPoly[40] = [],
+  slices: VSlice[30] = [],
+  x_labels: VLabel[16] = [],
+  y_labels: VLabel[6] = [],
+  legend: LegendItem[30] = [],
+  has_data: bool = false,
+  summary: string = "",
+}
+
+type BudgetCharts = {
+  monthly: ChartData,
+  cash_flow: ChartData,
+  investment_value: ChartData,
+  big_bar: ChartData,
+  regular_line: ChartData,
+  other_line: ChartData,
+  expense_pie: ChartData,
+  income_pie: ChartData,
+  allocation_pie: ChartData,
+}
+
+type CalDay = {
+  id: string = "",
+  label: string = "",
+  kind: string = "",
+  is_pr: bool = false,
+}
+
+type CalWeek = {
+  id: string = "",
+  days: CalDay[7] = [],
+}
+
+type CalMonth = {
+  id: string = "",
+  label: string = "",
+  weeks: CalWeek[6] = [],
+}
+
+type CalMonthRow = {
+  id: string = "",
+  months: CalMonth[4] = [],
+}
+
+type SessionInfo = {
+  signed_in: bool = false,
+  email: string = "",
+  user_id: string = "",
+  owner: bool = false,
+  budget_allowed: bool = false,
+  note: string = "",
+}
+
+type AuthResult = {
+  ok: bool = false,
+  message: string = "",
+}
+
+type MilestoneRow = {
+  row_key: string = "",
+  label: string = "",
+  threshold_text: string = "",
+  date_text: string = "",
+  reached: bool = false,
+}
+
+type StopRow = {
+  row_key: string = "",
+  label: string = "",
+  date_text: string = "",
+}
+
+type InCanadaData = {
+  exists: bool = false,
+  missing_text: string = "",
+  pr_date: string = "",
+  updated_text: string = "",
+  percent: number = 0,
+  total_credit: number = 0,
+  target_days: number = 1095,
+  remaining_days: number = 0,
+  pre_pr_days: number = 0,
+  pre_pr_credit: number = 0,
+  pr_days: number = 0,
+  days_in_canada: number = 0,
+  missing_count: number = 0,
+  planned_away: number = 0,
+  window_start_text: string = "",
+  today_text: string = "",
+  eligibility_text: string = "",
+  last_recorded_text: string = "",
+  milestones: MilestoneRow[] = [],
+  stops: StopRow[] = [],
+  recent_lines: string[] = [],
+  as_of_text: string = "",
+  is_time_travel: bool = false,
+  is_eligible_now: bool = false,
+  status_date_text: string = "",
+  start_long_text: string = "",
+  hero_subtitle: string = "",
+  month_rows: CalMonthRow[40] = [],
+  has_calendar: bool = false,
+}
+
+type SaveReply = {
+  ok: bool = false,
+  message: string = "",
+}
+
+type ExpenseRow = {
+  id: string = "",
+  name: string = "",
+  category: string = "",
+  amount_text: string = "",
+  amount: number = 0,
+  date: string = "",
+  notes: string = "",
+}
+
+type IncomeRow = {
+  id: string = "",
+  name: string = "",
+  source: string = "",
+  amount_text: string = "",
+  amount: number = 0,
+  date: string = "",
+  notes: string = "",
+}
+
+type InvestmentRow = {
+  id: string = "",
+  name: string = "",
+  kind: string = "",
+  currency: string = "",
+  cost_text: string = "",
+  market_text: string = "",
+  cad_text: string = "",
+  pnl_text: string = "",
+  pnl_pct_text: string = "",
+  pnl_pos: bool = true,
+  rate_text: string = "",
+  updated_text: string = "",
+  fx_short: string = "",
+  updated_short: string = "",
+  cost_num: string = "",
+  market_num: string = "",
+}
+
+type SnapshotRow = {
+  id: string = "",
+  investment_id: string = "",
+  investment_name: string = "",
+  recorded_text: string = "",
+  cost_text: string = "",
+  market_text: string = "",
+  cad_text: string = "",
+  rate_text: string = "",
+}
+
+type NamedAmountRow = {
+  label: string = "",
+  amount_text: string = "",
+  amount: number = 0,
+  share: number = 0,
+  pct_text: string = "",
+}
+
+type MonthTotalRow = {
+  month: string = "",
+  label: string = "",
+  income_text: string = "",
+  expense_text: string = "",
+  net_text: string = "",
+  net_pos: bool = true,
+}
+
+type BudgetOverview = {
+  range_label: string = "",
+  range_start: string = "",
+  range_end: string = "",
+  income_text: string = "",
+  expense_text: string = "",
+  net_text: string = "",
+  net_pos: bool = true,
+  invested_text: string = "",
+  invested_cost_text: string = "",
+  months: MonthTotalRow[] = [],
+  categories: NamedAmountRow[] = [],
+  sources: NamedAmountRow[] = [],
+  allocations: NamedAmountRow[] = [],
+  expense_count: number = 0,
+  income_count: number = 0,
+  investment_count: number = 0,
+  snapshot_count: number = 0,
+  loaded: bool = false,
+  expenses: ExpenseRow[] = [],
+  incomes: IncomeRow[] = [],
+  investments: InvestmentRow[] = [],
+  snapshots: SnapshotRow[] = [],
+  exp_categories: ChoiceOption[] = [],
+  inc_sources: ChoiceOption[] = [],
+}
+
+type ChoiceOption = {
+  value: string = "",
+  label: string = "",
+}
+
+type BudgetEditItem = {
+  found: bool = false,
+  name: string = "",
+  category: string = "",
+  source: string = "",
+  amount: string = "",
+  date: string = "",
+  notes: string = "",
+  kind: string = "",
+  currency: string = "CAD",
+  rate: string = "1",
+  cost: string = "",
+  market: string = "",
+}
+
+type BulkPreview = {
+  count: number = 0,
+  error: string = "",
+  summary: string = "",
+}
+
+type SimYearRow = {
+  year: number = 0,
+  label: string = "",
+  portfolio_text: string = "",
+  withdrawn_text: string = "",
+  phase: string = "",
+}
+
+type McBandRow = {
+  year: number = 0,
+  label: string = "",
+  p10_text: string = "",
+  p25_text: string = "",
+  p50_text: string = "",
+}
+
+type FireResult = {
+  fire_number_text: string = "",
+  gap_text: string = "",
+  years_text: string = "",
+  classic_reach_text: string = "",
+  coast_target_text: string = "",
+  coast_gap_label: string = "",
+  coast_gap_text: string = "",
+  coast_projected_text: string = "",
+  real_return_text: string = "",
+  rows: SimYearRow[] = [],
+  coast_rows: SimYearRow[] = [],
+  chart: ChartData,
+}
+
+type McResultView = {
+  ran: bool = false,
+  sims_text: string = "",
+  success_text: string = "",
+  eff_wr_text: string = "",
+  median_retire_text: string = "",
+  median_end_text: string = "",
+  p10_end_text: string = "",
+  band: McBandRow[] = [],
+  message: string = "",
+  fan_chart: ChartData,
+}
+
+type SetOption = {
+  id: string = "",
+  name: string = "",
+}
+
+type GearSnap = {
+  rev: number = 0,
+  loaded: bool = false,
+  dirty: bool = false,
+  active_set_id: string = "",
+  active_set_name: string = "",
+  build_id: string = "",
+  build_name: string = "",
+  level: number = 100,
+  level_text: string = "",
+  dps_text: string = "",
+  grad_text: string = "",
+  pieces_text: string = "",
+  grad_label: string = "",
+  matched_text: string = "",
+  remaining_text: string = "",
+  piece_count: number = 0,
+  sets: SetOption[] = [],
+  rate_text: string = "",
+  fill_share: number = 0,
+  pieces_summary: string = "",
+  build_dps_summary: string = "",
+  has_target: bool = false,
+}
+
+type GearRow = {
+  id: string = "",
+  name: string = "",
+  slot: string = "",
+  equipped: bool = false,
+  affix_count: number = 5,
+  affix_text: string = "",
+  matched_text: string = "",
+  matched_count: number = 0,
+  dps_text: string = "",
+  match_share: number = 0,
+  match_label: string = "",
+  swap_text: string = "",
+  swap_pos: bool = true,
+  also_worn_text: string = "",
+}
+
+type SlotSummaryRow = {
+  slot: string = "",
+  worn_name: string = "",
+  summary_text: string = "",
+  matched_text: string = "",
+  done: bool = false,
+}
+
+type CompareSlotRow = {
+  slot: string = "",
+  worn_name: string = "",
+  matched_text: string = "",
+  missing_text: string = "",
+  extra_text: string = "",
+  target_count: number = 0,
+  matched_count: number = 0,
+}
+
+type AffixFillRow = {
+  affix: string = "",
+  needed: number = 0,
+  counted: number = 0,
+  rolled: number = 0,
+  label: string = "",
+  done: bool = false,
+}
+
+type PayoffRow = {
+  gear_id: string = "",
+  rolled_id: string = "",
+  gear_label: string = "",
+  affix_label: string = "",
+  amount_text: string = "",
+  removal_text: string = "",
+  removal_neg: bool = false,
+  best_text: string = "",
+}
+
+type MarginalRow = {
+  affix: string = "",
+  amount_text: string = "",
+  change_text: string = "",
+  change_pos: bool = true,
+}
+
+type PanelFieldRow = {
+  field_path: string = "",
+  group: string = "",
+  label: string = "",
+  value_text: string = "",
+  percent: bool = false,
+  inert: bool = false,
+}
+
+type AffixPair = {
+  uid: string = "",
+  affix: string = "",
+  value: string = "",
+}
+
+type GearItem = {
+  found: bool = false,
+  id: string = "",
+  name: string = "",
+  slot: string = "",
+  equipped: bool = false,
+  affix_count: number = 5,
+  pairs: AffixPair[] = [],
+}
+
+type GearPreview = {
+  dps_text: string = "",
+  change_text: string = "",
+  label: string = "",
+  after_grad_text: string = "",
+}
+
+type JsonDocReply = {
+  text: string = "",
+  exists: bool = false,
+  app_id: string = "",
+}
+
+type JsonCheck = {
+  ok: bool = false,
+  message: string = "",
+}
+
+type FireInputs = {
+  annual_expenses: string = "",
+  withdrawal_rate: string = "2",
+  portfolio: string = "0",
+  annual_savings: string = "0",
+  expected_return: string = "7",
+  inflation: string = "2.5",
+  current_age: string = "",
+  retire_age: string = "40",
+  coast_start_age: string = "30",
+  end_age: string = "95",
+  mc_std_dev: string = "12",
+  mc_num_sims: string = "10000",
+}
+
+type FormatResult = {
+  ok: bool = false,
+  text: string = "",
+  message: string = "",
+}
+
+type SlotGroup = {
+  id: string = "",
+  slot: string = "",
+  title: string = "",
+  count_text: string = "",
+  rows: GearRow[200] = [],
+}
+
+type MassEdit = {
+  id: string = "",
+  cost: string = "",
+  market: string = "",
+  rate: string = "",
+}

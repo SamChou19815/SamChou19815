@@ -1,0 +1,1474 @@
+use {
+  BudgetOverview, ExpenseRow, IncomeRow, InvestmentRow, SnapshotRow, ChoiceOption, SaveReply,
+  BudgetEditItem, BulkPreview, FireInputs, FireResult, McResultView, BudgetCharts, ChartData, MassEdit,
+} from "./types.contract"
+use { SignInPrompt } from "./shared.contract"
+use { VectorChart, DonutChart } from "./charts.contract"
+
+fn blankMcView() -> McResultView = McResultView(fan_chart=ChartData())
+
+component BudgetScreen(section: string):
+  inject:
+    signedIn: bool
+    budgetOk: bool
+    budgetTick: number
+    bumpBudget: action()
+    setBulkSelection: action(string, string)
+  state rangeKey = "12m"
+  state customStart = ""
+  state customEnd = ""
+  state expQuery = ""
+  state expCat = ""
+  state incQuery = ""
+  state incSource = ""
+  state selectedExp: string[] = []
+  state selectedInc: string[] = []
+  state selectedInv: string[] = []
+  state pendingDeleteIds: string[] = []
+  state pendingDeleteKind = ""
+  state statusNote = ""
+  state monthlyView = "table"
+  state chartsTick = 0
+  resource budget = loadBudget(rangeKey, customStart, customEnd, budgetTick) when signedIn && budgetOk as shape BudgetOverview
+  resource charts = budgetCharts(rangeKey, customStart, customEnd, budgetTick + chartsTick) when signedIn && budgetOk as shape BudgetCharts
+  derive expRows = budget.expenses.slice(0, 5000).filter(r => (expCat == "" || r.category == expCat) && (expQuery == "" || r.name.toLowerCase().includes(expQuery.toLowerCase()) || r.category.toLowerCase().includes(expQuery.toLowerCase()) || r.notes.toLowerCase().includes(expQuery.toLowerCase())))
+  derive expCats = budget.exp_categories
+  derive incRows = budget.incomes.slice(0, 5000).filter(r => (incSource == "" || r.source == incSource) && (incQuery == "" || r.name.toLowerCase().includes(incQuery.toLowerCase()) || r.source.toLowerCase().includes(incQuery.toLowerCase()) || r.notes.toLowerCase().includes(incQuery.toLowerCase())))
+  derive incSources = budget.inc_sources
+  derive invRows = budget.investments
+  derive snapRows = budget.snapshots.slice(0, 5000).filter(s => selectedInv.length != 1 || s.investment_id == (selectedInv.at(0) ?? ""))
+  task chartsSync when budget.loaded key=(budget.expense_count + budget.income_count):
+    change(bumpChartsTick)
+  action bumpChartsTick:
+    chartsTick = chartsTick + 1
+  mutation reloadMut as shape SaveReply refreshes budget then afterReload
+  mutation deleteMut as shape SaveReply then afterDelete
+  mutation copyExpMut as shape string then copyTextNow
+  mutation copyIncMut as shape string then copyTextNowInc
+  mutation copyInvMut as shape string then copyTextNowInv
+  derive budgetErr = match failure(budget) { case some(f) => f.message, case none => "" }
+  action afterReload(r: SaveReply):
+    statusNote = r.message
+  action afterDelete(r: SaveReply):
+    statusNote = r.message
+    pendingDeleteIds = []
+    selectedExp = []
+    selectedInc = []
+    selectedInv = []
+    if r.ok:
+      bumpBudget()
+  action copyTextNow(t: string):
+    copyText(t)
+  action copyTextNowInc(t: string):
+    copyText(t)
+  action copyTextNowInv(t: string):
+    copyText(t)
+  action pickRange(v: string):
+    if v == "custom":
+      let cs = customStart == "" ? budget.range_start : customStart
+      let ce = customEnd == "" ? budget.range_end : customEnd
+      customStart = cs
+      customEnd = ce
+    rangeKey = v
+  action setCustomStart(v: string):
+    customStart = v
+  action setCustomEnd(v: string):
+    customEnd = v
+  action pickMonthlyView(v: string):
+    monthlyView = v
+  action typeExpQuery(v: string):
+    expQuery = v
+  action pickExpCat(v: string):
+    expCat = v
+  action typeIncQuery(v: string):
+    incQuery = v
+  action pickIncSource(v: string):
+    incSource = v
+  action openNewExpense:
+    nav = push(nav, path("expenseForm", id=""))
+  action openNewIncome:
+    nav = push(nav, path("incomeForm", id=""))
+  action openNewInvestment:
+    nav = push(nav, path("investmentForm", id=""))
+  action openNewSnapshot:
+    nav = push(nav, path("snapshotForm", invId=(selectedInv.at(0) ?? "")))
+  action openMassSnapshot:
+    nav = push(nav, path("massSnapshot"))
+  action openBulkExp:
+    nav = push(nav, path("bulkForm", kind="expenses"))
+  action openBulkInc:
+    nav = push(nav, path("bulkForm", kind="incomes"))
+  action openBulkInv:
+    nav = push(nav, path("bulkForm", kind="investments"))
+  action openBulkSnap:
+    nav = push(nav, path("bulkForm", kind="snapshots"))
+  action openEditExp:
+    let eid = selectedExp.at(0) ?? ""
+    if eid != "":
+      nav = push(nav, path("expenseForm", id=eid))
+  action openEditInc:
+    let iid = selectedInc.at(0) ?? ""
+    if iid != "":
+      nav = push(nav, path("incomeForm", id=iid))
+  action openEditInv:
+    let iid = selectedInv.at(0) ?? ""
+    if iid != "":
+      nav = push(nav, path("investmentForm", id=iid))
+  action selectAllExp:
+    selectedExp = expRows.slice(0, 5000).map(r => r.id)
+  action selectAllInc:
+    selectedInc = incRows.slice(0, 5000).map(r => r.id)
+  action clearSelExp:
+    selectedExp = []
+  action clearSelInc:
+    selectedInc = []
+  action clearSelInv:
+    selectedInv = []
+  action bulkEditExp:
+    setBulkSelection("expense", selectedExp.slice(0, 2000).join("\n"))
+    nav = push(nav, path("bulkEditForm", kind="expense"))
+  action bulkEditInc:
+    setBulkSelection("income", selectedInc.slice(0, 2000).join("\n"))
+    nav = push(nav, path("bulkEditForm", kind="income"))
+  action bulkEditInv:
+    setBulkSelection("investment", selectedInv.slice(0, 2000).join("\n"))
+    nav = push(nav, path("bulkEditForm", kind="investment"))
+  action askDeleteExp:
+    let nextIds = selectedExp.slice(0, 5000)
+    pendingDeleteIds = nextIds
+    pendingDeleteKind = "expense"
+    if nextIds.length > 0:
+      showModal("confirm-budget-delete")
+  action askDeleteInc:
+    let nextIds = selectedInc.slice(0, 5000)
+    pendingDeleteIds = nextIds
+    pendingDeleteKind = "income"
+    if nextIds.length > 0:
+      showModal("confirm-budget-delete")
+  action askDeleteInv:
+    let nextIds = selectedInv.slice(0, 5000)
+    pendingDeleteIds = nextIds
+    pendingDeleteKind = "investment"
+    if nextIds.length > 0:
+      showModal("confirm-budget-delete")
+  action confirmDelete:
+    send deleteMut = deleteRows(pendingDeleteKind, pendingDeleteIds)
+  action copyExpMenu:
+    if selectedExp.length > 0:
+      send copyExpMut = clipboardRows("expense", selectedExp)
+  action copyIncMenu:
+    if selectedInc.length > 0:
+      send copyIncMut = clipboardRows("income", selectedInc)
+  action copyInvMenu:
+    if selectedInv.length > 0:
+      send copyInvMut = clipboardRows("investment", selectedInv)
+  action reloadBudget:
+    send reloadMut = forceReloadBudget()
+  state annualExpenses = ""
+  state withdrawalRate = "2"
+  state portfolio = "0"
+  state annualSavings = "0"
+  state expectedReturn = "7"
+  state inflation = "2.5"
+  state currentAge = ""
+  state retireAge = "40"
+  state coastStartAge = "30"
+  state endAge = "95"
+  state mcStdDev = "12"
+  state mcNumSims = "10000"
+  state mcView = blankMcView()
+  state fireDefaultsTick = 0
+  resource defs = fireDefaults(fireDefaultsTick) as shape FireInputs
+  resource fire = fireCompute(fireIn) as shape FireResult
+  task budgetLoadedSync when signedIn && budgetOk && budget.loaded key=budget.loaded:
+    change(syncBudgetCacheLoaded)
+  task initFire when budget.loaded && !pending(defs) key=(defs.portfolio + "|" + defs.annual_expenses + "|" + defs.current_age):
+    change(fillDefaults)
+  derive fireIn = FireInputs(
+    annual_expenses=annualExpenses,
+    withdrawal_rate=withdrawalRate,
+    portfolio=portfolio,
+    annual_savings=annualSavings,
+    expected_return=expectedReturn,
+    inflation=inflation,
+    current_age=currentAge,
+    retire_age=retireAge,
+    coast_start_age=coastStartAge,
+    end_age=endAge,
+    mc_std_dev=mcStdDev,
+    mc_num_sims=mcNumSims
+  )
+  mutation runMc as shape McResultView then gotMc
+  action gotMc(r: McResultView):
+    mcView = r
+  action runMcNow:
+    send runMc = fireMonteCarlo(fireIn)
+  action syncBudgetCacheLoaded:
+    fireDefaultsTick = fireDefaultsTick + 1
+  action fillDefaults:
+    annualExpenses = defs.annual_expenses
+    withdrawalRate = defs.withdrawal_rate
+    portfolio = defs.portfolio
+    annualSavings = defs.annual_savings
+    expectedReturn = defs.expected_return
+    inflation = defs.inflation
+    currentAge = defs.current_age
+    retireAge = defs.retire_age
+    coastStartAge = defs.coast_start_age
+    endAge = defs.end_age
+    mcStdDev = defs.mc_std_dev
+    mcNumSims = defs.mc_num_sims
+  action resetDefaults:
+    fillDefaults()
+  action setExp(v: string):
+    annualExpenses = v
+  action setWr(v: string):
+    withdrawalRate = v
+  action setPv(v: string):
+    portfolio = v
+  action setSav(v: string):
+    annualSavings = v
+  action setRet(v: string):
+    expectedReturn = v
+  action setInf(v: string):
+    inflation = v
+  action setAge(v: string):
+    currentAge = v
+  action setRetireAge(v: string):
+    retireAge = v
+  action setCoastAge(v: string):
+    coastStartAge = v
+  action setEndAge(v: string):
+    endAge = v
+  action setSd(v: string):
+    mcStdDev = v
+  action setSims(v: string):
+    mcNumSims = v
+  view:
+    column width="100%" height="100%" position="absolute" inset=0 display="flex" flex-direction="column":
+      header:
+        text "Budget" role="heading"
+        if section == "dashboard":
+          select value=rangeKey change=pickRange aria-label="Time range" testId="range-select":
+            option "3M" value="3m"
+            option "6M" value="6m"
+            option "12M" value="12m"
+            option "YTD" value="ytd"
+            option "All" value="all"
+            option "Custom" value="custom"
+        elif section == "expenses":
+          input type="search"
+            value=expQuery
+            input=typeExpQuery
+            aria-label="Search expenses"
+            placeholder="Search expenses"
+            testId="exp-search"
+          button "Add Expense" press=openNewExpense testId="exp-add-btn"
+        elif section == "income":
+          input type="search"
+            value=incQuery
+            input=typeIncQuery
+            aria-label="Search income"
+            placeholder="Search income"
+            testId="inc-search"
+          button "Add Income" press=openNewIncome testId="inc-add-btn"
+        elif section == "investments":
+          button "Reload" press=reloadBudget disabled=pending(reloadMut) testId="inv-reload"
+          button "Bulk Snapshot" press=openBulkSnap testId="snap-bulk-btn"
+          button "Add Investment" press=openNewInvestment testId="inv-add-btn"
+        else:
+          button "Reload Data" press=reloadBudget disabled=pending(reloadMut) testId="fire-reload"
+      if !signedIn:
+        SignInPrompt()
+      elif !budgetOk:
+        column padding=24:
+          text "This account is not on the budget whitelist." color="-exact-secondary-label"
+      elif section == "dashboard":
+        scroll flex=1 min-height=0 width="100%" testId="b-dash-scroll":
+          column width="100%" padding=20 gap=18 box-sizing="border-box":
+            row width="100%" justify-content="space-between" align-items="center" box-sizing="border-box":
+              text budget.range_label color="-exact-secondary-label"
+                font="-exact-caption1"
+                testId="b-range-label"
+              row align-items="center" gap=10:
+                if pending(budget):
+                  progress aria-label="Loading budget"
+                button "Refresh" press=reloadBudget
+                  disabled=pending(reloadMut)
+                  testId="dash-refresh"
+            if rangeKey == "custom":
+              row align-items="center" gap=10:
+                text "From" font="-exact-caption1" color="-exact-secondary-label"
+                input type="date"
+                  value=customStart
+                  input=setCustomStart
+                  aria-label="Custom start date"
+                  testId="custom-start"
+                text "to" font="-exact-caption1" color="-exact-secondary-label"
+                input type="date"
+                  value=customEnd
+                  input=setCustomEnd
+                  aria-label="Custom end date"
+                  testId="custom-end"
+            if budgetErr != "":
+              text budgetErr color="-exact-system-red" role="alert" testId="budget-err"
+            row width="100%" gap=24 box-sizing="border-box":
+              column flex=1 gap=4:
+                text "Income (range)" color="-exact-secondary-label" font="-exact-caption1"
+                text (budget.loaded ? budget.income_text : "—") font="-exact-title2"
+                  testId="kpi-income"
+              column flex=1 gap=4:
+                text "Expenses (range)" color="-exact-secondary-label" font="-exact-caption1"
+                text (budget.loaded ? budget.expense_text : "—") font="-exact-title2"
+                  testId="kpi-expense"
+              column flex=1 gap=4:
+                text "Net Cash Flow" color="-exact-secondary-label" font="-exact-caption1"
+                text (budget.loaded ? budget.net_text : "—") font="-exact-title2" testId="kpi-net"
+              column flex=1 gap=4:
+                text "Investments (CAD)" color="-exact-secondary-label" font="-exact-caption1"
+                text (budget.loaded ? budget.invested_text : "—") font="-exact-title2"
+                  testId="kpi-invested"
+
+            hr
+            row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
+              text "Monthly summary" font="-exact-title2" testId="monthly-summary-heading"
+              row role="tablist" aria-label="Monthly summary view":
+                button "Table" role="tab"
+                  aria-selected=(monthlyView == "table")
+                  press=pickMonthlyView("table")
+                  testId="ms-table-tab"
+                button "Chart" role="tab"
+                  aria-selected=(monthlyView == "chart")
+                  press=pickMonthlyView("chart")
+                  testId="ms-chart-tab"
+            if monthlyView == "chart":
+              VectorChart(
+                data=charts.monthly,
+                label="Monthly income, expenses and net cash flow",
+                testId="chart-monthly"
+              )
+            else:
+              row width="100%" font="-exact-caption1" color="-exact-secondary-label" box-sizing="border-box":
+                text "Month" flex=1
+                text "Income" width="7.5rem" text-align="end" flex-shrink=0
+                text "Expenses" width="7.5rem" text-align="end" flex-shrink=0
+                text "Net" width="7.5rem" text-align="end" flex-shrink=0
+              for m in budget.months.slice(0, 120) key=m.month:
+                row width="100%" align-items="center" padding-top=3 padding-bottom=3 box-sizing="border-box":
+                  text m.month flex=1 testId=`b-month-${m.month}`
+                  text m.income_text width="7.5rem" text-align="end" flex-shrink=0
+                  text m.expense_text width="7.5rem" text-align="end" flex-shrink=0
+                  text m.net_text width="7.5rem" text-align="end" flex-shrink=0
+              hr
+              row width="100%" align-items="center" font="-exact-headline" box-sizing="border-box":
+                text "Total" flex=1
+                text budget.income_text width="7.5rem" text-align="end" flex-shrink=0
+                text budget.expense_text width="7.5rem" text-align="end" flex-shrink=0
+                text budget.net_text width="7.5rem" text-align="end" flex-shrink=0
+
+            hr
+            text "Charts" font="-exact-title2" testId="charts-heading"
+            column width="100%" gap=6 box-sizing="border-box":
+              text "Big spending categories (rent + travel)" font="-exact-headline"
+              VectorChart(
+                data=charts.big_bar,
+                label="Big spending categories chart",
+                testId="chart-big"
+              )
+            column width="100%" gap=6 box-sizing="border-box":
+              text "Regular expense categories (grocery + dining + transportation + utility)" font="-exact-headline"
+              VectorChart(
+                data=charts.regular_line,
+                label="Regular expense categories chart",
+                testId="chart-regular"
+              )
+            column width="100%" gap=6 box-sizing="border-box":
+              text "Other spending categories" font="-exact-headline"
+              VectorChart(
+                data=charts.other_line,
+                label="Other spending categories chart",
+                testId="chart-other"
+              )
+            column width="100%" gap=6 box-sizing="border-box":
+              text "Cumulative cash flow" font="-exact-headline"
+              VectorChart(
+                data=charts.cash_flow,
+                label="Cumulative cash flow chart",
+                testId="chart-cashflow"
+              )
+            column width="100%" gap=6 box-sizing="border-box":
+              text "Investment market value over time" font="-exact-headline"
+              VectorChart(
+                data=charts.investment_value,
+                label="Investment market value over time chart",
+                testId="chart-investments"
+              )
+
+            column width="100%" gap=8 box-sizing="border-box":
+              text "Expenses by category" font="-exact-headline"
+              DonutChart(
+                data=charts.expense_pie,
+                label="Expenses by category donut",
+                testId="donut-expense"
+              )
+            column width="100%" gap=8 box-sizing="border-box":
+              text "Income by category" font="-exact-headline"
+              DonutChart(
+                data=charts.income_pie,
+                label="Income by category donut",
+                testId="donut-income"
+              )
+            column width="100%" gap=8 box-sizing="border-box":
+              text "Current allocation by type" font="-exact-headline"
+              DonutChart(
+                data=charts.allocation_pie,
+                label="Investment allocation donut",
+                testId="donut-allocation"
+              )
+
+            hr
+            row width="100%" align-items="start" gap=28 box-sizing="border-box":
+              column flex=1 gap=6:
+                text "Expense shares" font="-exact-headline"
+                for c in budget.categories.slice(0, 30) key=c.label:
+                  column width="100%" gap=3:
+                    row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
+                      text c.label flex=1 font="-exact-caption1"
+                      text c.amount_text font="-exact-caption1" color="-exact-secondary-label"
+                    progress value=c.share aria-label=c.label
+              column flex=1 gap=6:
+                text "Income & allocation shares" font="-exact-headline"
+                for s in budget.sources.slice(0, 15) key=s.label:
+                  column width="100%" gap=3:
+                    row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
+                      text s.label flex=1 font="-exact-caption1"
+                      text s.amount_text font="-exact-caption1" color="-exact-secondary-label"
+                    progress value=s.share aria-label=s.label
+                for a in budget.allocations.slice(0, 15) key=a.label:
+                  column width="100%" gap=3:
+                    row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
+                      text a.label flex=1 font="-exact-caption1"
+                      text a.amount_text font="-exact-caption1" color="-exact-secondary-label"
+                    progress value=a.share aria-label=a.label
+      elif section == "expenses":
+        column flex=1 min-height=0 width="100%":
+          row width="100%" align-items="center" gap=8 padding="8 16" box-sizing="border-box":
+            button "Bulk Import" press=openBulkExp testId="exp-bulk-btn"
+            select value=expCat change=pickExpCat aria-label="Filter by category" testId="exp-cat-select":
+              for o in expCats key=o.value:
+                option o.label value=o.value
+            button "Edit" press=openEditExp disabled=(selectedExp.length != 1) testId="exp-edit-btn"
+            text statusNote color="-exact-secondary-label"
+              font="-exact-caption1"
+              flex=1
+              text-align="end"
+          if selectedExp.length > 0:
+            row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box":
+              text `${selectedExp.length} selected` font="-exact-headline"
+              button "Select All Matches" press=selectAllExp testId="exp-select-all"
+              button "Clear" press=clearSelExp testId="exp-clear-sel"
+              button "Edit Fields" press=bulkEditExp testId="exp-bulk-edit"
+              button "Delete Selected" destructive=true press=askDeleteExp testId="exp-bulk-delete"
+          row width="100%" padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
+            text "Date" width="5.5rem" flex-shrink=0
+            text "Name" flex=2 padding-left=8
+            text "Category" width="8rem" flex-shrink=0
+            text "Amount" width="7rem" text-align="end" flex-shrink=0
+            text "Notes" flex=2 padding-left=10
+          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedExp delete=askDeleteExp contextPopover="exp-menu" estimated-item-height=34 testId="exp-list":
+            for r in expRows.slice(0, 5000) key=r.id:
+              row width="100%" height=34 align-items="center" padding="0 16" box-sizing="border-box":
+                text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
+                text r.name testId=`exp-name-${r.id}`
+                  flex=2
+                  min-width=0
+                  padding-left=8
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                  white-space="nowrap"
+                text r.category width="8rem"
+                  flex-shrink=0
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                  white-space="nowrap"
+                text r.amount_text width="7rem" text-align="end" flex-shrink=0
+                text r.notes flex=2
+                  padding-left=10
+                  font="-exact-caption1"
+                  color="-exact-secondary-label"
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                  white-space="nowrap"
+          column id="exp-menu" role="menu" popover="auto":
+            button "Edit…" press=openEditExp popovertarget="exp-menu" popovertargetaction="hide"
+            button "Copy Rows (TSV)" press=copyExpMenu
+              aria-keyshortcuts="Meta+C"
+              popovertarget="exp-menu"
+              popovertargetaction="hide"
+            hr
+            button "Delete…" destructive=true
+              press=askDeleteExp
+              popovertarget="exp-menu"
+              popovertargetaction="hide"
+      elif section == "income":
+        column flex=1 min-height=0 width="100%":
+          row width="100%" align-items="center" gap=8 padding="8 16" box-sizing="border-box":
+            button "Bulk Import" press=openBulkInc testId="inc-bulk-btn"
+            select value=incSource change=pickIncSource aria-label="Filter by source" testId="inc-source-select":
+              for o in incSources key=o.value:
+                option o.label value=o.value
+            button "Edit" press=openEditInc disabled=(selectedInc.length != 1) testId="inc-edit-btn"
+            text statusNote color="-exact-secondary-label"
+              font="-exact-caption1"
+              flex=1
+              text-align="end"
+          if selectedInc.length > 0:
+            row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box":
+              text `${selectedInc.length} selected` font="-exact-headline"
+              button "Select All Matches" press=selectAllInc testId="inc-select-all"
+              button "Clear" press=clearSelInc testId="inc-clear-sel"
+              button "Edit Fields" press=bulkEditInc testId="inc-bulk-edit"
+              button "Delete Selected" destructive=true press=askDeleteInc testId="inc-bulk-delete"
+          row width="100%" padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
+            text "Date" width="5.5rem" flex-shrink=0
+            text "Name" flex=2 padding-left=8
+            text "Source" width="8rem" flex-shrink=0
+            text "Amount" width="7rem" text-align="end" flex-shrink=0
+            text "Notes" flex=2 padding-left=10
+          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedInc delete=askDeleteInc contextPopover="inc-menu" estimated-item-height=34 testId="inc-list":
+            for r in incRows.slice(0, 5000) key=r.id:
+              row width="100%" height=34 align-items="center" padding="0 16" box-sizing="border-box":
+                text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
+                text r.name testId=`inc-name-${r.id}`
+                  flex=2
+                  min-width=0
+                  padding-left=8
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                  white-space="nowrap"
+                text r.source width="8rem"
+                  flex-shrink=0
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                  white-space="nowrap"
+                text r.amount_text width="7rem" text-align="end" flex-shrink=0
+                text r.notes flex=2
+                  padding-left=10
+                  font="-exact-caption1"
+                  color="-exact-secondary-label"
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                  white-space="nowrap"
+          column id="inc-menu" role="menu" popover="auto":
+            button "Edit…" press=openEditInc popovertarget="inc-menu" popovertargetaction="hide"
+            button "Copy Rows (TSV)" press=copyIncMenu
+              aria-keyshortcuts="Meta+C"
+              popovertarget="inc-menu"
+              popovertargetaction="hide"
+            hr
+            button "Delete…" destructive=true
+              press=askDeleteInc
+              popovertarget="inc-menu"
+              popovertargetaction="hide"
+      elif section == "investments":
+        column flex=1 min-height=0 width="100%":
+          row width="100%" align-items="center" gap=8 padding="8 16" box-sizing="border-box":
+            button "Edit" press=openEditInv disabled=(selectedInv.length != 1) testId="inv-edit-btn"
+            button "Record Snapshot" press=openNewSnapshot testId="snap-add-btn"
+            button "Mass Snapshot" press=openMassSnapshot testId="mass-snapshot-btn"
+            button "Bulk Import" press=openBulkInv testId="inv-bulk-btn"
+            text `Total: ${budget.invested_text}` color="-exact-secondary-label"
+              font="-exact-caption1"
+              flex=1
+              text-align="end"
+          if selectedInv.length > 0:
+            row width="100%" align-items="center" gap=8 padding="4 16" background-color="-exact-secondary-background" box-sizing="border-box":
+              text `${selectedInv.length} selected` font="-exact-caption1"
+              button "Bulk Edit" press=bulkEditInv testId="inv-bulk-edit"
+              button "Clear" press=clearSelInv
+          row width="100%" gap=8 padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
+            text "Name" flex=1 min-width="5rem"
+            text "Type" width="6.5rem" flex-shrink=0 white-space="nowrap"
+            text "Cur" width="2.75rem" flex-shrink=0
+            text "Cost" width="6.5rem" text-align="end" flex-shrink=0
+            text "Market" width="6.5rem" text-align="end" flex-shrink=0
+            text "FX→CAD" width="4.5rem" text-align="end" flex-shrink=0
+            text "Value CAD" width="7rem" text-align="end" flex-shrink=0
+            text "Updated" width="6rem" text-align="end" flex-shrink=0
+          list virtualized=true listStyle="none" flex=3 min-height=140 bind=selectedInv delete=askDeleteInv contextPopover="inv-menu" estimated-item-height=34 testId="inv-list":
+            for r in invRows.slice(0, 500) key=r.id:
+              row width="100%" height=34 gap=8 align-items="center" padding="0 16" box-sizing="border-box":
+                text r.name flex=1
+                  min-width=0
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                  white-space="nowrap"
+                text r.kind width="6.5rem"
+                  flex-shrink=0
+                  white-space="nowrap"
+                  overflow="hidden"
+                  text-overflow="ellipsis"
+                text r.currency width="2.75rem" flex-shrink=0
+                text r.cost_text width="6.5rem"
+                  text-align="end"
+                  flex-shrink=0
+                  font="-exact-caption1"
+                text r.market_text width="6.5rem"
+                  text-align="end"
+                  flex-shrink=0
+                  font="-exact-caption1"
+                text r.fx_short width="4.5rem"
+                  text-align="end"
+                  flex-shrink=0
+                  font="-exact-caption1"
+                  color="-exact-secondary-label"
+                text r.cad_text width="7rem" text-align="end" flex-shrink=0
+                text r.updated_short width="6rem"
+                  text-align="end"
+                  flex-shrink=0
+                  font="-exact-caption1"
+                  color="-exact-secondary-label"
+          text (selectedInv.length == 1 ? "Snapshots for selected investment" : "Snapshots") font="-exact-headline"
+            padding="8 16 4 16"
+          list listStyle="none" flex=2 min-height=100:
+            for s in snapRows.slice(0, 5000) key=s.id:
+              row width="100%" padding="4 16" align-items="center" font="-exact-caption1" box-sizing="border-box":
+                text s.investment_name flex=1
+                text s.recorded_text width="10rem" color="-exact-secondary-label"
+                text s.market_text width="7.5rem" text-align="end"
+                text s.cad_text width="7.5rem" text-align="end"
+          column id="inv-menu" role="menu" popover="auto":
+            button "Edit…" press=openEditInv popovertarget="inv-menu" popovertargetaction="hide"
+            button "Copy Rows (TSV)" press=copyInvMenu
+              aria-keyshortcuts="Meta+C"
+              popovertarget="inv-menu"
+              popovertargetaction="hide"
+            hr
+            button "Delete…" destructive=true
+              press=askDeleteInv
+              popovertarget="inv-menu"
+              popovertargetaction="hide"
+      else:
+        scroll flex=1 min-height=0 width="100%" testId="fire-scroll":
+          column width="100%" padding=20 gap=18 box-sizing="border-box":
+            row width="100%" align-items="center" justify-content="space-between" box-sizing="border-box":
+              text "FIRE Planning" font="-exact-headline"
+              row gap=8 align-items="center":
+                text fire.real_return_text color="-exact-secondary-label" font="-exact-caption1"
+                button "Reload Defaults" press=resetDefaults
+                button "Run Monte Carlo" press=runMcNow
+                  buttonStyle="bordered-prominent"
+                  disabled=pending(runMc)
+                  testId="mc-run-btn"
+            column gap=8 box-sizing="border-box":
+              text "Shared Inputs" font="-exact-headline" color="-exact-secondary-label"
+              row width="100%" gap=12 box-sizing="border-box":
+                column flex=1 gap=4:
+                  text "Annual expenses" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=annualExpenses
+                    input=setExp
+                    aria-label="Annual expenses"
+                    testId="fire-exp"
+                column flex=1 gap=4:
+                  text "Withdrawal rate (%)" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=withdrawalRate input=setWr aria-label="Withdrawal rate percent"
+                column flex=1 gap=4:
+                  text "Current portfolio" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=portfolio input=setPv aria-label="Current portfolio" testId="fire-pv"
+                column flex=1 gap=4:
+                  text "Annual savings" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=annualSavings input=setSav aria-label="Annual savings"
+              row width="100%" gap=12 box-sizing="border-box":
+                column flex=1 gap=4:
+                  text "Expected return (%)" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=expectedReturn input=setRet aria-label="Expected return percent"
+                column flex=1 gap=4:
+                  text "Inflation (%)" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=inflation input=setInf aria-label="Inflation percent"
+            row width="100%" gap=24 box-sizing="border-box":
+              column flex=1 gap=2:
+                text "FIRE number" color="-exact-secondary-label" font="-exact-caption1"
+                text fire.fire_number_text font="-exact-title2" testId="fire-number"
+              column flex=1 gap=2:
+                text "Gap from today" color="-exact-secondary-label" font="-exact-caption1"
+                text fire.gap_text font="-exact-title2"
+              column flex=1 gap=2:
+                text "Years to FIRE" color="-exact-secondary-label" font="-exact-caption1"
+                text fire.years_text font="-exact-title2" testId="fire-years"
+            text fire.classic_reach_text color="-exact-secondary-label" font="-exact-caption1"
+            hr
+            column gap=8 box-sizing="border-box":
+              text "Coast FIRE & Ages" font="-exact-headline"
+              row width="100%" gap=12 box-sizing="border-box":
+                column flex=1 gap=4:
+                  text "Current age" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=currentAge input=setAge aria-label="Current age" testId="fire-age"
+                column flex=1 gap=4:
+                  text "Coast start age" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=coastStartAge input=setCoastAge aria-label="Coast start age"
+                column flex=1 gap=4:
+                  text "Retirement age (withdrawals begin)" font="-exact-caption1"
+                    color="-exact-secondary-label"
+                  input value=retireAge input=setRetireAge aria-label="Retirement age"
+                column flex=1 gap=4:
+                  text "Plan-until age" font="-exact-caption1" color="-exact-secondary-label"
+                  input value=endAge input=setEndAge aria-label="Plan-until age"
+              row width="100%" gap=24 padding-top=4 box-sizing="border-box":
+                column flex=1 gap=2:
+                  text "Coast FIRE target (today)" color="-exact-secondary-label"
+                    font="-exact-caption1"
+                  text fire.coast_target_text font="-exact-headline" testId="coast-target"
+                column flex=1 gap=2:
+                  text fire.coast_gap_label color="-exact-secondary-label" font="-exact-caption1"
+                  text fire.coast_gap_text font="-exact-headline"
+                column flex=1 gap=2:
+                  text "Projected at retirement age" color="-exact-secondary-label"
+                    font="-exact-caption1"
+                  text fire.coast_projected_text font="-exact-headline"
+            hr
+            column width="100%" gap=6 box-sizing="border-box":
+              text "Combined projection" font="-exact-headline" testId="fire-chart-heading"
+              VectorChart(
+                data=fire.chart,
+                label="FIRE and Coast FIRE combined projection",
+                testId="chart-fire"
+              )
+            hr
+            column gap=8 box-sizing="border-box":
+              text "Monte Carlo Simulation" font="-exact-headline"
+              row width="100%" align-items="end" gap=12 box-sizing="border-box":
+                column flex=1 gap=4:
+                  text "Real return std dev (%)" font="-exact-caption1"
+                    color="-exact-secondary-label"
+                  input value=mcStdDev input=setSd aria-label="Real return standard deviation"
+                column flex=1 gap=4:
+                  text "Number of simulations" font="-exact-caption1" color="-exact-secondary-label"
+                  select value=mcNumSims change=setSims aria-label="Number of simulations":
+                    option "1,000" value="1000"
+                    option "5,000" value="5000"
+                    option "10,000" value="10000"
+                    option "25,000" value="25000"
+                if pending(runMc):
+                  progress aria-label="Running Monte Carlo"
+              if mcView.message != "":
+                text mcView.message color="-exact-secondary-label" role="status" testId="mc-message"
+              if mcView.ran:
+                text mcView.sims_text color="-exact-secondary-label"
+                  font="-exact-caption1"
+                  testId="mc-summary"
+                row width="100%" gap=20 box-sizing="border-box":
+                  column flex=1 gap=2:
+                    text "Success rate" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.success_text font="-exact-title3" testId="mc-success"
+                  column flex=1 gap=2:
+                    text "Effective withdrawal rate" color="-exact-secondary-label"
+                      font="-exact-caption1"
+                    text mcView.eff_wr_text font="-exact-headline"
+                  column flex=1 gap=2:
+                    text "Median portfolio at retirement" color="-exact-secondary-label"
+                      font="-exact-caption1"
+                    text mcView.median_retire_text font="-exact-headline"
+                  column flex=1 gap=2:
+                    text "Median ending portfolio" color="-exact-secondary-label"
+                      font="-exact-caption1"
+                    text mcView.median_end_text font="-exact-headline"
+                VectorChart(
+                  data=mcView.fan_chart,
+                  label="Monte Carlo portfolio percentiles",
+                  testId="chart-mc-fan"
+                )
+      dialog id="confirm-budget-delete" role="alertdialog" aria-label="Delete selected items?":
+        text `Delete ${pendingDeleteIds.length} selected item(s)? This cannot be undone.`
+        button "Delete" press=confirmDelete
+          destructive=true
+          commandfor="confirm-budget-delete"
+          command="close"
+          testId="confirm-delete-btn"
+        button "Cancel" commandfor="confirm-budget-delete"
+          command="close"
+          testId="cancel-delete-btn"
+
+
+component ExpenseFormSheet(id: string):
+  inject:
+    bumpBudget: action()
+  resource item = budgetEditItem("expense", id) as shape BudgetEditItem
+  resource nameOpts = nameOptions("expense") as shape ChoiceOption[]
+  resource catOpts = expenseCategories(0) as shape ChoiceOption[]
+  derive catChoices = catOpts.slice(0, 500).filter(o => o.value != "")
+  state name = ""
+  state category = ""
+  state amount = ""
+  state date = ""
+  state notes = ""
+  state autoCat = false
+  state autoName = false
+  state formErr = ""
+  task init when !pending(item) key=(item.name + "|" + item.date + "|" + item.amount + "|" + item.category):
+    change(fill)
+  mutation saveExp as shape SaveReply then done
+  mutation pairCatMut as shape string then afterPairCat
+    on failed(e):
+      formErr = e.message
+  mutation pairNameMut as shape string then afterPairName
+    on failed(e):
+      formErr = e.message
+  action fill:
+    name = item.name
+    category = item.category
+    amount = item.amount
+    date = item.date
+    notes = item.notes
+  action done(r: SaveReply):
+    formErr = r.message
+    if r.ok:
+      bumpBudget()
+      nav = back(nav)
+  action afterPairCat(t: string):
+    if t != "":
+      category = t
+      autoCat = true
+  action afterPairName(t: string):
+    if t != "":
+      name = t
+      autoName = true
+  action setName(v: string):
+    name = v
+    autoName = false
+  action pairName(v: string):
+    send pairCatMut = pairSuggest("expense", "to_cat", v, category, autoCat)
+  action setCat(v: string):
+    category = v
+    autoCat = false
+  action pairCat(v: string):
+    send pairNameMut = pairSuggest("expense", "to_name", v, name, autoName)
+  action setAmt(v: string):
+    amount = v
+  action setDate(v: string):
+    date = v
+  action setNotes(v: string):
+    notes = v
+  action cancel:
+    nav = back(nav)
+  action submit:
+    send saveExp = saveExpense(id, name, category, amount, date, notes)
+  view:
+    column width=500:
+      header:
+        button press=cancel -exact-button-role="cancel"
+        text (id == "" ? "Add Expense" : "Edit Expense") role="heading"
+        button press=submit
+          disabled=(pending(saveExp) || name.trim() == "")
+          -exact-button-role="confirm"
+          testId="exp-form-save"
+      list listStyle="inset-grouped" height=340:
+        section:
+          row align-items="center" gap=12:
+            text "Name" width="6rem" color="-exact-secondary-label"
+            input value=name
+              input=setName
+              change=pairName
+              list="exp-names-dl"
+              placeholder="Coffee"
+              flex=1
+              aria-label="Expense name"
+              testId="exp-name"
+              -exact-smart-quotes=false
+          row align-items="center" gap=12:
+            text "Category" width="6rem" color="-exact-secondary-label"
+            input value=category
+              input=setCat
+              change=pairCat
+              list="exp-cats-dl"
+              placeholder="Food"
+              flex=1
+              aria-label="Expense category"
+              testId="exp-category"
+              -exact-smart-quotes=false
+          row align-items="center" gap=12:
+            text "Amount" width="6rem" color="-exact-secondary-label"
+            input value=amount
+              input=setAmt
+              placeholder="0.00"
+              flex=1
+              aria-label="Expense amount"
+              testId="exp-amount"
+          row align-items="center" gap=12:
+            text "Date" width="6rem" color="-exact-secondary-label"
+            input type="date"
+              value=date
+              input=setDate
+              flex=1
+              aria-label="Expense date"
+              testId="exp-date"
+          row align-items="center" gap=12:
+            text "Notes" width="6rem" color="-exact-secondary-label"
+            input value=notes input=setNotes flex=1 aria-label="Expense notes"
+      if formErr != "":
+        text formErr color="-exact-system-red" padding=12 role="alert" testId="exp-form-err"
+      datalist id="exp-names-dl":
+        for n in nameOpts.slice(0, 500) key=n.value:
+          option n.label value=n.value
+      datalist id="exp-cats-dl":
+        for c in catChoices key=c.value:
+          option c.label value=c.value
+
+component IncomeFormSheet(id: string):
+  inject:
+    bumpBudget: action()
+  resource item = budgetEditItem("income", id) as shape BudgetEditItem
+  resource nameOpts = nameOptions("income") as shape ChoiceOption[]
+  resource srcOpts = incomeSources(0) as shape ChoiceOption[]
+  derive srcChoices = srcOpts.slice(0, 500).filter(o => o.value != "")
+  state name = ""
+  state source = ""
+  state amount = ""
+  state date = ""
+  state notes = ""
+  state autoSrc = false
+  state autoName = false
+  state formErr = ""
+  task init when !pending(item) key=(item.name + "|" + item.date + "|" + item.amount + "|" + item.source):
+    change(fill)
+  mutation saveInc as shape SaveReply then done
+  mutation pairSrcMut as shape string then afterPairSrc
+    on failed(e):
+      formErr = e.message
+  mutation pairNameMut as shape string then afterPairName
+    on failed(e):
+      formErr = e.message
+  action fill:
+    name = item.name
+    source = item.source
+    amount = item.amount
+    date = item.date
+    notes = item.notes
+  action done(r: SaveReply):
+    formErr = r.message
+    if r.ok:
+      bumpBudget()
+      nav = back(nav)
+  action afterPairSrc(t: string):
+    if t != "":
+      source = t
+      autoSrc = true
+  action afterPairName(t: string):
+    if t != "":
+      name = t
+      autoName = true
+  action setName(v: string):
+    name = v
+    autoName = false
+  action pairName(v: string):
+    send pairSrcMut = pairSuggest("income", "to_cat", v, source, autoSrc)
+  action setSource(v: string):
+    source = v
+    autoSrc = false
+  action pairSrc(v: string):
+    send pairNameMut = pairSuggest("income", "to_name", v, name, autoName)
+  action setAmt(v: string):
+    amount = v
+  action setDate(v: string):
+    date = v
+  action setNotes(v: string):
+    notes = v
+  action cancel:
+    nav = back(nav)
+  action submit:
+    send saveInc = saveIncome(id, name, source, amount, date, notes)
+  view:
+    column width=500:
+      header:
+        button press=cancel -exact-button-role="cancel"
+        text (id == "" ? "Add Income" : "Edit Income") role="heading"
+        button press=submit
+          disabled=(pending(saveInc) || name.trim() == "")
+          -exact-button-role="confirm"
+          testId="inc-form-save"
+      list listStyle="inset-grouped" height=340:
+        section:
+          row align-items="center" gap=12:
+            text "Name" width="6rem" color="-exact-secondary-label"
+            input value=name
+              input=setName
+              change=pairName
+              list="inc-names-dl"
+              flex=1
+              aria-label="Income name"
+              testId="inc-name"
+              -exact-smart-quotes=false
+          row align-items="center" gap=12:
+            text "Source" width="6rem" color="-exact-secondary-label"
+            input value=source
+              input=setSource
+              change=pairSrc
+              list="inc-src-dl"
+              flex=1
+              aria-label="Income source"
+              testId="inc-source"
+              -exact-smart-quotes=false
+          row align-items="center" gap=12:
+            text "Amount" width="6rem" color="-exact-secondary-label"
+            input value=amount
+              input=setAmt
+              placeholder="0.00"
+              flex=1
+              aria-label="Income amount"
+              testId="inc-amount"
+          row align-items="center" gap=12:
+            text "Date" width="6rem" color="-exact-secondary-label"
+            input type="date" value=date input=setDate flex=1 aria-label="Income date"
+          row align-items="center" gap=12:
+            text "Notes" width="6rem" color="-exact-secondary-label"
+            input value=notes input=setNotes flex=1 aria-label="Income notes"
+      if formErr != "":
+        text formErr color="-exact-system-red" padding=12 role="alert"
+      datalist id="inc-names-dl":
+        for n in nameOpts.slice(0, 500) key=n.value:
+          option n.label value=n.value
+      datalist id="inc-src-dl":
+        for c in srcChoices key=c.value:
+          option c.label value=c.value
+
+component InvestmentFormSheet(id: string):
+  inject:
+    bumpBudget: action()
+  resource item = budgetEditItem("investment", id) as shape BudgetEditItem
+  state name = ""
+  state kind = ""
+  state currency = "CAD"
+  state cost = ""
+  state market = ""
+  state rate = "1"
+  state formErr = ""
+  task init when !pending(item) key=(item.name + "|" + item.kind + "|" + item.market):
+    change(fill)
+  mutation saveInv as shape SaveReply then done
+  action fill:
+    name = item.name
+    kind = item.kind
+    currency = item.currency
+    cost = item.cost
+    market = item.market
+    rate = item.rate
+  action done(r: SaveReply):
+    formErr = r.message
+    if r.ok:
+      bumpBudget()
+      nav = back(nav)
+  action setName(v: string):
+    name = v
+  action setKind(v: string):
+    kind = v
+  action setCur(v: string):
+    currency = v
+  action setCost(v: string):
+    cost = v
+  action setMarket(v: string):
+    market = v
+  action setRate(v: string):
+    rate = v
+  action cancel:
+    nav = back(nav)
+  action submit:
+    send saveInv = saveInvestment(id, name, kind, currency, cost, market, rate)
+  view:
+    column width=500:
+      header:
+        button press=cancel -exact-button-role="cancel"
+        text (id == "" ? "Add Investment" : "Edit Investment") role="heading"
+        button press=submit
+          disabled=(pending(saveInv) || name.trim() == "")
+          -exact-button-role="confirm"
+          testId="inv-form-save"
+      list listStyle="inset-grouped" height=380:
+        section:
+          row align-items="center" gap=12:
+            text "Name" width="7rem" color="-exact-secondary-label"
+            input value=name input=setName flex=1 aria-label="Investment name" testId="inv-name"
+          row align-items="center" gap=12:
+            text "Type" width="7rem" color="-exact-secondary-label"
+            input value=kind
+              input=setKind
+              placeholder="ETF / Stock / Cash"
+              flex=1
+              aria-label="Investment type"
+          row align-items="center" gap=12:
+            text "Currency" width="7rem" color="-exact-secondary-label"
+            select value=currency change=setCur flex=1 aria-label="Currency":
+              option "CAD" value="CAD"
+              option "USD" value="USD"
+          row align-items="center" gap=12:
+            text "Total Cost" width="7rem" color="-exact-secondary-label"
+            input value=cost
+              input=setCost
+              placeholder="0.00"
+              flex=1
+              aria-label="Total cost"
+              testId="inv-cost"
+          row align-items="center" gap=12:
+            text "Market Value" width="7rem" color="-exact-secondary-label"
+            input value=market
+              input=setMarket
+              placeholder="0.00"
+              flex=1
+              aria-label="Market value"
+              testId="inv-market"
+          row align-items="center" gap=12:
+            text "FX Rate" width="7rem" color="-exact-secondary-label"
+            input value=rate
+              input=setRate
+              disabled=(currency == "CAD")
+              flex=1
+              aria-label="Exchange rate"
+      if formErr != "":
+        text formErr color="-exact-system-red" padding=12 role="alert"
+
+component SnapshotFormSheet(invId: string):
+  inject:
+    bumpBudget: action()
+  resource invOpts = investmentOptions(0) as shape ChoiceOption[]
+  state investmentId = ""
+  state cost = ""
+  state market = ""
+  state rate = "1"
+  state formErr = ""
+  task snapInit when !pending(invOpts) key=invOpts.length:
+    change(fill)
+  mutation saveSnap as shape SaveReply then done
+  action fill:
+    investmentId = invId != "" ? invId : (invOpts.at(0)?.value ?? "")
+  action done(r: SaveReply):
+    formErr = r.message
+    if r.ok:
+      bumpBudget()
+      nav = back(nav)
+  action setInv(v: string):
+    investmentId = v
+  action setCost(v: string):
+    cost = v
+  action setMarket(v: string):
+    market = v
+  action setRate(v: string):
+    rate = v
+  action cancel:
+    nav = back(nav)
+  action submit:
+    send saveSnap = saveSnapshot(investmentId, cost, market, rate, "")
+  view:
+    column width=500:
+      header:
+        button press=cancel -exact-button-role="cancel"
+        text "Record Snapshot" role="heading"
+        button press=submit
+          disabled=(pending(saveSnap) || investmentId == "")
+          -exact-button-role="confirm"
+          testId="snap-form-save"
+      list listStyle="inset-grouped" height=320:
+        section:
+          row align-items="center" gap=12:
+            text "Investment" width="7rem" color="-exact-secondary-label"
+            select value=investmentId change=setInv flex=1 aria-label="Snapshot investment":
+              for o in invOpts key=o.value:
+                option o.label value=o.value
+          row align-items="center" gap=12:
+            text "Total Cost" width="7rem" color="-exact-secondary-label"
+            input value=cost input=setCost flex=1 aria-label="Snapshot cost" testId="snap-cost"
+          row align-items="center" gap=12:
+            text "Market Value" width="7rem" color="-exact-secondary-label"
+            input value=market
+              input=setMarket
+              flex=1
+              aria-label="Snapshot market value"
+              testId="snap-market"
+          row align-items="center" gap=12:
+            text "FX Rate" width="7rem" color="-exact-secondary-label"
+            input value=rate input=setRate flex=1 aria-label="Snapshot FX rate"
+          row:
+            text "Recorded at current time on save. FX 1 for CAD." color="-exact-secondary-label"
+              font="-exact-caption1"
+      if formErr != "":
+        text formErr color="-exact-system-red" padding=12 role="alert"
+
+component BulkFormSheet(kind: string):
+  inject:
+    budgetTick: number
+    bumpBudget: action()
+  resource invOpts = investmentOptions(budgetTick) as shape ChoiceOption[]
+  resource preview = previewBulk(kind, text) as shape BulkPreview
+  state text = ""
+  state invId = ""
+  state formErr = ""
+  task init when !pending(invOpts) key=invOpts.length:
+    change(initInv)
+  mutation bulkSave as shape SaveReply then done
+  action initInv:
+    invId = invOpts.at(0)?.value ?? ""
+  action done(r: SaveReply):
+    formErr = r.message
+    if r.ok:
+      bumpBudget()
+      nav = back(nav)
+  action editText(v: string):
+    text = v
+  action pickInv(v: string):
+    invId = v
+  action cancel:
+    nav = back(nav)
+  action submit:
+    send bulkSave = saveBulk(kind, text, invId)
+  derive title = kind == "incomes" ? "Bulk Import Income" : kind == "investments" ? "Bulk Import Investments" : kind == "snapshots" ? "Bulk Import Snapshots" : "Bulk Import Expenses"
+  derive hint = kind == "incomes" ? "date, name, source, amount, notes" : kind == "investments" ? "name, type, currency (CAD/USD), total_cost, total_market_value, exchange_rate, updated_at" : kind == "snapshots" ? "recorded_at (ISO or YYYY-MM-DDTHH:MM), total_cost, total_market_value, exchange_rate" : "date, name, category, amount, notes"
+  view:
+    column width=620:
+      header:
+        button press=cancel -exact-button-role="cancel"
+        text title role="heading"
+        button press=submit
+          disabled=(preview.count <= 0 || pending(bulkSave))
+          -exact-button-role="confirm"
+          testId="bulk-save"
+      column padding=16 gap=10:
+        if kind == "snapshots":
+          row align-items="center" gap=10:
+            text "Investment" width="6rem" color="-exact-secondary-label"
+            select value=invId change=pickInv flex=1 aria-label="Target investment":
+              for o in invOpts key=o.value:
+                option o.label value=o.value
+        text `Columns (tab- or comma-separated): ${hint}` font="-exact-caption1"
+          color="-exact-secondary-label"
+        textarea value=text
+          input=editText
+          placeholder=hint
+          height=220
+          width="100%"
+          resize="none"
+          aria-label="Paste bulk rows"
+          testId="bulk-text"
+          -exact-smart-quotes=false
+          -exact-smart-dashes=false
+          -exact-text-replacement=false
+          box-sizing="border-box"
+        if preview.error != "":
+          text preview.error color="-exact-system-red" role="alert" testId="bulk-error"
+        else:
+          text preview.summary color="-exact-secondary-label" role="status" testId="bulk-summary"
+        if formErr != "":
+          text formErr color="-exact-system-red" role="alert"
+
+component BulkEditFormSheet(kind: string):
+  inject:
+    bulkIdsText: string
+    bumpBudget: action()
+  derive targetIds = (bulkIdsText == "" ? [] : bulkIdsText.slice(0, 60000).split("\n")).slice(0, 5000)
+  state use1 = true
+  state use2 = false
+  state use3 = false
+  state use4 = false
+  state use5 = false
+  state v1 = ""
+  state v2 = ""
+  state v3 = ""
+  state v4 = ""
+  state v5 = ""
+  state formErr = ""
+  derive k1 = kind == "investment" ? "kind" : "name"
+  derive k2 = kind == "investment" ? "total_cost" : kind == "income" ? "source" : "category"
+  derive k3 = kind == "investment" ? "total_market_value" : "amount"
+  derive fList = (use1 ? [k1] : []).concat(use2 ? [k2] : []).concat(use3 ? [k3] : []).concat((use4 && kind != "investment") ? ["date"] : []).concat((use5 && kind != "investment") ? ["notes"] : [])
+  derive vList = (use1 ? [v1] : []).concat(use2 ? [v2] : []).concat(use3 ? [v3] : []).concat((use4 && kind != "investment") ? [v4] : []).concat((use5 && kind != "investment") ? [v5] : [])
+  mutation bulkMut as shape SaveReply then done
+  action done(r: SaveReply):
+    formErr = r.message
+    if r.ok:
+      bumpBudget()
+      nav = back(nav)
+  action setF1(b: bool):
+    use1 = b
+  action setF2(b: bool):
+    use2 = b
+  action setF3(b: bool):
+    use3 = b
+  action setF4(b: bool):
+    use4 = b
+  action setF5(b: bool):
+    use5 = b
+  action setV1(s: string):
+    v1 = s
+  action setV2(s: string):
+    v2 = s
+  action setV3(s: string):
+    v3 = s
+  action setV4(s: string):
+    v4 = s
+  action setV5(s: string):
+    v5 = s
+  action cancel:
+    nav = back(nav)
+  action submit:
+    send bulkMut = bulkUpdateRows(kind, targetIds, fList.slice(0, 10), vList.slice(0, 10))
+  view:
+    column width=540:
+      header:
+        button press=cancel -exact-button-role="cancel"
+        text `Bulk Edit (${targetIds.length} selected)` role="heading"
+        button press=submit
+          disabled=(pending(bulkMut) || fList.length == 0)
+          -exact-button-role="confirm"
+          testId="bulk-edit-save"
+      list listStyle="inset-grouped" height=380:
+        section:
+          row align-items="center" gap=10:
+            input type="checkbox" switch
+              checked=use1
+              change=setF1
+              aria-label="Apply first field"
+              testId="bulk-use-1"
+            text (kind == "investment" ? "Type" : "Name") width="5.5rem"
+              font="-exact-caption1"
+              color="-exact-secondary-label"
+            input value=v1
+              input=setV1
+              disabled=!use1
+              flex=1
+              aria-label="Bulk field 1"
+              testId="bulk-val-1"
+          row align-items="center" gap=10:
+            input type="checkbox" switch
+              checked=use2
+              change=setF2
+              aria-label="Apply second field"
+              testId="bulk-use-2"
+            text (kind == "investment" ? "Total cost" : kind == "income" ? "Source" : "Category") width="5.5rem"
+              font="-exact-caption1"
+              color="-exact-secondary-label"
+            input value=v2
+              input=setV2
+              disabled=!use2
+              flex=1
+              aria-label="Bulk field 2"
+              testId="bulk-val-2"
+          row align-items="center" gap=10:
+            input type="checkbox" switch
+              checked=use3
+              change=setF3
+              aria-label="Apply third field"
+              testId="bulk-use-3"
+            text (kind == "investment" ? "Market value" : "Amount") width="5.5rem"
+              font="-exact-caption1"
+              color="-exact-secondary-label"
+            input value=v3
+              input=setV3
+              disabled=!use3
+              flex=1
+              aria-label="Bulk field 3"
+              testId="bulk-val-3"
+          if kind != "investment":
+            row align-items="center" gap=10:
+              input type="checkbox" switch
+                checked=use4
+                change=setF4
+                aria-label="Apply date"
+                testId="bulk-use-4"
+              text "Date" width="5.5rem" font="-exact-caption1" color="-exact-secondary-label"
+              input type="date" value=v4 input=setV4 disabled=!use4 flex=1 aria-label="Bulk date"
+            row align-items="center" gap=10:
+              input type="checkbox" switch
+                checked=use5
+                change=setF5
+                aria-label="Apply notes"
+                testId="bulk-use-5"
+              text "Notes" width="5.5rem" font="-exact-caption1" color="-exact-secondary-label"
+              input value=v5 input=setV5 disabled=!use5 flex=1 aria-label="Bulk notes"
+      text "Only switched-on fields are changed on the selected rows." color="-exact-secondary-label"
+        font="-exact-caption1"
+        padding=12
+      if formErr != "":
+        text formErr color="-exact-system-red"
+          padding="0 12 12 12"
+          role="alert"
+          testId="bulk-edit-err"
+
+component MassSnapshotSheet:
+  inject:
+    bumpBudget: action()
+  resource invRows = investmentRows(0) as shape InvestmentRow[]
+  state vals: MassEdit[] = []
+  state recTime = ""
+  state formErr = ""
+  task initVals when !pending(invRows) && invRows.length > 0 key=invRows.length:
+    change(fillVals)
+  mutation massSave as shape SaveReply then done
+  action fillVals:
+    vals = invRows.slice(0, 100).map(r => MassEdit(id=r.id, cost=r.cost_num, market=r.market_num, rate=r.fx_short))
+  action rowChanged(id: string, c: string, m: string, fx: string):
+    vals = vals.slice(0, 100).map(v => v.id == id ? MassEdit(id=v.id, cost=c, market=m, rate=fx) : v)
+  action setRecTime(s: string):
+    recTime = s
+  derive idsL = vals.slice(0, 100).map(v => v.id)
+  derive costsL = vals.slice(0, 100).map(v => v.cost)
+  derive marketsL = vals.slice(0, 100).map(v => v.market)
+  derive ratesL = vals.slice(0, 100).map(v => v.rate)
+  action done(r: SaveReply):
+    formErr = r.message
+    if r.ok:
+      bumpBudget()
+      nav = back(nav)
+  action cancel:
+    nav = back(nav)
+  action submit:
+    send massSave = saveMassSnapshots(idsL, costsL, marketsL, ratesL, recTime)
+  view:
+    column width=760:
+      header:
+        button press=cancel -exact-button-role="cancel"
+        text "Record All Snapshots" role="heading"
+        button press=submit
+          disabled=(pending(massSave) || vals.length == 0)
+          -exact-button-role="confirm"
+          testId="mass-save-btn"
+      row align-items="center" gap=10 padding="12 16 0 16" box-sizing="border-box":
+        text "Recorded at:" color="-exact-secondary-label"
+        input type="datetime-local"
+          value=recTime
+          input=setRecTime
+          placeholder="YYYY-MM-DDTHH:MM"
+          width="15rem"
+          aria-label="Recorded at"
+          testId="mass-time"
+        text (recTime == "" ? "Blank uses now" : "") color="-exact-secondary-label"
+          font="-exact-caption1"
+      scroll width="100%" height=380:
+        column width="100%" padding=16 gap=8 box-sizing="border-box":
+          for r in invRows.slice(0, 100) key=r.id:
+            MassSnapRow(row=r, changed=rowChanged)
+      if formErr != "":
+        text formErr color="-exact-system-red" padding=12 role="alert" testId="mass-err"
+
+component MassSnapRow(row: InvestmentRow, changed: action(string, string, string, string)):
+  state c = row.cost_num
+  state m = row.market_num
+  state fx = row.fx_short
+  action editC(v: string):
+    c = v
+    changed(row.id, v, m, fx)
+  action editM(v: string):
+    m = v
+    changed(row.id, c, v, fx)
+  action editFx(v: string):
+    fx = v
+    changed(row.id, c, m, v)
+  view:
+    row width="100%" align-items="center" gap=10 box-sizing="border-box":
+      text row.name flex=1 font="-exact-headline" overflow="hidden" text-overflow="ellipsis"
+      input value=c input=editC width="8.5rem" aria-label=`Cost ${row.name}`
+      input value=m
+        input=editM
+        width="8.5rem"
+        aria-label=`Market ${row.name}`
+        testId=`mass-market-${row.id}`
+      input value=fx
+        input=editFx
+        width="6rem"
+        disabled=(row.currency == "CAD")
+        aria-label=`FX ${row.name}`

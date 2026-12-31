@@ -8,6 +8,7 @@ packages/www/src/app/generated/*
 !packages/www/src/app/generated/sam_web.d.ts
 **/.tanstack
 /target
+**/target/
 server/target
 *.tsbuildinfo
 *.js.map

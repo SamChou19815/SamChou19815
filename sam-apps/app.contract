@@ -1,0 +1,188 @@
+use { SessionInfo, AuthResult, ChoiceOption } from "./types.contract"
+use { InCanadaScreen } from "./in_canada.contract"
+use {
+  BudgetScreen,
+  ExpenseFormSheet,
+  IncomeFormSheet,
+  InvestmentFormSheet,
+  SnapshotFormSheet,
+  BulkFormSheet,
+  BulkEditFormSheet,
+  MassSnapshotSheet,
+} from "./budget.contract"
+use {
+  SmallAppsScreen,
+  GearFormSheet,
+  TargetFormSheet,
+} from "./small_apps.contract"
+
+routes nav:
+  mainSplit "/" split AppSidebar width=220 minWidth=760 minPane=180 maxPane=300 empty=EmptyPane:
+    inCanada "/in-canada" ?section: string = "overview" InCanadaScreen
+    budget "/budget" ?section: string = "dashboard" BudgetScreen
+    smallApps "/small-apps" ?section: string = "gear" SmallAppsScreen
+    expenseForm "/expense-form" ?id: string = "" modal ExpenseFormSheet
+    incomeForm "/income-form" ?id: string = "" modal IncomeFormSheet
+    investmentForm "/investment-form" ?id: string = "" modal InvestmentFormSheet
+    snapshotForm "/snapshot-form" ?invId: string = "" modal SnapshotFormSheet
+    bulkForm "/bulk-form" ?kind: string = "expenses" modal BulkFormSheet
+    bulkEditForm "/bulk-edit-form" ?kind: string = "expense" modal BulkEditFormSheet
+    massSnapshot "/mass-snapshot" modal MassSnapshotSheet
+    gearForm "/gear-form" ?id: string = "" & slot: string = "主武器" modal GearFormSheet
+    targetForm "/target-form" ?slot: string = "主武器" modal TargetFormSheet
+
+component App:
+  state signInNote = ""
+  state budgetTick = 0
+  state gearTick = 0
+  state bulkIdsText = ""
+  state bulkKind = "expense"
+  resource auth = sessionInfo() as shape SessionInfo
+  resource slotOpts = slotOptions() as shape ChoiceOption[]
+  resource slotOnlyOpts = slotOnlyOptions() as shape ChoiceOption[]
+  resource buildOpts = buildOptions() as shape ChoiceOption[]
+  resource levelOpts = levelOptions() as shape ChoiceOption[]
+  resource affixOpts = affixOptions() as shape ChoiceOption[]
+  mutation signInMut as shape AuthResult refreshes auth then afterSignIn
+  mutation signOutMut as shape AuthResult refreshes auth
+  derive signedIn = auth.signed_in
+  derive isOwner = auth.owner
+  derive budgetOk = auth.budget_allowed
+  derive userEmail = auth.email
+  derive signInBusy = pending(signInMut)
+  derive authProblem = match failure(signInMut) { case some(f) => f.message, case none => signInNote }
+  action afterSignIn(r: AuthResult):
+    signInNote = r.message
+  action doSignIn(email: string, password: string):
+    signInNote = ""
+    send signInMut = signIn(email, password)
+  action doSignOut:
+    send signOutMut = signOut()
+  action bumpBudget:
+    budgetTick = budgetTick + 1
+  action bumpGear:
+    gearTick = gearTick + 1
+  action setBulkSelection(kind: string, idsText: string):
+    bulkKind = kind
+    bulkIdsText = idsText.slice(0, 60000)
+  action refreshAuth:
+    refresh auth
+  provide:
+    refreshAuth
+    signedIn
+    isOwner
+    budgetOk
+    userEmail
+    budgetTick
+    gearTick
+    slotOpts
+    slotOnlyOpts
+    buildOpts
+    levelOpts
+    affixOpts
+    doSignIn
+    doSignOut
+    bumpBudget
+    bumpGear
+    bulkKind
+    bulkIdsText
+    setBulkSelection
+    signInBusy
+    authProblem
+  action follow(url: string):
+    nav = go(back(nav), url)
+  view:
+    main navigationKey=`${top(nav).id}` navigate=follow width="100%" height="100%":
+      outlet
+
+component AppSidebar:
+  inject:
+    refreshAuth: action()
+    doSignOut: action()
+    signedIn: bool
+  action goIcOverview:
+    preventDefault()
+    nav = go(back(nav), path("inCanada"))
+  action goIcTravel:
+    preventDefault()
+    nav = go(back(nav), path("inCanada", section="travel"))
+  action goBDash:
+    preventDefault()
+    nav = go(back(nav), path("budget"))
+  action goBExp:
+    preventDefault()
+    nav = go(back(nav), path("budget", section="expenses"))
+  action goBInc:
+    preventDefault()
+    nav = go(back(nav), path("budget", section="income"))
+  action goBInv:
+    preventDefault()
+    nav = go(back(nav), path("budget", section="investments"))
+  action goBFire:
+    preventDefault()
+    nav = go(back(nav), path("budget", section="fire"))
+  action goSaGear:
+    preventDefault()
+    nav = go(back(nav), path("smallApps"))
+  action goSaJson:
+    preventDefault()
+    nav = go(back(nav), path("smallApps", section="json"))
+  action goInCanada:
+    nav = go(back(nav), path("inCanada"))
+  action goBudget:
+    nav = go(back(nav), path("budget"))
+  action goSmallApps:
+    nav = go(back(nav), path("smallApps"))
+  view:
+    column navigationScroll="app-sidebar" height="100%":
+      list id="app-sidebar" listStyle="sidebar" flex=1 min-height=0:
+        section:
+          header:
+            text "In-Canada"
+          link href=path("inCanada") press=goIcOverview testId="nav-in-canada":
+            image "symbol:calendar" aria-hidden=true
+            text "Overview"
+          link href=path("inCanada", section="travel") press=goIcTravel testId="nav-ic-travel":
+            image "symbol:calendar" aria-hidden=true
+            text "Travel Days"
+        section:
+          header:
+            text "Budget"
+          link href=path("budget") press=goBDash testId="nav-budget":
+            image "symbol:chart" aria-hidden=true
+            text "Dashboard"
+          link href=path("budget", section="expenses") press=goBExp testId="nav-b-expenses":
+            image "symbol:sf/creditcard" aria-hidden=true
+            text "Expenses"
+          link href=path("budget", section="income") press=goBInc testId="nav-b-income":
+            image "symbol:sf/banknote" aria-hidden=true
+            text "Income"
+          link href=path("budget", section="investments") press=goBInv testId="nav-b-investments":
+            image "symbol:sf/chart.line.uptrend.xyaxis" aria-hidden=true
+            text "Investments"
+          link href=path("budget", section="fire") press=goBFire testId="nav-b-fire":
+            image "symbol:sf/flame" aria-hidden=true
+            text "FIRE"
+        section:
+          header:
+            text "Small Apps"
+          link href=path("smallApps") press=goSaGear testId="nav-small-apps":
+            image "symbol:layers" aria-hidden=true
+            text "装备词条"
+          link href=path("smallApps", section="json") press=goSaJson testId="nav-sa-json":
+            image "symbol:sf/curlybraces" aria-hidden=true
+            text "JSON Editor"
+      button "In-Canada" -exact-menu="go only" aria-keyshortcuts="Meta+1" press=goInCanada
+      button "Budget" -exact-menu="go only" aria-keyshortcuts="Meta+2" press=goBudget
+      button "Small Apps" -exact-menu="go only" aria-keyshortcuts="Meta+3" press=goSmallApps
+      button "Refresh Account" -exact-menu="file only"
+        aria-keyshortcuts="Meta+R"
+        press=refreshAuth
+        disabled=!signedIn
+        testId="menu-refresh-account"
+      button "Sign Out" -exact-menu="separator file only" press=doSignOut disabled=!signedIn
+
+component EmptyPane:
+  view:
+    column flex=1 align-items="center" justify-content="center":
+      text "Select a section" color="-exact-secondary-label"
