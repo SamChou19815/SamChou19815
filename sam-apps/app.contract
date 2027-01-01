@@ -113,12 +113,6 @@ component App:
     nav = select(nav, name)
   action follow(url: string):
     nav = open(nav, url)
-  action goInCanada:
-    nav = open(nav, path("inCanada"))
-  action goBudget:
-    nav = open(nav, path("budget"))
-  action goSmallApps:
-    nav = open(nav, path("smallApps"))
   provide:
     refreshAuth
     signedIn
@@ -149,25 +143,49 @@ component App:
     saveInvForm
     saveSnapForm
   view:
-    main navigationKey=`${top(nav).id}` navigate=follow width="100%" height="100%" display="flex" flex-direction="column":
-      column flex=1 min-height=0 position="relative":
-        outlet
-      row role="tablist" aria-label="Main" tab-bar-minimize="never" toolbarPlacement=(page.platform == "ios" || page.platform == "macos" ? "sidebar-adaptable" : ""):
-        button role="tab" aria-controls="panel-inCanada" aria-selected=(nav.tab == "inCanada") press=pickTab("inCanada") testId="nav-in-canada":
-          image "symbol:calendar" aria-hidden=true
-          text "In-Canada"
-        button role="tab" aria-controls="panel-budget" aria-selected=(nav.tab == "budget") press=pickTab("budget") testId="nav-budget":
-          image "symbol:sf/creditcard" aria-hidden=true
-          text "Budget"
-        button role="tab" aria-controls="panel-smallApps" aria-selected=(nav.tab == "smallApps") press=pickTab("smallApps") testId="nav-small-apps":
-          image "symbol:sf/square.grid.2x2" aria-hidden=true
-          text "Small Apps"
-        button role="tab" aria-controls="panel-build" aria-selected=(nav.tab == "build") press=pickTab("build") testId="nav-build":
-          image "symbol:sf/arrow.triangle.2.circlepath" aria-hidden=true
-          text "Build"
+    main navigationKey=`${top(nav).id}` navigate=follow width="100%" height="100%" display="flex" flex-direction=(page.platform == "macos" ? "row" : "column") -exact-menu-remove="show-tab-bar show-all-tabs show-previous-tab show-next-tab move-tab-to-new-window merge-all-windows":
       if page.platform == "macos":
-        button "In-Canada" press=goInCanada -exact-menu="go only" aria-keyshortcuts="Meta+1"
-        button "Budget" press=goBudget -exact-menu="go only" aria-keyshortcuts="Meta+2"
-        button "Small Apps" press=goSmallApps -exact-menu="go only" aria-keyshortcuts="Meta+3"
+        MacSideBar(current=nav.tab, pick=pickTab)
+      column flex=1 min-width=0 min-height=0 position="relative":
+        outlet
+      if page.platform != "macos":
+        row role="tablist" aria-label="Main" tab-bar-minimize="never" toolbarPlacement=(page.platform == "ios" ? "sidebar-adaptable" : ""):
+          button role="tab" aria-controls="panel-inCanada" aria-selected=(nav.tab == "inCanada") press=pickTab("inCanada") testId="nav-in-canada":
+            image "symbol:calendar" aria-hidden=true
+            text "In-Canada"
+          button role="tab" aria-controls="panel-budget" aria-selected=(nav.tab == "budget") press=pickTab("budget") testId="nav-budget":
+            image "symbol:sf/creditcard" aria-hidden=true
+            text "Budget"
+          button role="tab" aria-controls="panel-smallApps" aria-selected=(nav.tab == "smallApps") press=pickTab("smallApps") testId="nav-small-apps":
+            image "symbol:sf/square.grid.2x2" aria-hidden=true
+            text "Small Apps"
+          button role="tab" aria-controls="panel-build" aria-selected=(nav.tab == "build") press=pickTab("build") testId="nav-build":
+            image "symbol:sf/arrow.triangle.2.circlepath" aria-hidden=true
+            text "Build"
+      if page.platform == "macos":
+        button "In-Canada" press=pickTab("inCanada") -exact-menu="go only" aria-keyshortcuts="Meta+1" aria-checked=(nav.tab == "inCanada") testId="menu-go-ic"
+        button "Budget" press=pickTab("budget") -exact-menu="go only" aria-keyshortcuts="Meta+2" aria-checked=(nav.tab == "budget") testId="menu-go-budget"
+        button "Small Apps" press=pickTab("smallApps") -exact-menu="go only" aria-keyshortcuts="Meta+3" aria-checked=(nav.tab == "smallApps") testId="menu-go-sa"
+        button "Build" press=pickTab("build") -exact-menu="go only" aria-keyshortcuts="Meta+4" aria-checked=(nav.tab == "build") testId="menu-go-build"
         button "Refresh Account" press=refreshAuth disabled=!signedIn -exact-menu="file only" aria-keyshortcuts="Meta+R" testId="menu-refresh-account"
         button "Sign Out" press=doSignOut disabled=!signedIn -exact-menu="separator file only"
+
+component MacSideBar(current: string, pick: action(string)):
+  view:
+    row flex-shrink=0 height="100%":
+      column width="14rem" flex-shrink=0 height="100%" min-height=0 background-color="light-dark(#f4f4f6, #1e1e20)" padding="14 10" gap=4 box-sizing="border-box":
+        MacSideRow(label="In-Canada", icon="symbol:calendar", tab="inCanada", current=current, pick=pick, tid="nav-in-canada")
+        MacSideRow(label="Budget", icon="symbol:sf/creditcard", tab="budget", current=current, pick=pick, tid="nav-budget")
+        MacSideRow(label="Small Apps", icon="symbol:sf/square.grid.2x2", tab="smallApps", current=current, pick=pick, tid="nav-small-apps")
+        MacSideRow(label="Build", icon="symbol:sf/arrow.triangle.2.circlepath", tab="build", current=current, pick=pick, tid="nav-build")
+      column width=1 flex-shrink=0 height="100%" background-color="-exact-separator"
+
+component MacSideRow(label: string, icon: string, tab: string, current: string, pick: action(string), tid: string):
+  derive active = current == tab
+  action choose:
+    pick(tab)
+  view:
+    button appearance="none" width="100%" height=34 flex-shrink=0 display="flex" flex-direction="row" align-items="center" justify-content="start" gap=10 padding="0 12" box-sizing="border-box" border-radius=7 background-color=(active ? "light-dark(#d6d6dc, #3c3c42)" : "transparent") press=choose testId=tid:
+      column width=18 height=18 flex-shrink=0 align-items="center" justify-content="center":
+        image icon width=18 height=18 color=(active ? "-exact-label" : "-exact-secondary-label")
+      text label flex=1 min-width=0 text-align="start" font="-exact-body" color=(active ? "-exact-label" : "-exact-secondary-label")
