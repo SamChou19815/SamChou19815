@@ -113,3 +113,38 @@ test "mac sidebar and Go menu commands navigate to all tabs":
   tap "nav-build"
   clock settle
   expect state nav.tab == "build"
+
+test "mac budget adapts to window resize":
+  at "/"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  clock settle
+  expect state nav.tab == "budget"
+  expect text "nav-b-dash" == "Dashboard"
+  expect layout "nav-in-canada" top >= layout "nav-budget" bottom
+  expect layout "kpi-income" top == layout "kpi-invested" top
+  resize 900x700
+  clock settle
+  expect layout "b-dash-scroll" width == 661
+  expect text "nav-b-dash" == "Summary"
+  expect layout "kpi-income" top <= layout "kpi-invested" top - 10
+  resize 1280x820
+  clock settle
+  expect text "nav-b-dash" == "Dashboard"
+  expect layout "kpi-income" top == layout "kpi-invested" top
+  resize 900x700
+  clock settle
+  tap "nav-b-fire"
+  clock settle
+  expect layout "fire-pv" width >= 120
+  expect layout "chart-fire" right <= 900
+  resize 760x700
+  clock settle
+  expect layout "fire-exp" width >= 120
+  expect layout "chart-fire" right <= 760
+  tap "nav-b-expenses"
+  clock settle
+  expect layout "exp-bulk-delete" right <= 760

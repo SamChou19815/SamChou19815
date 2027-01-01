@@ -23,7 +23,7 @@
       "window": {
         "width": 1280,
         "height": 820,
-        "minWidth": 1060,
+        "minWidth": 760,
         "minHeight": 680
       },
       "infoPlist": {
@@ -37,5 +37,5 @@
       }
     }
   },
-  "start_url": "/in-canada"
+  "start_url": "/budget"
 }

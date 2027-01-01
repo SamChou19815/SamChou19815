@@ -1,4 +1,4 @@
-use { ChartData, ViewportSize } from "./types.contract"
+use { ChartData } from "./types.contract"
 
 component VectorChart(data: ChartData, label: string, testId: string):
   view:
@@ -37,11 +37,13 @@ component VectorChart(data: ChartData, label: string, testId: string):
                 text lg.value_text font="-exact-caption1" color="-exact-secondary-label"
 
 component DonutChart(data: ChartData, label: string, testId: string):
-  resource viewport = exactViewport() as shape ViewportSize
-  derive narrow = viewport.width < 480
+  state boxWidth = 0
+  derive narrow = boxWidth > 0 && boxWidth < 460
+  action measure(w: number, h: number):
+    boxWidth = w
   view:
     if data.has_data:
-      row width="100%" align-items="center" gap=(narrow ? 14 : 20) flex-direction=(narrow ? "column" : "row") box-sizing="border-box":
+      row width="100%" align-items="center" gap=(narrow ? 14 : 20) flex-direction=(narrow ? "column" : "row") box-sizing="border-box" resize=measure:
         column width=(narrow ? 168 : 200) height=(narrow ? 168 : 200) position="relative" flex-shrink=0:
           svg width="100%" height="100%" viewBox="0 0 220 220" aria-label=label testId=testId:
             for s in data.slices key=s.id:
