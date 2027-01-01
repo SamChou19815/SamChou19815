@@ -45,17 +45,17 @@ fn snap_of(doc: &WwmDocument, rev: f64, dirty: bool, loaded: bool) -> GearSnap {
         level_text: view.dps.level.to_string(),
         dps_text: format_dps(dps.dps),
         grad_text: format!("{:.1}%", dps.graduation_rate),
-        pieces_text: format!("{} 件已穿戴", stats.pieces),
+        pieces_text: format!("{} worn", stats.pieces),
         grad_label: if stats.graduated {
-            "词条目标已达成".into()
+            "Target met".into()
         } else {
-            "词条尚未毕业".into()
+            "Target not met".into()
         },
         matched_text: format!("{}/{}", stats.filled, stats.required),
         remaining_text: if stats.remaining > 0 {
-            format!("还差 {} 条目标词条", stats.remaining)
+            format!("{} target affixes remaining", stats.remaining)
         } else {
-            "所有目标词条已满足".into()
+            "All target affixes met".into()
         },
         piece_count: view.gears.len() as f64,
         sets: doc
@@ -74,21 +74,21 @@ fn snap_of(doc: &WwmDocument, rev: f64, dirty: bool, loaded: bool) -> GearSnap {
         },
         pieces_summary: if stats.required > 0 {
             format!(
-                "{}/{} 条目标词条已满足 · 穿戴 {} 件 · {}",
+                "{}/{} target affixes met · {} worn · {}",
                 stats.filled,
                 stats.required,
                 stats.pieces,
                 if stats.graduated {
-                    "已毕业".to_string()
+                    "graduated".to_string()
                 } else {
-                    format!("还差 {} 条", stats.remaining)
+                    format!("{} left", stats.remaining)
                 }
             )
         } else {
-            "尚未设定目标配装".into()
+            "No target set".into()
         },
         build_dps_summary: format!(
-            "{} DPS {} · DPS 毕业率 {:.1}%",
+            "{} DPS {} · DPS completion {:.1}%",
             build_by_id(&view.dps.build).name,
             format_dps(dps.dps),
             dps.graduation_rate
@@ -151,7 +151,7 @@ pub async fn save_gear_doc(
     dirty.set(false);
     Ok(SaveReply {
         ok: true,
-        message: "装备配装已保存".into(),
+        message: "Gear set saved to cloud".into(),
     })
 }
 
@@ -204,7 +204,7 @@ fn build_gear_row(
         let worn_here = sam_logic::wwm::payoff::worn_in(view, &g.slot);
         let sw = wear_change(view, &g.affixes, &worn_here);
         (
-            format!("换上 {}", format_change(sw.percent, 2)),
+            format!("Swap {}", format_change(sw.percent, 2)),
             sw.percent >= 0.0,
         )
     };
@@ -217,9 +217,9 @@ fn build_gear_row(
     let also_worn_text = if others.is_empty() {
         String::new()
     } else if g.equipped {
-        format!("也穿戴于 {}", others.join("、"))
+        format!("Also worn in {}", others.join(", "))
     } else {
-        format!("{} 穿戴中", others.join("、"))
+        format!("Worn by {}", others.join(", "))
     };
     let aff_count = g.affix_count.max(1);
     let good_ids = matched_affix_ids(g, &view.target);
@@ -241,7 +241,7 @@ fn build_gear_row(
     for _ in g.affixes.len()..g.affix_count.min(MAX_AFFIXES) {
         stack.push(AffixStackRow {
             row_id: String::new(),
-            label: "未调律".into(),
+            label: "Untuned".into(),
             detail: String::new(),
             tone: "empty".into(),
         });
@@ -257,15 +257,15 @@ fn build_gear_row(
         matched_text: format!("{mcount}/{}", g.affix_count),
         matched_count: mcount as f64,
         dps_text: if g.equipped {
-            "穿戴中".into()
+            "Equipped".into()
         } else {
             String::new()
         },
         match_share: (mcount as f64 / aff_count as f64).min(1.0),
         match_label: if has_target {
-            format!("{mcount} 条符合目标")
+            format!("{mcount} matched")
         } else {
-            "未设目标配装".into()
+            "No target set".into()
         },
         swap_text,
         swap_pos,
@@ -356,7 +356,7 @@ pub fn gear_slot_groups(
             slot: slot.to_string(),
             title: slot.to_string(),
             count_text: if mapped.len() > 1 {
-                format!("{} 件", mapped.len())
+                format!("{} pieces", mapped.len())
             } else {
                 String::new()
             },
@@ -379,13 +379,16 @@ pub fn slot_summary_rows(doc: &State<Option<WwmDocument>>) -> Vec<SlotSummaryRow
             let t = c.target.len();
             SlotSummaryRow {
                 slot: c.slot,
-                worn_name: c.worn.map(|w| w.name).unwrap_or_else(|| "未穿戴".into()),
+                worn_name: c
+                    .worn
+                    .map(|w| w.name)
+                    .unwrap_or_else(|| "Not equipped".into()),
                 summary_text: if c.missing.is_empty() && t > 0 {
-                    "已匹配全部目标词条".into()
+                    "All target affixes matched".into()
                 } else if t == 0 {
-                    "未设目标词条".into()
+                    "No target affixes".into()
                 } else {
-                    format!("缺: {}", c.missing.join("、"))
+                    format!("Missing: {}", c.missing.join(", "))
                 },
                 matched_text: format!("{m}/{t}"),
                 done: t > 0 && c.missing.is_empty(),
@@ -409,7 +412,7 @@ pub fn compare_rows(doc: &State<Option<WwmDocument>>) -> Vec<CompareSlotRow> {
             let ratio_text = if t > 0 {
                 format!("{m}/{t}")
             } else {
-                "未设目标".into()
+                "No target".into()
             };
             let mut stack: Vec<AffixStackRow> = c
                 .matched
@@ -426,7 +429,7 @@ pub fn compare_rows(doc: &State<Option<WwmDocument>>) -> Vec<CompareSlotRow> {
                 if let Some(want) = c.missing.get(i) {
                     stack.push(AffixStackRow {
                         row_id: String::new(),
-                        label: format!("缺 {want}"),
+                        label: format!("Missing {want}"),
                         detail: c.extra.get(i).cloned().unwrap_or_default(),
                         tone: "missing".into(),
                     });
@@ -434,14 +437,17 @@ pub fn compare_rows(doc: &State<Option<WwmDocument>>) -> Vec<CompareSlotRow> {
                     stack.push(AffixStackRow {
                         row_id: String::new(),
                         label: have.clone(),
-                        detail: "目标外".into(),
+                        detail: "Extra".into(),
                         tone: "plain".into(),
                     });
                 }
             }
             CompareSlotRow {
                 slot: c.slot,
-                worn_name: c.worn.map(|w| w.name).unwrap_or_else(|| "未穿戴".into()),
+                worn_name: c
+                    .worn
+                    .map(|w| w.name)
+                    .unwrap_or_else(|| "Not equipped".into()),
                 matched_text: c.matched.join("、"),
                 missing_text: c.missing.join("、"),
                 extra_text: c.extra.join("、"),
@@ -657,18 +663,18 @@ pub fn gear_preview(
     let change = wear_change(&view, &rolled, &replacing);
     let label = if will_be_worn {
         if editing_id.is_empty() {
-            "穿戴此装备"
+            "With this gear"
         } else {
-            "保存修改后"
+            "After saving"
         }
     } else {
-        "换下当前部位装备穿上此装备"
+        "Swapping worn gear"
     };
     GearPreview {
         dps_text: format!("DPS {}", format_dps(change.after.dps)),
         change_text: format_change(change.percent, 2),
         label: label.to_string(),
-        after_grad_text: format!("毕业度 {:.1}%", change.after.graduation_rate),
+        after_grad_text: format!("Completion {:.1}%", change.after.graduation_rate),
     }
 }
 
@@ -706,7 +712,7 @@ pub fn new_gear_set(
     touch(rev, dirty);
     SaveReply {
         ok: true,
-        message: format!("已新建 {base}（记得保存到云端）"),
+        message: format!("Created {base} (unsaved to cloud)"),
     }
 }
 
@@ -720,7 +726,7 @@ pub fn delete_gear_set(
         if d.sets.len() <= 1 {
             return SaveReply {
                 ok: false,
-                message: "至少保留一套配装。".into(),
+                message: "Keep at least one gear set.".into(),
             };
         }
         d.sets.retain(|s| s.id != set_id);
@@ -730,7 +736,7 @@ pub fn delete_gear_set(
     }
     SaveReply {
         ok: true,
-        message: "已删除配装（未保存到云端前可刷新恢复）".into(),
+        message: "Set deleted (reload before saving to restore)".into(),
     }
 }
 
@@ -743,7 +749,7 @@ pub fn rename_gear_set(
     if name.trim().is_empty() {
         return SaveReply {
             ok: false,
-            message: "名称不能为空".into(),
+            message: "Name cannot be empty".into(),
         };
     }
     if let Some(mut d) = doc.get() {
@@ -753,7 +759,7 @@ pub fn rename_gear_set(
     }
     SaveReply {
         ok: true,
-        message: "已重命名（未保存到云端前可刷新恢复）".into(),
+        message: "Renamed (unsaved to cloud)".into(),
     }
 }
 
@@ -766,7 +772,7 @@ pub fn set_gear_build(
     if BUILDS.iter().all(|b| b.id != build_id) {
         return SaveReply {
             ok: false,
-            message: "未知流派".into(),
+            message: "Unknown build".into(),
         };
     }
     if let Some(mut d) = doc.get() {
@@ -789,7 +795,7 @@ pub fn set_gear_level(
     let Ok(level) = level_text.trim().parse::<f64>() else {
         return SaveReply {
             ok: false,
-            message: "无效等级".into(),
+            message: "Invalid level".into(),
         };
     };
     let lv = level.round() as i64;
@@ -885,7 +891,7 @@ pub fn save_gear_item(
     if !is_gear_slot(slot) {
         return SaveReply {
             ok: false,
-            message: "请选择部位。".into(),
+            message: "Select a slot.".into(),
         };
     }
     let mut d = doc_or_empty(doc);
@@ -954,7 +960,7 @@ pub fn save_gear_item(
     touch(rev, dirty);
     SaveReply {
         ok: true,
-        message: "装备已更新（点击保存写入云端）".into(),
+        message: "Gear updated (press Save to sync)".into(),
     }
 }
 
@@ -967,7 +973,7 @@ pub fn delete_gears(
     if ids.is_empty() {
         return SaveReply {
             ok: false,
-            message: "请先选择装备".into(),
+            message: "Select gear first".into(),
         };
     }
     if let Some(mut d) = doc.get() {
@@ -980,7 +986,7 @@ pub fn delete_gears(
     }
     SaveReply {
         ok: true,
-        message: format!("已删除 {} 件装备（未保存到云端）", ids.len()),
+        message: format!("Deleted {} piece(s) (unsaved to cloud)", ids.len()),
     }
 }
 
@@ -994,7 +1000,7 @@ pub fn target_add_affix(
     if !is_gear_slot(slot) || !is_affix(affix) {
         return SaveReply {
             ok: false,
-            message: "请选择有效的部位和词条。".into(),
+            message: "Select a valid slot and affix.".into(),
         };
     }
     if let Some(mut d) = doc.get() {
@@ -1003,7 +1009,7 @@ pub fn target_add_affix(
         if list.len() >= 12 {
             return SaveReply {
                 ok: false,
-                message: "该部位目标词条已满。".into(),
+                message: "Target affixes for this slot are full.".into(),
             };
         }
         list.push(affix.to_string());
@@ -1068,13 +1074,13 @@ pub fn set_panel_field(
     let Ok(mut v) = value_text.trim().parse::<f64>() else {
         return SaveReply {
             ok: false,
-            message: "请输入数字".into(),
+            message: "Enter a number".into(),
         };
     };
     if !v.is_finite() {
         return SaveReply {
             ok: false,
-            message: "请输入有效数字".into(),
+            message: "Enter a valid number".into(),
         };
     }
     if percent {
@@ -1110,14 +1116,14 @@ pub fn reset_panels(
     }
     SaveReply {
         ok: true,
-        message: "面板已恢复该流派默认预设".into(),
+        message: "Panel reset to build defaults".into(),
     }
 }
 
 pub fn slot_options() -> Vec<ChoiceOption> {
     let mut out = vec![ChoiceOption {
         value: String::new(),
-        label: "全部部位".into(),
+        label: "All slots".into(),
     }];
     out.extend(GEAR_SLOTS.iter().map(|s| ChoiceOption {
         value: s.to_string(),
@@ -1180,7 +1186,7 @@ pub fn set_gears_worn_many(
     if ids.is_empty() {
         return SaveReply {
             ok: false,
-            message: "请先选择装备".into(),
+            message: "Select gear first".into(),
         };
     }
     if let Some(mut d) = doc.get() {
@@ -1237,7 +1243,7 @@ pub fn target_from_worn(
     }
     SaveReply {
         ok: true,
-        message: "已以当前穿戴词条作为目标（未保存到云端）".into(),
+        message: "Target set from worn gear (unsaved to cloud)".into(),
     }
 }
 
@@ -1262,7 +1268,7 @@ pub fn duplicate_gear_set(
         touch(rev, dirty);
         return SaveReply {
             ok: true,
-            message: format!("已复制为 {name}（未保存到云端）"),
+            message: format!("Duplicated as {name} (unsaved to cloud)"),
         };
     }
     SaveReply {

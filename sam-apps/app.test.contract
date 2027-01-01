@@ -136,7 +136,7 @@ test "gear tracker edits locally, previews target affixes and saves cloud doc":
   clock settle
   expect tree has "gear-name-g1"
   expect tree has "gt-progress"
-  expect text "gt-dirty" == "已同步"
+  expect text "gt-dirty" == "Synced"
   tap "gear-add-btn"
   clock settle
   type "gear-name-input" "测试剑"
@@ -144,11 +144,11 @@ test "gear tracker edits locally, previews target affixes and saves cloud doc":
   clock data
   tap "gear-form-save"
   clock settle
-  expect text "gt-dirty" == "● 未保存到云端"
+  expect text "gt-dirty" == "● Unsaved"
   tap "gear-save-btn"
   clock settle
   expect fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method POST times == 1
-  expect text "gt-dirty" == "已同步"
+  expect text "gt-dirty" == "Synced"
   tap "gt-tab-compare"
   clock data
   tap "target-btn-主武器"
@@ -163,7 +163,7 @@ test "gear tracker edits locally, previews target affixes and saves cloud doc":
   clock settle
   tap "target-from-worn-btn"
   clock settle
-  expect text "gt-dirty" == "● 未保存到云端"
+  expect text "gt-dirty" == "● Unsaved"
 
 test "JSON editor validates, formats and saves document":
   at "/in-canada"

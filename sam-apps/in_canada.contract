@@ -103,7 +103,7 @@ component InCanadaScreen(section: string):
                       text (live.is_eligible_now ? "Status" : "Projected eligibility") font="-exact-caption1" color="-exact-secondary-label"
                       text live.status_date_text font="-exact-title2" testId="ic-status-date"
                       text `Counting since ${live.start_long_text}` font="-exact-caption1" color="-exact-secondary-label"
-                row width="100%" height=12 overflow="hidden" align-items="center":
+                row width="100%" height=12 overflow="hidden" align-items="center" background-color="light-dark(#e5e7eb, #3a3a3c)" border-radius=6:
                   column width=preBarW height=12 background-color="-exact-system-blue"
                   column width=prBarW height=12 background-color="-exact-system-green"
                   column flex=1 height=12
