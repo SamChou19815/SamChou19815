@@ -5,7 +5,7 @@
 //! jj-helper always agrees with whatever jj version and config the user runs.
 
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use anyhow::{anyhow, bail, Context, Result};
@@ -269,6 +269,45 @@ impl Jj {
 
     pub fn workspace_root(&self) -> Result<PathBuf> {
         Ok(PathBuf::from(self.run(&["root"])?.stdout.trim()))
+    }
+
+    /// Commit id of `rev`'s first parent (`None` for the root commit).
+    pub fn first_parent_id(&self, rev: &str) -> Result<Option<String>> {
+        let out = self.run(&[
+            "log",
+            "--no-graph",
+            "--ignore-working-copy",
+            "-r",
+            rev,
+            "-T",
+            "parents.map(|p| p.commit_id()).join(\" \") ++ \"\\n\"",
+        ])?;
+        Ok(out.stdout.split_whitespace().next().map(str::to_string))
+    }
+
+    /// Raw file contents at `rev` for a workspace-relative path (`None` if
+    /// absent in that revision). Relative filesets are resolved against
+    /// `workspace`, independent of where the TUI was launched from.
+    pub fn file_bytes(&self, rev: &str, workspace: &Path, rel: &Path) -> Result<Option<Vec<u8>>> {
+        let raw = rel.to_string_lossy();
+        let fileset = format!("\"{}\"", raw.replace('\\', "\\\\").replace('"', "\\\""));
+        let out = self
+            .command()
+            .current_dir(workspace)
+            .args(["file", "show", "--ignore-working-copy", "-r", rev, "--"])
+            .arg(&fileset)
+            .stdin(Stdio::null())
+            .output()
+            .context("failed to run jj file show")?;
+        if out.status.success() {
+            return Ok(Some(out.stdout));
+        }
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        if stderr.contains("No such path") {
+            Ok(None)
+        } else {
+            bail!("jj file show failed for {}:\n{}", raw, stderr.trim())
+        }
     }
 
     pub fn log_commits(&self, revset: &str) -> Result<Vec<Commit>> {
