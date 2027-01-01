@@ -5,7 +5,6 @@
 mod dag;
 mod github;
 mod graph;
-mod gui;
 mod jj;
 mod ops;
 mod stack;
@@ -27,7 +26,7 @@ use crate::stack::SubmitOptions;
 #[command(
     name = "jj-helper",
     version,
-    about = "Jujutsu smartlog with GitHub stacked PRs (terminal TUI by default, native macOS app with --gui)"
+    about = "Jujutsu smartlog with GitHub stacked PRs (terminal TUI)"
 )]
 struct Cli {
     /// Repository to operate on (defaults to the current directory).
@@ -86,10 +85,6 @@ struct Cli {
     /// Reload the graph every N seconds while idle (0 disables).
     #[arg(long, default_value_t = 5)]
     refresh: u64,
-
-    /// Open the native macOS app instead of the terminal TUI (macOS only).
-    #[arg(long, global = true)]
-    gui: bool,
 
     #[command(subcommand)]
     command: Option<Command>,
@@ -165,23 +160,6 @@ fn main() -> Result<()> {
         flag_or(cli.stack_info, cli.no_stack_info),
         cli.draft,
     );
-    if cli.gui {
-        if cli.command.is_some() {
-            bail!("--gui opens the native app and cannot be combined with a subcommand");
-        }
-        return gui::run(
-            jj,
-            gui::Config {
-                revset: cli.revisions,
-                remote: cli.remote,
-                submit,
-                merge_method: cli.merge_method.map(|m| m.as_str().to_string()),
-                auto_fetch_minutes: cli.auto_fetch,
-                auto_rebase: cli.auto_rebase,
-                refresh_seconds: cli.refresh,
-            },
-        );
-    }
     match cli.command.unwrap_or(Command::Tui) {
         Command::Tui => {
             let minutes = |m: u64| (m > 0).then(|| Duration::from_secs(m * 60));
