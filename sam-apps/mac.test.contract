@@ -56,3 +56,37 @@ test "mac sidebar tabs and section controls navigate cleanly":
   clock settle
   expect state nav.tab == "build"
   expect tree has "build-lag-summary"
+
+test "mac budget expenses select directly in list without Select mode":
+  at "/budget?section=expenses"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  expect tree missing "exp-select-toggle"
+  expect tree has "exp-bulk-delete"
+  expect disabled "exp-bulk-edit"
+  expect disabled "exp-open-sel"
+  tap "exp-opt-e1"
+  clock settle
+  expect enabled "exp-open-sel"
+  expect enabled "exp-bulk-edit"
+  tap "exp-opt-e2"
+  clock settle
+  expect enabled "exp-open-sel"
+  tap "exp-clear-sel"
+  clock settle
+  expect disabled "exp-bulk-edit"
+  tap "exp-select-all"
+  clock settle
+  expect enabled "exp-bulk-delete"
+  expect disabled "exp-open-sel"
+  tap "exp-clear-sel"
+  clock settle
+  tap "exp-opt-e1"
+  clock settle
+  tap "exp-open-sel"
+  clock settle
+  expect tree has "exp-form-save"
+  expect text "exp-name" == "Lunch"
