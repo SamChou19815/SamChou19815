@@ -90,3 +90,26 @@ test "mac budget expenses select directly in list without Select mode":
   clock settle
   expect tree has "exp-form-save"
   expect text "exp-name" == "Lunch"
+
+test "mac sidebar and Go menu commands navigate to all tabs":
+  at "/in-canada"
+  resize 1280x820
+  expect tree has "nav-in-canada"
+  expect tree has "nav-budget"
+  expect tree has "nav-small-apps"
+  expect tree has "nav-build"
+  tap "menu-go-build"
+  clock settle
+  expect state nav.tab == "build"
+  tap "menu-go-ic"
+  clock settle
+  expect state nav.tab == "inCanada"
+  tap "menu-go-sa"
+  clock settle
+  expect state nav.tab == "smallApps"
+  tap "menu-go-budget"
+  clock settle
+  expect state nav.tab == "budget"
+  tap "nav-build"
+  clock settle
+  expect state nav.tab == "build"
