@@ -7,12 +7,7 @@
 // so the icon and manifest links are not in the root route: each page sets
 // exactly one set, either an app's or the site's.
 
-export type AppIconId =
-  | "wwm-gear-tracker"
-  | "edit-json"
-  | "random-small-apps"
-  | "budget"
-  | "in-canada";
+export type AppIconId = "budget";
 
 type HeadTags = {
   meta: { name: string; content: string }[];

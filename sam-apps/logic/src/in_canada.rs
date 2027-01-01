@@ -1,5 +1,4 @@
-//! Citizenship progress model — exact Rust port of
-//! `packages/www/src/app/in-canada/citizenship.ts`.
+//! Citizenship progress model: physical presence with half-day pre-PR credit.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -7,7 +6,7 @@ use chrono::{Datelike, NaiveDate};
 
 use crate::date::{add_days, format_date, js_local_date, parse_date};
 
-/// `START_DATE` in `citizenship.ts`.
+/// Start of the counting window.
 pub const START_DATE: &str = "2025-01-23";
 pub const TARGET_DAYS: i64 = 1095;
 pub const WINDOW_YEARS: i32 = 5;
