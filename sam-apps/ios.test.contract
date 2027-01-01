@@ -83,6 +83,55 @@ test "iOS expense sheet opens with Cancel and Done and saves":
   clock settle
   expect tree missing "exp-form-save"
 
+test "iOS expense rows tap to edit without circles and Select mode drives bottom bulk bar":
+  at "/budget?section=expenses"
+  resize 393x852
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  expect tree has "exp-row-e1"
+  expect tree missing "exp-bulk-delete"
+  tap "exp-row-e1"
+  clock settle
+  expect tree has "exp-form-save"
+  expect text "exp-name" == "Lunch"
+  back
+  clock settle
+  expect tree missing "exp-form-save"
+  tap "exp-row-e2-delete"
+  clock settle
+  tap "cancel-delete-btn"
+  clock settle
+  expect fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method DELETE times == 0
+  tap "exp-row-e2-delete"
+  clock settle
+  tap "confirm-delete-btn"
+  clock settle
+  expect fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method DELETE times == 1
+  tap "exp-select-toggle"
+  clock settle
+  expect tree missing "exp-row-e1"
+  expect tree has "exp-bulk-delete"
+  tap "exp-opt-e1"
+  clock settle
+  expect text "budget-title" == "1 Selected"
+  tap "exp-clear-sel"
+  clock settle
+  expect text "budget-title" == "Expenses"
+  tap "exp-select-all"
+  clock settle
+  expect text "budget-title" == "3 Selected"
+  tap "exp-bulk-edit"
+  clock settle
+  expect tree has "bulk-edit-save"
+  back
+  clock settle
+  tap "exp-select-toggle"
+  clock settle
+  expect tree missing "exp-bulk-delete"
+  expect text "budget-title" == "Expenses"
+
 test "iOS snapshot and mass snapshot sheets fit and close with Back":
   at "/budget"
   resize 393x852

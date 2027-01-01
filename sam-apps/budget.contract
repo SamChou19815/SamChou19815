@@ -27,6 +27,7 @@ component BudgetScreen(section: string):
   state selectedExp: string[] = []
   state selectedInc: string[] = []
   state selectedInv: string[] = []
+  state selecting = false
   state pendingDeleteIds: string[] = []
   state pendingDeleteKind = ""
   state statusNote = ""
@@ -37,6 +38,7 @@ component BudgetScreen(section: string):
   resource budget = loadBudget(rangeKey, customStart, customEnd, budgetTick) when signedIn && budgetOk as shape BudgetOverview
   resource charts = budgetCharts(rangeKey, customStart, customEnd, budgetTick + chartsTick) when signedIn && budgetOk as shape BudgetCharts
   derive narrow = viewport.width < 800
+  derive selCount = section == "expenses" ? selectedExp.length : section == "income" ? selectedInc.length : selectedInv.length
   derive budgetTitle = section == "expenses" ? "Expenses" : section == "income" ? "Income" : section == "investments" ? "Investments" : section == "fire" ? "FIRE" : "Budget"
   derive expRows = optExp.concat(budget.expenses.slice(0, 5000)).filter(r => !hiddenIds.includes(r.id) && (expCat == "" || r.category == expCat) && (expQuery == "" || r.name.toLowerCase().includes(expQuery.toLowerCase()) || r.category.toLowerCase().includes(expQuery.toLowerCase()) || r.notes.toLowerCase().includes(expQuery.toLowerCase())))
   derive expCats = budget.exp_categories
@@ -86,7 +88,16 @@ component BudgetScreen(section: string):
   action pickMonthlyView(v: string):
     monthlyView = v
   action showSection(v: string):
+    selecting = false
+    selectedExp = []
+    selectedInc = []
+    selectedInv = []
     nav = replace(nav, path("budget", section=v))
+  action toggleSelecting:
+    selecting = !selecting
+    selectedExp = []
+    selectedInc = []
+    selectedInv = []
   action typeExpQuery(v: string):
     expQuery = v
   action pickExpCat(v: string):
@@ -113,22 +124,30 @@ component BudgetScreen(section: string):
     nav = push(nav, path("bulkForm", kind="investments"))
   action openBulkSnap:
     nav = push(nav, path("bulkForm", kind="snapshots"))
-  action openEditExp:
-    let eid = selectedExp.at(0) ?? ""
-    if eid != "":
-      nav = push(nav, path("expenseForm", id=eid))
-  action openEditInc:
-    let iid = selectedInc.at(0) ?? ""
-    if iid != "":
-      nav = push(nav, path("incomeForm", id=iid))
-  action openEditInv:
-    let iid = selectedInv.at(0) ?? ""
-    if iid != "":
-      nav = push(nav, path("investmentForm", id=iid))
   action selectAllExp:
     selectedExp = expRows.slice(0, 5000).map(r => r.id)
   action selectAllInc:
     selectedInc = incRows.slice(0, 5000).map(r => r.id)
+  action selectAllInv:
+    selectedInv = invRows.slice(0, 500).map(r => r.id)
+  action openRowExp(id: string):
+    nav = push(nav, path("expenseForm", id=id))
+  action openRowInc(id: string):
+    nav = push(nav, path("incomeForm", id=id))
+  action openRowInv(id: string):
+    nav = push(nav, path("investmentForm", id=id))
+  action askDeleteOneExp(id: string):
+    pendingDeleteIds = [id]
+    pendingDeleteKind = "expense"
+    showModal("confirm-budget-delete")
+  action askDeleteOneInc(id: string):
+    pendingDeleteIds = [id]
+    pendingDeleteKind = "income"
+    showModal("confirm-budget-delete")
+  action askDeleteOneInv(id: string):
+    pendingDeleteIds = [id]
+    pendingDeleteKind = "investment"
+    showModal("confirm-budget-delete")
   action clearSelExp:
     selectedExp = []
   action clearSelInc:
@@ -263,7 +282,7 @@ component BudgetScreen(section: string):
   view:
     column width="100%" height="100%" position="absolute" inset=0 display="flex" flex-direction="column":
       header:
-        text budgetTitle role="heading" aria-level=2
+        text (selecting && selCount > 0 ? `${selCount} Selected` : budgetTitle) role="heading" aria-level=2 testId="budget-title"
         if section == "dashboard":
           select value=rangeKey change=pickRange aria-label="Time range" testId="range-select":
             option "3M" value="3m"
@@ -274,15 +293,21 @@ component BudgetScreen(section: string):
             option "Custom" value="custom"
         elif section == "expenses":
           input type="search" value=expQuery input=typeExpQuery aria-label="Search expenses" placeholder="Search expenses" testId="exp-search"
-          button press=openNewExpense aria-label="Add expense" testId="exp-add-btn":
-            image "symbol:add"
+          button (selecting ? "Done" : "Select") press=toggleSelecting testId="exp-select-toggle"
+          if !selecting:
+            button press=openNewExpense aria-label="Add expense" testId="exp-add-btn":
+              image "symbol:add"
         elif section == "income":
           input type="search" value=incQuery input=typeIncQuery aria-label="Search income" placeholder="Search income" testId="inc-search"
-          button press=openNewIncome aria-label="Add income" testId="inc-add-btn":
-            image "symbol:add"
+          button (selecting ? "Done" : "Select") press=toggleSelecting testId="inc-select-toggle"
+          if !selecting:
+            button press=openNewIncome aria-label="Add income" testId="inc-add-btn":
+              image "symbol:add"
         elif section == "investments":
-          button press=openNewInvestment aria-label="Add investment" testId="inv-add-btn":
-            image "symbol:add"
+          button (selecting ? "Done" : "Select") press=toggleSelecting testId="inv-select-toggle"
+          if !selecting:
+            button press=openNewInvestment aria-label="Add investment" testId="inv-add-btn":
+              image "symbol:add"
         else:
           button press=reloadBudget disabled=pending(reloadMut) aria-label="Reload FIRE data" testId="fire-reload":
             image "symbol:refresh"
@@ -444,28 +469,14 @@ component BudgetScreen(section: string):
             select value=expCat change=pickExpCat aria-label="Filter by category" testId="exp-cat-select" max-width="100%":
               for o in expCats key=o.value:
                 option o.label value=o.value
-            button "Bulk Import" press=openBulkExp testId="exp-bulk-btn"
-            button "Actions" popovertarget="exp-menu" testId="exp-menu-btn"
+            if !selecting:
+              button "Bulk Import" press=openBulkExp testId="exp-bulk-btn"
           if statusNote != "" || saveNotice != "":
             text (saveNotice != "" ? saveNotice : statusNote) font="-exact-caption1" color="-exact-secondary-label" padding="0 16 4 16" width="100%" box-sizing="border-box"
-          if selectedExp.length > 0:
-            row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box" flex-wrap="wrap":
-              text `${selectedExp.length} selected` font="-exact-headline"
-              button "Select All Matches" press=selectAllExp testId="exp-select-all"
-              button "Clear" press=clearSelExp testId="exp-clear-sel"
-              button "Edit Fields" press=bulkEditExp testId="exp-bulk-edit"
-              button "Delete Selected" destructive=true press=askDeleteExp testId="exp-bulk-delete"
-          if !narrow:
-            row width="100%" padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
-              text "Date" width="5.5rem" flex-shrink=0
-              text "Name" flex=2 padding-left=8
-              text "Category" width="8rem" flex-shrink=0
-              text "Amount" width="7rem" text-align="end" flex-shrink=0
-              text "Notes" flex=2 padding-left=10
-          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedExp delete=askDeleteExp estimated-item-height=60 testId="exp-list":
-            for r in expRows.slice(0, 5000) key=r.id:
-              row width="100%" min-height=(narrow ? 62 : 34) align-items=(narrow ? "start" : "center") padding=(narrow ? "9 16" : "0 16") box-sizing="border-box":
-                if narrow:
+          if selecting:
+            list virtualized=true flex=1 min-height=0 bind=selectedExp delete=askDeleteExp estimated-item-height=64 testId="exp-list":
+              for r in expRows.slice(0, 5000) key=r.id:
+                row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" testId=`exp-opt-${r.id}`:
                   column width="100%" gap=3 min-width=0:
                     row width="100%" align-items="center" gap=8:
                       text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`exp-name-${r.id}`
@@ -474,67 +485,34 @@ component BudgetScreen(section: string):
                       text r.date font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
                       text r.category font="-exact-caption1" color="-exact-system-blue" flex-shrink=0
                       text r.notes flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
-                else:
-                  text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
-                  text r.name testId=`exp-name-${r.id}`
-                    flex=2
-                    min-width=0
-                    padding-left=8
-                    overflow="hidden"
-                    text-overflow="ellipsis"
-                    white-space="nowrap"
-                  text r.category width="8rem"
-                    flex-shrink=0
-                    overflow="hidden"
-                    text-overflow="ellipsis"
-                    white-space="nowrap"
-                  text r.amount_text width="7rem" text-align="end" flex-shrink=0
-                  text r.notes flex=2
-                    padding-left=10
-                    font="-exact-caption1"
-                    color="-exact-secondary-label"
-                    overflow="hidden"
-                    text-overflow="ellipsis"
-                    white-space="nowrap"
-          column id="exp-menu" role="menu" popover="auto":
-            button "Edit…" press=openEditExp testId="exp-edit-btn" popovertarget="exp-menu" popovertargetaction="hide"
-            button "Copy Rows (TSV)" press=copyExpMenu
-              aria-keyshortcuts="Meta+C"
-              popovertarget="exp-menu"
-              popovertargetaction="hide"
-            hr
-            button "Delete…" destructive=true
-              press=askDeleteExp
-              popovertarget="exp-menu"
-              popovertargetaction="hide"
+          else:
+            list listStyle="inset-grouped" flex=1 min-height=0 testId="exp-list":
+              section:
+                for r in expRows.slice(0, 500) key=r.id:
+                  button press=openRowExp(r.id) delete=askDeleteOneExp(r.id) width="100%" align-items="center" gap=8 box-sizing="border-box" testId=`exp-row-${r.id}`:
+                    column flex=1 min-width=0 gap=3:
+                      row width="100%" align-items="center" gap=8:
+                        text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`exp-name-${r.id}`
+                        text r.amount_text font="-exact-headline" flex-shrink=0
+                      row width="100%" align-items="center" gap=8:
+                        text r.date font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
+                        text r.category font="-exact-caption1" color="-exact-system-blue" flex-shrink=0
+                        text r.notes flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                    image "symbol:forward-chevron" color="-exact-tertiary-label" flex-shrink=0
       elif section == "income":
         column flex=1 min-height=0 width="100%":
           row width="100%" align-items="center" gap=8 padding="8 16 4 16" box-sizing="border-box" flex-wrap="wrap":
-            button "Bulk Import" press=openBulkInc testId="inc-bulk-btn"
-            button "Actions" popovertarget="inc-menu" testId="inc-menu-btn"
             select value=incSource change=pickIncSource aria-label="Filter by source" testId="inc-source-select" max-width="100%":
               for o in incSources key=o.value:
                 option o.label value=o.value
+            if !selecting:
+              button "Bulk Import" press=openBulkInc testId="inc-bulk-btn"
           if statusNote != "" || saveNotice != "":
             text (saveNotice != "" ? saveNotice : statusNote) font="-exact-caption1" color="-exact-secondary-label" padding="0 16 4 16" width="100%" box-sizing="border-box"
-          if selectedInc.length > 0:
-            row width="100%" align-items="center" gap=8 padding="6 16" background-color="-exact-secondary-background" box-sizing="border-box" flex-wrap="wrap":
-              text `${selectedInc.length} selected` font="-exact-headline"
-              button "Select All Matches" press=selectAllInc testId="inc-select-all"
-              button "Clear" press=clearSelInc testId="inc-clear-sel"
-              button "Edit Fields" press=bulkEditInc testId="inc-bulk-edit"
-              button "Delete Selected" destructive=true press=askDeleteInc testId="inc-bulk-delete"
-          if !narrow:
-            row width="100%" padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
-              text "Date" width="5.5rem" flex-shrink=0
-              text "Name" flex=2 padding-left=8
-              text "Source" width="8rem" flex-shrink=0
-              text "Amount" width="7rem" text-align="end" flex-shrink=0
-              text "Notes" flex=2 padding-left=10
-          list virtualized=true listStyle="none" flex=1 min-height=0 bind=selectedInc delete=askDeleteInc estimated-item-height=60 testId="inc-list":
-            for r in incRows.slice(0, 5000) key=r.id:
-              row width="100%" min-height=(narrow ? 62 : 34) align-items=(narrow ? "start" : "center") padding=(narrow ? "9 16" : "0 16") box-sizing="border-box":
-                if narrow:
+          if selecting:
+            list virtualized=true flex=1 min-height=0 bind=selectedInc delete=askDeleteInc estimated-item-height=64 testId="inc-list":
+              for r in incRows.slice(0, 5000) key=r.id:
+                row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" testId=`inc-opt-${r.id}`:
                   column width="100%" gap=3 min-width=0:
                     row width="100%" align-items="center" gap=8:
                       text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`inc-name-${r.id}`
@@ -543,70 +521,35 @@ component BudgetScreen(section: string):
                       text r.date font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
                       text r.source font="-exact-caption1" color="-exact-system-blue" flex-shrink=0
                       text r.notes flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
-                else:
-                  text r.date width="5.5rem" flex-shrink=0 font="-exact-caption1"
-                  text r.name testId=`inc-name-${r.id}`
-                    flex=2
-                    min-width=0
-                    padding-left=8
-                    overflow="hidden"
-                    text-overflow="ellipsis"
-                    white-space="nowrap"
-                  text r.source width="8rem"
-                    flex-shrink=0
-                    overflow="hidden"
-                    text-overflow="ellipsis"
-                    white-space="nowrap"
-                  text r.amount_text width="7rem" text-align="end" flex-shrink=0
-                  text r.notes flex=2
-                    padding-left=10
-                    font="-exact-caption1"
-                    color="-exact-secondary-label"
-                    overflow="hidden"
-                    text-overflow="ellipsis"
-                    white-space="nowrap"
-          column id="inc-menu" role="menu" popover="auto":
-            button "Edit…" press=openEditInc testId="inc-edit-btn" popovertarget="inc-menu" popovertargetaction="hide"
-            button "Copy Rows (TSV)" press=copyIncMenu
-              aria-keyshortcuts="Meta+C"
-              popovertarget="inc-menu"
-              popovertargetaction="hide"
-            hr
-            button "Delete…" destructive=true
-              press=askDeleteInc
-              popovertarget="inc-menu"
-              popovertargetaction="hide"
+          else:
+            list listStyle="inset-grouped" flex=1 min-height=0 testId="inc-list":
+              section:
+                for r in incRows.slice(0, 500) key=r.id:
+                  button press=openRowInc(r.id) delete=askDeleteOneInc(r.id) width="100%" align-items="center" gap=8 box-sizing="border-box" testId=`inc-row-${r.id}`:
+                    column flex=1 min-width=0 gap=3:
+                      row width="100%" align-items="center" gap=8:
+                        text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`inc-name-${r.id}`
+                        text r.amount_text font="-exact-headline" flex-shrink=0
+                      row width="100%" align-items="center" gap=8:
+                        text r.date font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
+                        text r.source font="-exact-caption1" color="-exact-system-blue" flex-shrink=0
+                        text r.notes flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                    image "symbol:forward-chevron" color="-exact-tertiary-label" flex-shrink=0
       elif section == "investments":
         column flex=1 min-height=0 width="100%":
-          row width="100%" align-items="center" gap=8 padding="8 16 4 16" box-sizing="border-box" flex-wrap="wrap":
-            button "Actions" popovertarget="inv-menu" testId="inv-menu-btn"
-            button "Edit" press=openEditInv disabled=(selectedInv.length != 1) testId="inv-edit-btn"
-            button "Snapshot" press=openNewSnapshot testId="snap-add-btn"
-            button "Mass Snapshot" press=openMassSnapshot testId="mass-snapshot-btn"
-            button "Bulk Import" press=openBulkInv testId="inv-bulk-btn"
-            button press=reloadBudget disabled=pending(reloadMut) aria-label="Reload investments" testId="inv-reload":
-              image "symbol:refresh"
+          if !selecting:
+            row width="100%" align-items="center" gap=8 padding="8 16 4 16" box-sizing="border-box" flex-wrap="wrap":
+              button "Snapshot" press=openNewSnapshot testId="snap-add-btn"
+              button "Mass Snapshot" press=openMassSnapshot testId="mass-snapshot-btn"
+              button "Bulk Import" press=openBulkInv testId="inv-bulk-btn"
+              button press=reloadBudget disabled=pending(reloadMut) aria-label="Reload investments" testId="inv-reload":
+                image "symbol:refresh"
           row width="100%" align-items="center" gap=8 padding="0 16 6 16" box-sizing="border-box":
             text `Total: ${budget.invested_text}` color="-exact-secondary-label" font="-exact-caption1"
-            if selectedInv.length > 0:
-              row align-items="center" gap=8 flex-wrap="wrap":
-                text `${selectedInv.length} selected` font="-exact-caption1"
-                button "Bulk Edit" press=bulkEditInv testId="inv-bulk-edit"
-                button "Clear" press=clearSelInv
-          if !narrow:
-            row width="100%" gap=8 padding="4 16" font="-exact-caption1" color="-exact-secondary-label" background-color="-exact-secondary-background" box-sizing="border-box":
-              text "Name" flex=1 min-width="5rem"
-              text "Type" width="6.5rem" flex-shrink=0 white-space="nowrap"
-              text "Cur" width="2.75rem" flex-shrink=0
-              text "Cost" width="6.5rem" text-align="end" flex-shrink=0
-              text "Market" width="6.5rem" text-align="end" flex-shrink=0
-              text "FX→CAD" width="4.5rem" text-align="end" flex-shrink=0
-              text "Value CAD" width="7rem" text-align="end" flex-shrink=0
-              text "Updated" width="6rem" text-align="end" flex-shrink=0
-          list virtualized=true listStyle="none" flex=3 min-height=140 bind=selectedInv delete=askDeleteInv estimated-item-height=60 testId="inv-list":
-            for r in invRows.slice(0, 500) key=r.id:
-              row width="100%" min-height=(narrow ? 62 : 34) gap=(narrow ? 4 : 8) align-items=(narrow ? "start" : "center") padding=(narrow ? "9 16" : "0 16") box-sizing="border-box":
-                if narrow:
+          if selecting:
+            list virtualized=true flex=3 min-height=140 bind=selectedInv delete=askDeleteInv estimated-item-height=64 testId="inv-list":
+              for r in invRows.slice(0, 500) key=r.id:
+                row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" testId=`inv-opt-${r.id}`:
                   column width="100%" gap=3 min-width=0:
                     row width="100%" align-items="center" gap=8:
                       text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
@@ -614,65 +557,29 @@ component BudgetScreen(section: string):
                     row width="100%" align-items="center" gap=8 flex-wrap="wrap":
                       text `${r.kind} · ${r.currency}` font="-exact-caption1" color="-exact-system-blue"
                       text `Cost ${r.cost_text} · Mkt ${r.market_text}` flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label"
-                else:
-                  text r.name flex=1
-                    min-width=0
-                    overflow="hidden"
-                    text-overflow="ellipsis"
-                    white-space="nowrap"
-                  text r.kind width="6.5rem"
-                    flex-shrink=0
-                    white-space="nowrap"
-                    overflow="hidden"
-                    text-overflow="ellipsis"
-                  text r.currency width="2.75rem" flex-shrink=0
-                  text r.cost_text width="6.5rem"
-                    text-align="end"
-                    flex-shrink=0
-                    font="-exact-caption1"
-                  text r.market_text width="6.5rem"
-                    text-align="end"
-                    flex-shrink=0
-                    font="-exact-caption1"
-                  text r.fx_short width="4.5rem"
-                    text-align="end"
-                    flex-shrink=0
-                    font="-exact-caption1"
-                    color="-exact-secondary-label"
-                  text r.cad_text width="7rem" text-align="end" flex-shrink=0
-                  text r.updated_short width="6rem"
-                    text-align="end"
-                    flex-shrink=0
-                    font="-exact-caption1"
-                    color="-exact-secondary-label"
+          else:
+            list listStyle="inset-grouped" flex=3 min-height=140 testId="inv-list":
+              section:
+                for r in invRows.slice(0, 500) key=r.id:
+                  button press=openRowInv(r.id) delete=askDeleteOneInv(r.id) width="100%" align-items="center" gap=8 box-sizing="border-box" testId=`inv-row-${r.id}`:
+                    column flex=1 min-width=0 gap=3:
+                      row width="100%" align-items="center" gap=8:
+                        text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                        text r.cad_text font="-exact-headline" flex-shrink=0
+                      row width="100%" align-items="center" gap=8 flex-wrap="wrap":
+                        text `${r.kind} · ${r.currency}` font="-exact-caption1" color="-exact-system-blue"
+                        text `Cost ${r.cost_text} · Mkt ${r.market_text}` flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label"
+                    image "symbol:forward-chevron" color="-exact-tertiary-label" flex-shrink=0
           text (selectedInv.length == 1 ? "Snapshots for selected investment" : "Snapshots") font="-exact-headline"
             padding="8 16 4 16"
           list listStyle="none" flex=2 min-height=100:
             for s in snapRows.slice(0, 5000) key=s.id:
-              if narrow:
-                row width="100%" padding="8 16" align-items="center" font="-exact-caption1" box-sizing="border-box" gap=8:
-                  column flex=1 min-width=0 gap=2:
-                    text s.investment_name font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
-                    text s.recorded_text color="-exact-secondary-label"
-                  text s.cad_text font="-exact-headline" flex-shrink=0
-              else:
-                  row width="100%" padding="4 16" align-items="center" font="-exact-caption1" box-sizing="border-box":
-                    text s.investment_name flex=1
-                    text s.recorded_text width="10rem" color="-exact-secondary-label"
-                    text s.market_text width="7.5rem" text-align="end"
-                    text s.cad_text width="7.5rem" text-align="end"
-
-          column id="inv-menu" role="menu" popover="auto":
-            button "Edit…" press=openEditInv popovertarget="inv-menu" popovertargetaction="hide"
-            button "Copy Rows (TSV)" press=copyInvMenu
-              aria-keyshortcuts="Meta+C"
-              popovertarget="inv-menu"
-              popovertargetaction="hide"
-            hr
-            button "Delete…" destructive=true
-              press=askDeleteInv
-              popovertarget="inv-menu"
-              popovertargetaction="hide"
+              row width="100%" padding="8 16" align-items="center" font="-exact-caption1" box-sizing="border-box" gap=8:
+                column flex=1 min-width=0 gap=2:
+                  text s.investment_name font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                  text s.recorded_text color="-exact-secondary-label"
+                text s.market_text font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
+                text s.cad_text font="-exact-headline" flex-shrink=0
       else:
         scroll flex=1 min-height=0 width="100%" testId="fire-scroll":
           column width="100%" padding=(narrow ? 16 : 20) gap=(narrow ? 14 : 18) box-sizing="border-box":
@@ -802,16 +709,33 @@ component BudgetScreen(section: string):
                   label="Monte Carlo portfolio percentiles",
                   testId="chart-mc-fan"
                 )
+      if selecting && section == "expenses":
+        row role="toolbar" toolbarPlacement="bottom" aria-label="Expense bulk actions" width="100%" padding="8 12 12 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=4:
+          button "All" press=selectAllExp testId="exp-select-all"
+          button "Clear" press=clearSelExp testId="exp-clear-sel"
+          button "Edit" press=bulkEditExp disabled=(selectedExp.length == 0) testId="exp-bulk-edit"
+          button "Copy" press=copyExpMenu disabled=(selectedExp.length == 0) testId="exp-copy-sel"
+          button "Delete" destructive=true press=askDeleteExp disabled=(selectedExp.length == 0) testId="exp-bulk-delete"
+      if selecting && section == "income":
+        row role="toolbar" toolbarPlacement="bottom" aria-label="Income bulk actions" width="100%" padding="8 12 12 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=4:
+          button "All" press=selectAllInc testId="inc-select-all"
+          button "Clear" press=clearSelInc testId="inc-clear-sel"
+          button "Edit" press=bulkEditInc disabled=(selectedInc.length == 0) testId="inc-bulk-edit"
+          button "Copy" press=copyIncMenu disabled=(selectedInc.length == 0) testId="inc-copy-sel"
+          button "Delete" destructive=true press=askDeleteInc disabled=(selectedInc.length == 0) testId="inc-bulk-delete"
+      if selecting && section == "investments":
+        row role="toolbar" toolbarPlacement="bottom" aria-label="Investment bulk actions" width="100%" padding="8 12 12 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=4:
+          button "All" press=selectAllInv testId="inv-select-all"
+          button "Clear" press=clearSelInv testId="inv-clear-sel"
+          button "Edit" press=bulkEditInv disabled=(selectedInv.length == 0) testId="inv-bulk-edit"
+          button "Copy" press=copyInvMenu disabled=(selectedInv.length == 0) testId="inv-copy-sel"
+          button "Delete" destructive=true press=askDeleteInv disabled=(selectedInv.length == 0) testId="inv-bulk-delete"
       dialog id="confirm-budget-delete" role="alertdialog" aria-label="Delete selected items?":
         text `Delete ${pendingDeleteIds.length} selected item(s)? This cannot be undone.`
-        button "Delete" press=confirmDelete
-          destructive=true
-          commandfor="confirm-budget-delete"
-          command="close"
-          testId="confirm-delete-btn"
-        button "Cancel" commandfor="confirm-budget-delete"
-          command="close"
-          testId="cancel-delete-btn"
+        button press=confirmDelete destructive=true commandfor="confirm-budget-delete" command="close" testId="confirm-delete-btn":
+          text "Delete"
+        button commandfor="confirm-budget-delete" command="close" testId="cancel-delete-btn":
+          text "Cancel"
 
 
 
