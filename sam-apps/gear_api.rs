@@ -1,20 +1,21 @@
-use crate::supa::{SessionCache, ensure_session, rest, url_encode,  WWM_APP_ID};
+use crate::supa::{SessionCache, WWM_APP_ID, ensure_session, rest, url_encode};
 use exact_app::{Error, State};
 use exact_types::{
-    AffixFillRow, AffixPair, ChoiceOption, CompareSlotRow, GearItem, GearPreview, GearRow, GearSnap,
-    MarginalRow, PanelFieldRow, PayoffRow, SaveReply, SetOption, SlotGroup, SlotSummaryRow,
+    AffixFillRow, AffixPair, AffixStackRow, ChoiceOption, CompareSlotRow, GearItem, GearPreview,
+    GearRow, GearSnap, MarginalRow, PanelFieldRow, PayoffRow, SaveReply, SetOption, SlotGroup,
+    SlotSummaryRow,
 };
 use sam_logic::wwm::model::{
-    build_by_id, field_value, panel_fields, settings_input, BUILDS, LEVELS,
+    BUILDS, LEVELS, build_by_id, field_value, panel_fields, settings_input,
 };
 use sam_logic::wwm::payoff::{
     affix_marginals, current_dps, format_change, format_dps, wear_change, worn_affix_payoffs,
 };
 use sam_logic::wwm::types::{
-    active_set, active_set_mut, affix_fills, all_affixes, compare_to_target,
-    document_to_json, empty_document, empty_gear_set, enforce_single_equipped, format_rate, is_affix, is_gear_slot,
-    matched_affix_ids, new_id, next_set_name, normalize_document, set_stats, set_view, Gear, RolledAffix,
-    StoredGear, WwmDocument, AFFIX_GROUPS, GEAR_SLOTS, MAX_AFFIXES,
+    AFFIX_GROUPS, GEAR_SLOTS, Gear, MAX_AFFIXES, RolledAffix, StoredGear, WwmDocument, active_set,
+    active_set_mut, affix_fills, all_affixes, compare_to_target, document_to_json, empty_document,
+    empty_gear_set, enforce_single_equipped, format_rate, is_affix, is_gear_slot,
+    matched_affix_ids, new_id, next_set_name, normalize_document, set_stats, set_view,
 };
 use serde_json::json;
 
@@ -45,7 +46,11 @@ fn snap_of(doc: &WwmDocument, rev: f64, dirty: bool, loaded: bool) -> GearSnap {
         dps_text: format_dps(dps.dps),
         grad_text: format!("{:.1}%", dps.graduation_rate),
         pieces_text: format!("{} 件已穿戴", stats.pieces),
-        grad_label: if stats.graduated { "词条目标已达成".into() } else { "词条尚未毕业".into() },
+        grad_label: if stats.graduated {
+            "词条目标已达成".into()
+        } else {
+            "词条尚未毕业".into()
+        },
         matched_text: format!("{}/{}", stats.filled, stats.required),
         remaining_text: if stats.remaining > 0 {
             format!("还差 {} 条目标词条", stats.remaining)
@@ -53,13 +58,41 @@ fn snap_of(doc: &WwmDocument, rev: f64, dirty: bool, loaded: bool) -> GearSnap {
             "所有目标词条已满足".into()
         },
         piece_count: view.gears.len() as f64,
-        sets: doc.sets.iter().map(|s| SetOption { id: s.id.clone(), name: s.name.clone() }).collect(),
+        sets: doc
+            .sets
+            .iter()
+            .map(|s| SetOption {
+                id: s.id.clone(),
+                name: s.name.clone(),
+            })
+            .collect(),
         rate_text: format_rate(stats.filled, stats.required),
-        fill_share: if stats.required > 0 { stats.filled as f64 / stats.required as f64 } else { 0.0 },
+        fill_share: if stats.required > 0 {
+            stats.filled as f64 / stats.required as f64
+        } else {
+            0.0
+        },
         pieces_summary: if stats.required > 0 {
-            format!("{}/{} 条目标词条已满足 · 穿戴 {} 件 · {}", stats.filled, stats.required, stats.pieces, if stats.graduated { "已毕业".to_string() } else { format!("还差 {} 条", stats.remaining) })
-        } else { "尚未设定目标配装".into() },
-        build_dps_summary: format!("{} DPS {} · DPS 毕业率 {:.1}%", build_by_id(&view.dps.build).name, format_dps(dps.dps), dps.graduation_rate),
+            format!(
+                "{}/{} 条目标词条已满足 · 穿戴 {} 件 · {}",
+                stats.filled,
+                stats.required,
+                stats.pieces,
+                if stats.graduated {
+                    "已毕业".to_string()
+                } else {
+                    format!("还差 {} 条", stats.remaining)
+                }
+            )
+        } else {
+            "尚未设定目标配装".into()
+        },
+        build_dps_summary: format!(
+            "{} DPS {} · DPS 毕业率 {:.1}%",
+            build_by_id(&view.dps.build).name,
+            format_dps(dps.dps),
+            dps.graduation_rate
+        ),
         has_target: stats.required > 0,
     }
 }
@@ -77,7 +110,11 @@ pub async fn load_gear_doc(
         WWM_APP_ID
     );
     let val = rest(cache, "GET", &path, None, None).await?;
-    let data = val.as_array().and_then(|a| a.first()).and_then(|r| r.get("data")).cloned();
+    let data = val
+        .as_array()
+        .and_then(|a| a.first())
+        .and_then(|r| r.get("data"))
+        .cloned();
     let loaded_doc = match data.filter(|d| !d.is_null()) {
         Some(v) => normalize_document(&v),
         None => empty_document(),
@@ -112,27 +149,64 @@ pub async fn save_gear_doc(
     )
     .await?;
     dirty.set(false);
-    Ok(SaveReply { ok: true, message: "装备配装已保存".into() })
+    Ok(SaveReply {
+        ok: true,
+        message: "装备配装已保存".into(),
+    })
 }
 
-pub fn gear_snapshot(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>) -> GearSnap {
+pub fn gear_snapshot(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+) -> GearSnap {
     let d = doc_or_empty(doc);
     snap_of(&d, rev.get(), dirty.get(), doc.get().is_some())
 }
 
-fn build_gear_row(g: &Gear, view: &sam_logic::wwm::types::WwmGearTrackerData, d: &WwmDocument, mcount: usize) -> GearRow {
+fn pad_stack(mut rows: Vec<AffixStackRow>) -> Vec<AffixStackRow> {
+    rows.truncate(MAX_AFFIXES);
+    while rows.len() < MAX_AFFIXES {
+        rows.push(AffixStackRow {
+            row_id: String::new(),
+            label: "—".into(),
+            detail: String::new(),
+            tone: "empty".into(),
+        });
+    }
+    for (i, r) in rows.iter_mut().enumerate() {
+        r.row_id = format!("r{i}");
+    }
+    rows
+}
+
+fn build_gear_row(
+    g: &Gear,
+    view: &sam_logic::wwm::types::WwmGearTrackerData,
+    d: &WwmDocument,
+    mcount: usize,
+) -> GearRow {
     let has_target = !view.target.is_empty();
     let affix_summary: Vec<String> = g
         .affixes
         .iter()
-        .map(|r| if r.value.trim().is_empty() { r.affix.clone() } else { format!("{} {}", r.affix, r.value) })
+        .map(|r| {
+            if r.value.trim().is_empty() {
+                r.affix.clone()
+            } else {
+                format!("{} {}", r.affix, r.value)
+            }
+        })
         .collect();
     let (swap_text, swap_pos) = if g.equipped {
         (String::new(), true)
     } else {
         let worn_here = sam_logic::wwm::payoff::worn_in(view, &g.slot);
         let sw = wear_change(view, &g.affixes, &worn_here);
-        (format!("换上 {}", format_change(sw.percent, 2)), sw.percent >= 0.0)
+        (
+            format!("换上 {}", format_change(sw.percent, 2)),
+            sw.percent >= 0.0,
+        )
     };
     let others: Vec<&str> = d
         .sets
@@ -148,7 +222,32 @@ fn build_gear_row(g: &Gear, view: &sam_logic::wwm::types::WwmGearTrackerData, d:
         format!("{} 穿戴中", others.join("、"))
     };
     let aff_count = g.affix_count.max(1);
+    let good_ids = matched_affix_ids(g, &view.target);
+    let mut stack: Vec<AffixStackRow> = g
+        .affixes
+        .iter()
+        .take(MAX_AFFIXES)
+        .map(|r| AffixStackRow {
+            row_id: String::new(),
+            label: r.affix.clone(),
+            detail: r.value.trim().to_string(),
+            tone: if good_ids.contains(&r.id) {
+                "match".into()
+            } else {
+                "plain".into()
+            },
+        })
+        .collect();
+    for _ in g.affixes.len()..g.affix_count.min(MAX_AFFIXES) {
+        stack.push(AffixStackRow {
+            row_id: String::new(),
+            label: "未调律".into(),
+            detail: String::new(),
+            tone: "empty".into(),
+        });
+    }
     GearRow {
+        rows: pad_stack(stack),
         id: g.id.clone(),
         name: g.name.clone(),
         slot: g.slot.clone(),
@@ -157,9 +256,17 @@ fn build_gear_row(g: &Gear, view: &sam_logic::wwm::types::WwmGearTrackerData, d:
         affix_text: affix_summary.join(" · "),
         matched_text: format!("{mcount}/{}", g.affix_count),
         matched_count: mcount as f64,
-        dps_text: if g.equipped { "穿戴中".into() } else { String::new() },
+        dps_text: if g.equipped {
+            "穿戴中".into()
+        } else {
+            String::new()
+        },
         match_share: (mcount as f64 / aff_count as f64).min(1.0),
-        match_label: if has_target { format!("{mcount} 条符合目标") } else { "未设目标配装".into() },
+        match_label: if has_target {
+            format!("{mcount} 条符合目标")
+        } else {
+            "未设目标配装".into()
+        },
         swap_text,
         swap_pos,
         also_worn_text,
@@ -182,7 +289,13 @@ pub fn gear_rows(doc: &State<Option<WwmDocument>>, slot_filter: &str, query: &st
         let affix_summary: Vec<String> = g
             .affixes
             .iter()
-            .map(|r| if r.value.trim().is_empty() { r.affix.clone() } else { format!("{} {}", r.affix, r.value) })
+            .map(|r| {
+                if r.value.trim().is_empty() {
+                    r.affix.clone()
+                } else {
+                    format!("{} {}", r.affix, r.value)
+                }
+            })
             .collect();
         let hay = format!("{} {} {}", g.name, g.slot, affix_summary.join(" "));
         if !query.trim().is_empty() && !hay.to_lowercase().contains(&query.trim().to_lowercase()) {
@@ -194,7 +307,12 @@ pub fn gear_rows(doc: &State<Option<WwmDocument>>, slot_filter: &str, query: &st
     out
 }
 
-pub fn gear_slot_groups(doc: &State<Option<WwmDocument>>, slot_filter: &str, query: &str, _tick: f64) -> Vec<SlotGroup> {
+pub fn gear_slot_groups(
+    doc: &State<Option<WwmDocument>>,
+    slot_filter: &str,
+    query: &str,
+    _tick: f64,
+) -> Vec<SlotGroup> {
     if doc.get().is_none() {
         return Vec::new();
     }
@@ -209,16 +327,27 @@ pub fn gear_slot_groups(doc: &State<Option<WwmDocument>>, slot_filter: &str, que
         let mut mapped: Vec<GearRow> = Vec::new();
         let mut with_counts: Vec<(usize, GearRow)> = Vec::new();
         for g in pieces.drain(..) {
-            let affix_summary: Vec<String> = g.affixes.iter().map(|r| format!("{} {}", r.affix, r.value)).collect();
+            let affix_summary: Vec<String> = g
+                .affixes
+                .iter()
+                .map(|r| format!("{} {}", r.affix, r.value))
+                .collect();
             let hay = format!("{} {} {}", g.name, g.slot, affix_summary.join(" "));
-            if !query.trim().is_empty() && !hay.to_lowercase().contains(&query.trim().to_lowercase()) {
+            if !query.trim().is_empty()
+                && !hay.to_lowercase().contains(&query.trim().to_lowercase())
+            {
                 continue;
             }
             let mc = matched_affix_ids(g, &view.target).len();
             with_counts.push((mc, build_gear_row(g, &view, &d, mc)));
         }
-        with_counts.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| (b.1.equipped as u8).cmp(&(a.1.equipped as u8))));
-        for (_, r) in with_counts { mapped.push(r); }
+        with_counts.sort_by(|a, b| {
+            b.0.cmp(&a.0)
+                .then_with(|| (b.1.equipped as u8).cmp(&(a.1.equipped as u8)))
+        });
+        for (_, r) in with_counts {
+            mapped.push(r);
+        }
         if !query.trim().is_empty() && mapped.is_empty() {
             continue;
         }
@@ -226,7 +355,11 @@ pub fn gear_slot_groups(doc: &State<Option<WwmDocument>>, slot_filter: &str, que
             id: slot.to_string(),
             slot: slot.to_string(),
             title: slot.to_string(),
-            count_text: if mapped.len() > 1 { format!("{} 件", mapped.len()) } else { String::new() },
+            count_text: if mapped.len() > 1 {
+                format!("{} 件", mapped.len())
+            } else {
+                String::new()
+            },
             rows: mapped,
         });
     }
@@ -269,14 +402,55 @@ pub fn compare_rows(doc: &State<Option<WwmDocument>>) -> Vec<CompareSlotRow> {
     let view = set_view(&d, active_set(&d));
     compare_to_target(&view)
         .into_iter()
-        .map(|c| CompareSlotRow {
-            slot: c.slot,
-            worn_name: c.worn.map(|w| w.name).unwrap_or_else(|| "未穿戴".into()),
-            matched_text: c.matched.join("、"),
-            missing_text: c.missing.join("、"),
-            extra_text: c.extra.join("、"),
-            target_count: c.target.len() as f64,
-            matched_count: c.matched.len() as f64,
+        .map(|c| {
+            let m = c.matched.len();
+            let t = c.target.len();
+            let done = t > 0 && c.missing.is_empty();
+            let ratio_text = if t > 0 {
+                format!("{m}/{t}")
+            } else {
+                "未设目标".into()
+            };
+            let mut stack: Vec<AffixStackRow> = c
+                .matched
+                .iter()
+                .map(|a| AffixStackRow {
+                    row_id: String::new(),
+                    label: a.clone(),
+                    detail: "✓".into(),
+                    tone: "match".into(),
+                })
+                .collect();
+            let n = c.missing.len().max(c.extra.len());
+            for i in 0..n {
+                if let Some(want) = c.missing.get(i) {
+                    stack.push(AffixStackRow {
+                        row_id: String::new(),
+                        label: format!("缺 {want}"),
+                        detail: c.extra.get(i).cloned().unwrap_or_default(),
+                        tone: "missing".into(),
+                    });
+                } else if let Some(have) = c.extra.get(i) {
+                    stack.push(AffixStackRow {
+                        row_id: String::new(),
+                        label: have.clone(),
+                        detail: "目标外".into(),
+                        tone: "plain".into(),
+                    });
+                }
+            }
+            CompareSlotRow {
+                slot: c.slot,
+                worn_name: c.worn.map(|w| w.name).unwrap_or_else(|| "未穿戴".into()),
+                matched_text: c.matched.join("、"),
+                missing_text: c.missing.join("、"),
+                extra_text: c.extra.join("、"),
+                target_count: t as f64,
+                matched_count: m as f64,
+                ratio_text,
+                done,
+                rows: pad_stack(stack),
+            }
         })
         .collect()
 }
@@ -319,7 +493,12 @@ pub fn payoff_rows(doc: &State<Option<WwmDocument>>) -> Vec<PayoffRow> {
         .map(|p| {
             let best_text = match &p.best {
                 Some((aff, amount, change)) => {
-                    format!("{} {} ({})", aff, fmt_amt(*amount), format_change(change.percent, 2))
+                    format!(
+                        "{} {} ({})",
+                        aff,
+                        fmt_amt(*amount),
+                        format_change(change.percent, 2)
+                    )
                 }
                 None => "—".into(),
             };
@@ -369,7 +548,11 @@ pub fn panel_rows(doc: &State<Option<WwmDocument>>) -> Vec<PanelFieldRow> {
     let mut out = Vec::new();
     for f in panel_fields(info) {
         let raw = field_value(&input, &f.path);
-        let shown = if f.percent || f.raw_percent { raw * 100.0 } else { raw };
+        let shown = if f.percent || f.raw_percent {
+            raw * 100.0
+        } else {
+            raw
+        };
         let rounded = (shown * 10000.0).round() / 10000.0;
         out.push(PanelFieldRow {
             field_path: f.path.clone(),
@@ -384,7 +567,11 @@ pub fn panel_rows(doc: &State<Option<WwmDocument>>) -> Vec<PanelFieldRow> {
 }
 
 pub fn gear_item(doc: &State<Option<WwmDocument>>, id: &str, default_slot: &str) -> GearItem {
-    let slot = if is_gear_slot(default_slot) { default_slot.to_string() } else { GEAR_SLOTS[0].to_string() };
+    let slot = if is_gear_slot(default_slot) {
+        default_slot.to_string()
+    } else {
+        GEAR_SLOTS[0].to_string()
+    };
     if let Some(d) = doc.get() {
         let set = active_set(&d);
         if let Some(sg) = d.gears.iter().find(|g| g.id == id) {
@@ -392,7 +579,11 @@ pub fn gear_item(doc: &State<Option<WwmDocument>>, id: &str, default_slot: &str)
                 .affixes
                 .iter()
                 .take(sg.affix_count)
-                .map(|r| AffixPair { uid: r.id.clone(), affix: r.affix.clone(), value: r.value.clone() })
+                .map(|r| AffixPair {
+                    uid: r.id.clone(),
+                    affix: r.affix.clone(),
+                    value: r.value.clone(),
+                })
                 .collect();
             return GearItem {
                 found: true,
@@ -427,13 +618,20 @@ pub fn gear_preview(
     let d = doc_or_empty(doc);
     let set = active_set(&d);
     let view = set_view(&d, set);
-    let cnt = count_text.parse::<f64>().unwrap_or(5.0).clamp(1.0, MAX_AFFIXES as f64) as usize;
+    let cnt = count_text
+        .parse::<f64>()
+        .unwrap_or(5.0)
+        .clamp(1.0, MAX_AFFIXES as f64) as usize;
     let rolled: Vec<RolledAffix> = affixes
         .iter()
         .zip(values.iter())
         .take(cnt)
         .filter(|(a, _)| is_affix(a))
-        .map(|(a, v)| RolledAffix { id: new_id(), affix: a.clone(), value: v.trim().to_string() })
+        .map(|(a, v)| RolledAffix {
+            id: new_id(),
+            affix: a.clone(),
+            value: v.trim().to_string(),
+        })
         .collect();
     let worn_here: Vec<Gear> = view
         .gears
@@ -458,7 +656,11 @@ pub fn gear_preview(
     };
     let change = wear_change(&view, &rolled, &replacing);
     let label = if will_be_worn {
-        if editing_id.is_empty() { "穿戴此装备" } else { "保存修改后" }
+        if editing_id.is_empty() {
+            "穿戴此装备"
+        } else {
+            "保存修改后"
+        }
     } else {
         "换下当前部位装备穿上此装备"
     };
@@ -470,7 +672,12 @@ pub fn gear_preview(
     }
 }
 
-pub fn switch_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, set_id: &str) -> SaveReply {
+pub fn switch_gear_set(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    set_id: &str,
+) -> SaveReply {
     if let Some(mut d) = doc.get() {
         if d.sets.iter().any(|s| s.id == set_id) {
             d.active_set_id = set_id.to_string();
@@ -478,10 +685,17 @@ pub fn switch_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty
             touch(rev, dirty);
         }
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
-pub fn new_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>) -> SaveReply {
+pub fn new_gear_set(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+) -> SaveReply {
     let mut d = doc_or_empty(doc);
     let base = next_set_name(&d, None);
     let mut set = empty_gear_set(&base, Some(active_set(&d).dps.level));
@@ -490,53 +704,100 @@ pub fn new_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &
     d.sets.push(set);
     doc.set(Some(d));
     touch(rev, dirty);
-    SaveReply { ok: true, message: format!("已新建 {base}（记得保存到云端）") }
+    SaveReply {
+        ok: true,
+        message: format!("已新建 {base}（记得保存到云端）"),
+    }
 }
 
-pub fn delete_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, set_id: &str) -> SaveReply {
+pub fn delete_gear_set(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    set_id: &str,
+) -> SaveReply {
     if let Some(mut d) = doc.get() {
         if d.sets.len() <= 1 {
-            return SaveReply { ok: false, message: "至少保留一套配装。".into() };
+            return SaveReply {
+                ok: false,
+                message: "至少保留一套配装。".into(),
+            };
         }
         d.sets.retain(|s| s.id != set_id);
         active_set_mut(&mut d);
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: "已删除配装（未保存到云端前可刷新恢复）".into() }
+    SaveReply {
+        ok: true,
+        message: "已删除配装（未保存到云端前可刷新恢复）".into(),
+    }
 }
 
-pub fn rename_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, name: &str) -> SaveReply {
+pub fn rename_gear_set(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    name: &str,
+) -> SaveReply {
     if name.trim().is_empty() {
-        return SaveReply { ok: false, message: "名称不能为空".into() };
+        return SaveReply {
+            ok: false,
+            message: "名称不能为空".into(),
+        };
     }
     if let Some(mut d) = doc.get() {
         active_set_mut(&mut d).name = name.trim().to_string();
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: "已重命名（未保存到云端前可刷新恢复）".into() }
+    SaveReply {
+        ok: true,
+        message: "已重命名（未保存到云端前可刷新恢复）".into(),
+    }
 }
 
-pub fn set_gear_build(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, build_id: &str) -> SaveReply {
+pub fn set_gear_build(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    build_id: &str,
+) -> SaveReply {
     if BUILDS.iter().all(|b| b.id != build_id) {
-        return SaveReply { ok: false, message: "未知流派".into() };
+        return SaveReply {
+            ok: false,
+            message: "未知流派".into(),
+        };
     }
     if let Some(mut d) = doc.get() {
         active_set_mut(&mut d).dps.build = build_id.to_string();
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
-pub fn set_gear_level(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, level_text: &str) -> SaveReply {
+pub fn set_gear_level(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    level_text: &str,
+) -> SaveReply {
     let Ok(level) = level_text.trim().parse::<f64>() else {
-        return SaveReply { ok: false, message: "无效等级".into() };
+        return SaveReply {
+            ok: false,
+            message: "无效等级".into(),
+        };
     };
     let lv = level.round() as i64;
     if !LEVELS.contains(&lv) {
-        return SaveReply { ok: false, message: String::new() };
+        return SaveReply {
+            ok: false,
+            message: String::new(),
+        };
     }
     if let Some(mut d) = doc.get() {
         for s in d.sets.iter_mut() {
@@ -545,37 +806,67 @@ pub fn set_gear_level(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty:
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
-pub fn toggle_gear_worn(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, gear_id: &str) -> SaveReply {
+pub fn toggle_gear_worn(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    gear_id: &str,
+) -> SaveReply {
     if let Some(mut d) = doc.get() {
         let mut view = set_view(&d, active_set(&d));
         if let Some(g) = view.gears.iter_mut().find(|g| g.id == gear_id) {
             g.equipped = !g.equipped;
         }
         enforce_single_equipped(&mut view.gears, Some(gear_id));
-        let worn_ids: Vec<String> = view.gears.iter().filter(|g| g.equipped).map(|g| g.id.clone()).collect();
+        let worn_ids: Vec<String> = view
+            .gears
+            .iter()
+            .filter(|g| g.equipped)
+            .map(|g| g.id.clone())
+            .collect();
         active_set_mut(&mut d).worn = worn_ids;
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
-pub fn set_gear_worn(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, gear_id: &str, worn: bool) -> SaveReply {
+pub fn set_gear_worn(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    gear_id: &str,
+    worn: bool,
+) -> SaveReply {
     if let Some(mut d) = doc.get() {
         let mut view = set_view(&d, active_set(&d));
         if let Some(g) = view.gears.iter_mut().find(|g| g.id == gear_id) {
             g.equipped = worn;
         }
         enforce_single_equipped(&mut view.gears, Some(gear_id));
-        let worn_ids: Vec<String> = view.gears.iter().filter(|g| g.equipped).map(|g| g.id.clone()).collect();
+        let worn_ids: Vec<String> = view
+            .gears
+            .iter()
+            .filter(|g| g.equipped)
+            .map(|g| g.id.clone())
+            .collect();
         active_set_mut(&mut d).worn = worn_ids;
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -592,23 +883,46 @@ pub fn save_gear_item(
     equip: bool,
 ) -> SaveReply {
     if !is_gear_slot(slot) {
-        return SaveReply { ok: false, message: "请选择部位。".into() };
+        return SaveReply {
+            ok: false,
+            message: "请选择部位。".into(),
+        };
     }
     let mut d = doc_or_empty(doc);
-    let cnt = affix_count_text.parse::<f64>().unwrap_or(5.0).round().clamp(1.0, MAX_AFFIXES as f64) as usize;
+    let cnt = affix_count_text
+        .parse::<f64>()
+        .unwrap_or(5.0)
+        .round()
+        .clamp(1.0, MAX_AFFIXES as f64) as usize;
     let rolled: Vec<RolledAffix> = affixes
         .iter()
         .zip(values.iter())
         .take(cnt)
         .filter(|(a, _)| is_affix(a))
-        .map(|(a, v)| RolledAffix { id: new_id(), affix: a.clone(), value: v.trim().to_string() })
+        .map(|(a, v)| RolledAffix {
+            id: new_id(),
+            affix: a.clone(),
+            value: v.trim().to_string(),
+        })
         .collect();
     let fallback = {
-        let others = d.gears.iter().filter(|g| g.slot == slot && g.id != id).count();
+        let others = d
+            .gears
+            .iter()
+            .filter(|g| g.slot == slot && g.id != id)
+            .count();
         format!("{slot} {}", others + 1)
     };
-    let final_name = if name.trim().is_empty() { fallback } else { name.trim().to_string() };
-    let gear_id = if id.is_empty() { new_id() } else { id.to_string() };
+    let final_name = if name.trim().is_empty() {
+        fallback
+    } else {
+        name.trim().to_string()
+    };
+    let gear_id = if id.is_empty() {
+        new_id()
+    } else {
+        id.to_string()
+    };
     let stored = StoredGear {
         id: gear_id.clone(),
         name: final_name,
@@ -638,12 +952,23 @@ pub fn save_gear_item(
     }
     doc.set(Some(d));
     touch(rev, dirty);
-    SaveReply { ok: true, message: "装备已更新（点击保存写入云端）".into() }
+    SaveReply {
+        ok: true,
+        message: "装备已更新（点击保存写入云端）".into(),
+    }
 }
 
-pub fn delete_gears(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, ids: Vec<String>) -> SaveReply {
+pub fn delete_gears(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    ids: Vec<String>,
+) -> SaveReply {
     if ids.is_empty() {
-        return SaveReply { ok: false, message: "请先选择装备".into() };
+        return SaveReply {
+            ok: false,
+            message: "请先选择装备".into(),
+        };
     }
     if let Some(mut d) = doc.get() {
         d.gears.retain(|g| !ids.contains(&g.id));
@@ -653,27 +978,51 @@ pub fn delete_gears(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: format!("已删除 {} 件装备（未保存到云端）", ids.len()) }
+    SaveReply {
+        ok: true,
+        message: format!("已删除 {} 件装备（未保存到云端）", ids.len()),
+    }
 }
 
-pub fn target_add_affix(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, slot: &str, affix: &str) -> SaveReply {
+pub fn target_add_affix(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    slot: &str,
+    affix: &str,
+) -> SaveReply {
     if !is_gear_slot(slot) || !is_affix(affix) {
-        return SaveReply { ok: false, message: "请选择有效的部位和词条。".into() };
+        return SaveReply {
+            ok: false,
+            message: "请选择有效的部位和词条。".into(),
+        };
     }
     if let Some(mut d) = doc.get() {
         let target = &mut active_set_mut(&mut d).target;
         let list = target.entry(slot.to_string()).or_default();
         if list.len() >= 12 {
-            return SaveReply { ok: false, message: "该部位目标词条已满。".into() };
+            return SaveReply {
+                ok: false,
+                message: "该部位目标词条已满。".into(),
+            };
         }
         list.push(affix.to_string());
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
-pub fn target_remove_at(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, slot: &str, index_text: &str) -> SaveReply {
+pub fn target_remove_at(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    slot: &str,
+    index_text: &str,
+) -> SaveReply {
     let idx = index_text.parse::<usize>().unwrap_or(usize::MAX);
     if let Some(mut d) = doc.get() {
         if let Some(list) = active_set_mut(&mut d).target.get_mut(slot) {
@@ -684,11 +1033,16 @@ pub fn target_remove_at(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirt
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
 pub fn target_affix_list(doc: &State<Option<WwmDocument>>, slot: &str) -> Vec<ChoiceOption> {
-    let Some(d) = doc.get() else { return Vec::new() };
+    let Some(d) = doc.get() else {
+        return Vec::new();
+    };
     active_set(&d)
         .target
         .get(slot)
@@ -696,16 +1050,32 @@ pub fn target_affix_list(doc: &State<Option<WwmDocument>>, slot: &str) -> Vec<Ch
         .unwrap_or_default()
         .into_iter()
         .enumerate()
-        .map(|(i, aff)| ChoiceOption { value: i.to_string(), label: aff })
+        .map(|(i, aff)| ChoiceOption {
+            value: i.to_string(),
+            label: aff,
+        })
         .collect()
 }
 
-pub fn set_panel_field(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, path: &str, value_text: &str, percent: bool) -> SaveReply {
+pub fn set_panel_field(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    path: &str,
+    value_text: &str,
+    percent: bool,
+) -> SaveReply {
     let Ok(mut v) = value_text.trim().parse::<f64>() else {
-        return SaveReply { ok: false, message: "请输入数字".into() };
+        return SaveReply {
+            ok: false,
+            message: "请输入数字".into(),
+        };
     };
     if !v.is_finite() {
-        return SaveReply { ok: false, message: "请输入有效数字".into() };
+        return SaveReply {
+            ok: false,
+            message: "请输入有效数字".into(),
+        };
     }
     if percent {
         v /= 100.0;
@@ -721,48 +1091,97 @@ pub fn set_panel_field(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
-pub fn reset_panels(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>) -> SaveReply {
+pub fn reset_panels(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+) -> SaveReply {
     if let Some(mut d) = doc.get() {
         let build = active_set(&d).dps.build.clone();
         active_set_mut(&mut d).dps.panels.remove(&build);
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: "面板已恢复该流派默认预设".into() }
+    SaveReply {
+        ok: true,
+        message: "面板已恢复该流派默认预设".into(),
+    }
 }
 
 pub fn slot_options() -> Vec<ChoiceOption> {
-    let mut out = vec![ChoiceOption { value: String::new(), label: "全部部位".into() }];
-    out.extend(GEAR_SLOTS.iter().map(|s| ChoiceOption { value: s.to_string(), label: s.to_string() }));
+    let mut out = vec![ChoiceOption {
+        value: String::new(),
+        label: "全部部位".into(),
+    }];
+    out.extend(GEAR_SLOTS.iter().map(|s| ChoiceOption {
+        value: s.to_string(),
+        label: s.to_string(),
+    }));
     out
 }
 
 pub fn slot_only_options() -> Vec<ChoiceOption> {
-    GEAR_SLOTS.iter().map(|s| ChoiceOption { value: s.to_string(), label: s.to_string() }).collect()
+    GEAR_SLOTS
+        .iter()
+        .map(|s| ChoiceOption {
+            value: s.to_string(),
+            label: s.to_string(),
+        })
+        .collect()
 }
 
 pub fn build_options() -> Vec<ChoiceOption> {
-    BUILDS.iter().map(|b| ChoiceOption { value: b.id.to_string(), label: b.name.to_string() }).collect()
+    BUILDS
+        .iter()
+        .map(|b| ChoiceOption {
+            value: b.id.to_string(),
+            label: b.name.to_string(),
+        })
+        .collect()
 }
 
 pub fn level_options() -> Vec<ChoiceOption> {
-    LEVELS.iter().map(|l| ChoiceOption { value: l.to_string(), label: l.to_string() }).collect()
+    LEVELS
+        .iter()
+        .map(|l| ChoiceOption {
+            value: l.to_string(),
+            label: l.to_string(),
+        })
+        .collect()
 }
 
 pub fn affix_options() -> Vec<ChoiceOption> {
-    all_affixes().into_iter().map(|a| ChoiceOption { value: a.to_string(), label: a.to_string() }).collect()
+    all_affixes()
+        .into_iter()
+        .map(|a| ChoiceOption {
+            value: a.to_string(),
+            label: a.to_string(),
+        })
+        .collect()
 }
 
 pub fn affix_group_count() -> usize {
     AFFIX_GROUPS.len()
 }
 
-pub fn set_gears_worn_many(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, ids: Vec<String>, worn: bool) -> SaveReply {
+pub fn set_gears_worn_many(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    ids: Vec<String>,
+    worn: bool,
+) -> SaveReply {
     if ids.is_empty() {
-        return SaveReply { ok: false, message: "请先选择装备".into() };
+        return SaveReply {
+            ok: false,
+            message: "请先选择装备".into(),
+        };
     }
     if let Some(mut d) = doc.get() {
         let mut view = set_view(&d, active_set(&d));
@@ -771,20 +1190,36 @@ pub fn set_gears_worn_many(doc: &State<Option<WwmDocument>>, rev: &State<f64>, d
                 g.equipped = worn;
             }
         }
-        let winners: Vec<String> = view.gears.iter().filter(|g| g.equipped && ids.contains(&g.id)).map(|g| g.id.clone()).collect();
+        let winners: Vec<String> = view
+            .gears
+            .iter()
+            .filter(|g| g.equipped && ids.contains(&g.id))
+            .map(|g| g.id.clone())
+            .collect();
         for wid in winners {
             enforce_single_equipped(&mut view.gears, Some(&wid));
         }
-        let worn_ids: Vec<String> = view.gears.iter().filter(|g| g.equipped).map(|g| g.id.clone()).collect();
+        let worn_ids: Vec<String> = view
+            .gears
+            .iter()
+            .filter(|g| g.equipped)
+            .map(|g| g.id.clone())
+            .collect();
         active_set_mut(&mut d).worn = worn_ids;
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }
 
-
-pub fn target_from_worn(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>) -> SaveReply {
+pub fn target_from_worn(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+) -> SaveReply {
     if let Some(mut d) = doc.get() {
         let view = set_view(&d, active_set(&d));
         let mut target = active_set(&d).target.clone();
@@ -800,10 +1235,17 @@ pub fn target_from_worn(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirt
         doc.set(Some(d));
         touch(rev, dirty);
     }
-    SaveReply { ok: true, message: "已以当前穿戴词条作为目标（未保存到云端）".into() }
+    SaveReply {
+        ok: true,
+        message: "已以当前穿戴词条作为目标（未保存到云端）".into(),
+    }
 }
 
-pub fn duplicate_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>) -> SaveReply {
+pub fn duplicate_gear_set(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+) -> SaveReply {
     if let Some(mut d) = doc.get() {
         let active = active_set(&d).clone();
         let name = next_set_name(&d, Some(&active.name));
@@ -818,16 +1260,28 @@ pub fn duplicate_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, di
         d.active_set_id = copy.id.clone();
         doc.set(Some(d));
         touch(rev, dirty);
-        return SaveReply { ok: true, message: format!("已复制为 {name}（未保存到云端）") };
+        return SaveReply {
+            ok: true,
+            message: format!("已复制为 {name}（未保存到云端）"),
+        };
     }
-    SaveReply { ok: false, message: String::new() }
+    SaveReply {
+        ok: false,
+        message: String::new(),
+    }
 }
 
-pub fn move_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: &State<bool>, delta: f64) -> SaveReply {
+pub fn move_gear_set(
+    doc: &State<Option<WwmDocument>>,
+    rev: &State<f64>,
+    dirty: &State<bool>,
+    delta: f64,
+) -> SaveReply {
     if let Some(mut d) = doc.get() {
         let len = d.sets.len();
         if let Some(idx) = d.sets.iter().position(|s| s.id == d.active_set_id) {
-            let next = (idx as i64 + delta.round() as i64).clamp(0, len.saturating_sub(1) as i64) as usize;
+            let next =
+                (idx as i64 + delta.round() as i64).clamp(0, len.saturating_sub(1) as i64) as usize;
             if next != idx {
                 d.sets.swap(idx, next);
                 doc.set(Some(d));
@@ -835,5 +1289,8 @@ pub fn move_gear_set(doc: &State<Option<WwmDocument>>, rev: &State<f64>, dirty: 
             }
         }
     }
-    SaveReply { ok: true, message: String::new() }
+    SaveReply {
+        ok: true,
+        message: String::new(),
+    }
 }

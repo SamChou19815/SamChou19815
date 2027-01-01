@@ -24,11 +24,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
+export BUILD_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo dev)"
 node -e '
   const fs = require("fs");
   const p = "app.json";
   const m = JSON.parse(fs.readFileSync(p, "utf8"));
   m.host.ios.buildNumber = String(Math.floor(Date.now() / 1000));
+  m.host.ios.infoPlist = m.host.ios.infoPlist || {};
+  m.host.ios.infoPlist.SamAppsCommit = process.env.BUILD_COMMIT || "dev";
   fs.writeFileSync(p, JSON.stringify(m, null, 2) + "\n");
 '
 

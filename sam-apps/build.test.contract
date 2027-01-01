@@ -1,0 +1,71 @@
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/auth/v1/token?grant_type=password" method POST with 200 { "access_token": "tok1", "refresh_token": "ref1", "expires_in": 36000, "user": { "id": "u-owner", "email": "sam@developersam.com" } }
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method GET with 200 [{ "user_id": "u-owner", "missing_days": "2025-06-01\n2025-06-02 (d)", "pr_date": "2026-01-01", "updated_at": "2026-12-30T10:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/in_canada" method POST with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method GET with 200 [{ "id": "e1", "user_id": "u-owner", "name": "Lunch", "category": "Dining", "amount": 25, "date": "2026-12-05", "notes": "work lunch", "created_at": "2026-12-05T12:00:00Z" }, { "id": "e2", "user_id": "u-owner", "name": "Rent", "category": "Rent", "amount": 1500, "date": "2026-12-06", "notes": null, "created_at": "2026-12-06T12:00:00Z" }, { "id": "e3", "user_id": "u-owner", "name": "Book", "category": "Dining", "amount": 30, "date": "2026-12-08", "notes": null, "created_at": "2026-12-08T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/expenses" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method GET with 200 [{ "id": "i1", "user_id": "u-owner", "name": "Salary", "source": "Employer", "amount": 5000, "date": "2026-12-01", "notes": null, "created_at": "2026-12-01T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/incomes" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method GET with 200 [{ "id": "inv-1", "user_id": "u-owner", "name": "SP500 ETF", "type": "ETF", "currency": "CAD", "total_cost": 10000, "total_market_value": 12000, "exchange_rate": 1, "updated_at": "2026-12-20T12:00:00Z", "created_at": "2026-12-20T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method POST with 200 [{ "id": "inv-new" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method PATCH with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investments" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method GET with 200 [{ "id": "s-1", "user_id": "u-owner", "investment_id": "inv-1", "total_cost": 10000, "total_market_value": 12000, "exchange_rate": 1, "recorded_at": "2026-12-20T12:00:00Z" }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method POST with 200 ""
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapshots" method DELETE with 200 ""
+
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method GET with 200 [{ "user_id": "u-owner", "app_id": "wwm-gear-tracker", "data": { "version": 5, "activeSetId": "set-1", "sets": [{ "id": "set-1", "name": "默认配装", "target": { "主武器": ["最大外功攻击"] }, "worn": ["g1"], "dps": { "build": "stonesplit-scale", "level": 100, "panels": { } } }], "gears": [{ "id": "g1", "name": "入门长剑", "slot": "主武器", "affixCount": 2, "affixes": [{ "id": "a1", "affix": "最大外功攻击", "value": "100" }, { "id": "a2", "affix": "劲", "value": "20" }] }, { "id": "g2", "name": "备用长剑", "slot": "主武器", "affixCount": 1, "affixes": [{ "id": "a3", "affix": "会心率", "value": "5" }] }] } }]
+answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method POST with 200 ""
+
+test "Build status tab shows commit lag on initial load":
+  answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/releases/tags/" method GET with 200 { "tag_name": "rel", "name": "Sam Apps latest", "published_at": "2026-12-31T16:41:32Z", "body": "Build from 2222222222222222222222222222222222222222.", "html_url": "https://github.com/SamChou19815/SamChou19815/releases" }
+  answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/compare/" method GET with 200 { "status": "behind", "behind_by": 0, "ahead_by": 3, "total_commits": 3 }
+  resize 393x852
+  tap "nav-build"
+  clock settle
+  expect state nav.tab == "build"
+  expect text "build-lag-summary" == "3 commits behind latest build"
+  expect tree has "build-status-scroll"
+  expect tree has "open-release-btn"
+
+test "Build status reports up to date when commits match":
+  answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/releases/tags/" method GET with 200 { "tag_name": "rel", "name": "Sam Apps latest", "published_at": "2026-12-31T16:41:32Z", "body": "Build from 1111111111111111111111111111111111111111.", "html_url": "https://github.com/SamChou19815/SamChou19815/releases" }
+  resize 1280x820
+  tap "nav-build"
+  clock settle
+  expect text "build-lag-summary" == "Up to date"
+
+test "Build status shows rate limit guidance with GitHub token prompt":
+  answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/releases/tags/" method GET with 403 { "message": "API rate limit exceeded" }
+  resize 393x852
+  tap "nav-build"
+  clock settle
+  expect text "build-lag-summary" == "GitHub API rate limit reached"
+  expect tree has "gh-token-input"
+
+test "GitHub token saves to secure store and clears without exposing secret":
+  answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/releases/tags/" method GET with 200 { "tag_name": "rel", "name": "Sam Apps latest", "published_at": "2026-12-31T16:41:32Z", "body": "Build from 2222222222222222222222222222222222222222.", "html_url": "https://github.com/SamChou19815/SamChou19815/releases" }
+  answer fetch "https://api.github.com/repos/SamChou19815/SamChou19815/compare/" method GET with 200 { "status": "behind", "behind_by": 0, "ahead_by": 1, "total_commits": 1 }
+  resize 393x852
+  tap "nav-build"
+  clock settle
+  expect tree has "gh-token-input"
+  expect text "gh-token-state" == "No token saved — using anonymous rate limit"
+  type "gh-token-input" "ghp_secret_test_token_123456"
+  tap "gh-token-save"
+  clock settle
+  expect text "gh-token-state" == "✓ Token saved securely on this device"
+  expect tree missing "gh-token-input"
+  expect text "gh-token-note" == "GitHub token saved on this device"
+  tap "gh-token-clear"
+  clock settle
+  expect tree has "gh-token-input"
+  expect text "gh-token-state" == "No token saved — using anonymous rate limit"

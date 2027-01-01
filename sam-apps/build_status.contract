@@ -1,0 +1,82 @@
+use { BuildStatus, SaveReply, ViewportSize } from "./types.contract"
+use { FieldBox, KV } from "./shared.contract"
+
+component BuildStatusScreen:
+  resource viewport = exactViewport() as shape ViewportSize
+  state tick = 0
+  resource st = buildStatus(tick) as shape BuildStatus
+  state tokenDraft = ""
+  state tokenNote = ""
+  derive narrow = viewport.width < 760
+  mutation saveTok as shape SaveReply then afterSaveTok
+    on failed(e):
+      tokenNote = e.message
+  mutation clearTok as shape SaveReply then afterClearTok
+    on failed(e):
+      tokenNote = e.message
+  action editToken(v: string):
+    tokenDraft = v
+    tokenNote = ""
+  action doSaveToken:
+    tokenNote = ""
+    send saveTok = saveGithubToken(tokenDraft.trim())
+  action doClearToken:
+    tokenNote = ""
+    send clearTok = clearGithubToken()
+  action afterSaveTok(r: SaveReply):
+    tokenNote = r.message
+    if r.ok:
+      tokenDraft = ""
+    tick = tick + 1
+  action afterClearTok(r: SaveReply):
+    tokenNote = r.message
+    tick = tick + 1
+  action reloadStatus:
+    tick = tick + 1
+  action openRelease:
+    openURL(st.release_url)
+  view:
+    column width="100%" height="100%" position="absolute" inset=0 display="flex" flex-direction="column":
+      header:
+        text "Build Status" role="heading" aria-level=2
+        button press=reloadStatus disabled=pending(st) aria-label="Refresh build status" testId="build-status-refresh":
+          image "symbol:refresh"
+      scroll flex=1 min-height=0 width="100%" testId="build-status-scroll":
+        column width="100%" padding=16 gap=14 box-sizing="border-box":
+          column width="100%" gap=10 padding=16 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box" testId="build-summary-card":
+            text (st.platform == "ios" ? "iOS Build Status" : "macOS Build Status") font="-exact-caption1" color="-exact-secondary-label"
+            text st.status_text font="-exact-title2" color=(st.state == "ok" ? "-exact-system-green" : st.state == "behind" || st.state == "rate-limited" ? "-exact-system-orange" : st.state == "error" ? "-exact-system-red" : "-exact-system-blue") testId="build-lag-summary"
+            if st.detail_text != "":
+              text st.detail_text font="-exact-body" color="-exact-secondary-label" width="100%" testId="build-lag-detail"
+            KV(label="Commits behind latest", value=st.behind_text)
+            KV(label="Commits ahead of latest", value=st.ahead_text)
+            button "Open Latest Release on GitHub" press=openRelease buttonStyle="bordered" testId="open-release-btn"
+          column width="100%" gap=12:
+            column width="100%" gap=8 padding=16 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+              text "Current Build on This Device" font="-exact-headline"
+              KV(label="Version", value=st.current_version)
+              KV(label="Build number", value=st.current_build)
+              KV(label="Commit", value=(st.current_commit == "dev" ? "local / un-stamped" : st.current_commit.slice(0, 12)))
+              if st.current_age_text != "":
+                text st.current_age_text font="-exact-caption1" color="-exact-secondary-label" width="100%"
+            column width="100%" gap=8 padding=16 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+              text "Latest Release Build" font="-exact-headline"
+              KV(label="Release", value=st.release_name)
+              KV(label="Commit", value=st.latest_short)
+              KV(label="Published", value=st.latest_published_at)
+              if st.latest_age_text != "":
+                text `Published ${st.latest_age_text}` font="-exact-caption1" color="-exact-secondary-label" width="100%"
+          if pending(st):
+            row width="100%" justify-content="center" padding=8 box-sizing="border-box":
+              progress aria-label="Checking latest build"
+          column width="100%" gap=10 padding=16 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+            text "GitHub Personal Access Token" font="-exact-headline"
+            text "GitHub allows only 60 anonymous API requests per hour per network. Adding a Personal Access Token raises this to 5,000/hour so build checks always work. Use a token with read access to public repos (or public_repo scope for classic tokens)." font="-exact-caption1" color="-exact-secondary-label" width="100%"
+            text (st.has_token ? "✓ Token saved securely on this device" : "No token saved — using anonymous rate limit") font="-exact-caption1" color=(st.has_token ? "-exact-system-green" : "-exact-secondary-label") testId="gh-token-state"
+            if st.has_token:
+              button "Remove Saved Token" press=doClearToken buttonStyle="bordered" disabled=pending(clearTok) destructive=true testId="gh-token-clear"
+            else:
+              input type="password" class=FieldBox value=tokenDraft input=editToken placeholder="ghp_... or github_pat_..." aria-label="GitHub personal access token" testId="gh-token-input" autocomplete="off" -exact-smart-quotes=false -exact-text-replacement=false width="100%" height=44
+              button "Save Token" press=doSaveToken buttonStyle="bordered-prominent" disabled=(tokenDraft.trim().length < 10 || pending(saveTok)) testId="gh-token-save"
+            if tokenNote != "":
+              text tokenNote color="-exact-secondary-label" role="status" width="100%" testId="gh-token-note"

@@ -339,6 +339,13 @@ type GearSnap = {
   has_target: bool = false,
 }
 
+type AffixStackRow = {
+  row_id: string = "",
+  label: string = "",
+  detail: string = "",
+  tone: string = "plain",
+}
+
 type GearRow = {
   id: string = "",
   name: string = "",
@@ -354,6 +361,7 @@ type GearRow = {
   swap_text: string = "",
   swap_pos: bool = true,
   also_worn_text: string = "",
+  rows: AffixStackRow[] = [],
 }
 
 type SlotSummaryRow = {
@@ -372,6 +380,9 @@ type CompareSlotRow = {
   extra_text: string = "",
   target_count: number = 0,
   matched_count: number = 0,
+  ratio_text: string = "",
+  done: bool = false,
+  rows: AffixStackRow[] = [],
 }
 
 type AffixFillRow = {
@@ -486,4 +497,59 @@ type ViewportSize = {
 
 type PageInfo = {
   platform: string = "web",
+}
+
+type BuildStatus = {
+  platform: string = "",
+  current_commit: string = "",
+  current_version: string = "",
+  current_build: string = "",
+  current_age_text: string = "",
+  latest_commit: string = "",
+  latest_short: string = "",
+  latest_published_at: string = "",
+  latest_age_text: string = "",
+  release_name: string = "",
+  release_url: string = "",
+  behind_text: string = "",
+  ahead_text: string = "",
+  status_text: string = "",
+  detail_text: string = "",
+  state: string = "idle",
+  has_token: bool = false,
+}
+
+type ExpenseFormData = {
+  id: string = "",
+  name: string = "",
+  category: string = "",
+  amount: string = "",
+  date: string = "",
+  notes: string = "",
+}
+
+type IncomeFormData = {
+  id: string = "",
+  name: string = "",
+  source: string = "",
+  amount: string = "",
+  date: string = "",
+  notes: string = "",
+}
+
+type InvestmentFormData = {
+  id: string = "",
+  name: string = "",
+  kind: string = "",
+  currency: string = "",
+  cost: string = "",
+  market: string = "",
+  rate: string = "",
+}
+
+type SnapshotFormData = {
+  invId: string = "",
+  cost: string = "",
+  market: string = "",
+  rate: string = "",
 }

@@ -1,0 +1,91 @@
+use { GearRow, GearSnap, AffixStackRow, AffixFillRow, CompareSlotRow, ViewportSize } from "./types.contract"
+
+component AffixStack(rows: AffixStackRow[], tag: string):
+  view:
+    column width="100%" gap=1 background-color="-exact-separator" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=8 overflow="hidden" box-sizing="border-box":
+      for r in rows key=r.row_id:
+        row width="100%" height=32 align-items="center" justify-content="space-between" padding="0 10" gap=8 background-color=(r.tone == "match" ? "light-dark(#ecfdf5, #14332a)" : r.tone == "missing" ? "light-dark(#fef2f2, #3b1a1a)" : "light-dark(#ffffff, #1c1c1e)") box-sizing="border-box":
+          if r.tone == "match":
+            text r.label flex=1 min-width=0 font="-exact-caption1" color="-exact-system-green" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`aff-lbl-${tag}-${r.row_id}`
+          elif r.tone == "missing":
+            text r.label flex=1 min-width=0 font="-exact-caption1" color="-exact-system-red" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`aff-lbl-${tag}-${r.row_id}`
+          elif r.tone == "empty":
+            text r.label flex=1 min-width=0 font="-exact-caption1" color="-exact-tertiary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`aff-lbl-${tag}-${r.row_id}`
+          else:
+            text r.label flex=1 min-width=0 font="-exact-caption1" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`aff-lbl-${tag}-${r.row_id}`
+          if r.detail != "":
+            text r.detail flex-shrink=0 max-width="50%" font="-exact-caption1" color=(r.tone == "match" ? "-exact-system-green" : "-exact-secondary-label") overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+
+component GearCardView(g: GearRow, toggle: action(string), edit: action(string), del: action(string)):
+  derive barW = `${(g.match_share * 100).toFixed(1)}%`
+  action doToggle:
+    toggle(g.id)
+  action doEdit:
+    edit(g.id)
+  action doDelete:
+    del(g.id)
+  view:
+    column width="100%" gap=8 padding=10 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color=(g.equipped ? "light-dark(#34d399, #34d39a)" : "-exact-separator") border-radius=12 box-sizing="border-box":
+      row width="100%" align-items="center" gap=6:
+        text g.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`gear-name-${g.id}`
+        if g.equipped:
+          row background-color="light-dark(#dcfce7, #dcfce8)" border-radius=4 padding="2 5" flex-shrink=0:
+            text "已穿戴" font-size=10 color="light-dark(#166534, #166535)"
+        row background-color=(g.matched_count > 0 ? "light-dark(#10b981, #10b982)" : "light-dark(#9ca3af, #9ca3b0)") border-radius=6 padding="3 7" flex-shrink=0:
+          text g.matched_text font="-exact-caption1" font-weight=700 color="light-dark(#ffffff, #ffff00)" testId=`gear-badge-${g.id}`
+      row width="100%" height=6 background-color="light-dark(#e5e7eb, #374151)" border-radius=3 overflow="hidden" align-items="center" testId=`gear-bar-${g.id}`:
+        column width=barW height=6 background-color="light-dark(#10b981, #10b982)"
+      row width="100%" align-items="center" flex-wrap="wrap" gap=4:
+        text g.match_label font="-exact-caption1" color="-exact-secondary-label"
+        if g.swap_text != "":
+          text g.swap_text font="-exact-caption1" color=(g.swap_pos ? "-exact-system-green" : "-exact-system-red")
+      if g.also_worn_text != "":
+        text g.also_worn_text font="-exact-caption1" color="-exact-secondary-label" width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+      AffixStack(rows=g.rows, tag=g.id)
+      row width="100%" gap=6:
+        button (g.equipped ? "卸下" : "穿戴") buttonStyle="bordered" flex=1 press=doToggle testId=`toggle-worn-${g.id}`
+        button "编辑" buttonStyle="bordered" flex=1 press=doEdit testId=`edit-gear-${g.id}`
+        button "删除" buttonStyle="bordered" destructive=true flex=1 press=doDelete testId=`del-gear-${g.id}`
+
+component CompareCardView(c: CompareSlotRow, openTarget: action(string)):
+  action doOpen:
+    openTarget(c.slot)
+  view:
+    column width="100%" gap=8 padding=10 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color=(c.done ? "light-dark(#34d399, #34d39a)" : "-exact-separator") border-radius=12 box-sizing="border-box":
+      row width="100%" align-items="center" justify-content="space-between" gap=6:
+        text c.slot font="-exact-caption1" font-weight=600
+        text c.ratio_text font="-exact-caption1" color="-exact-secondary-label"
+      text c.worn_name font="-exact-headline" width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+      AffixStack(rows=c.rows, tag=c.slot)
+      button "编辑目标" buttonStyle="bordered" width="100%" press=doOpen testId=`target-btn-${c.slot}`
+
+component GearHero(snap: GearSnap, fills: AffixFillRow[]):
+  resource viewport = exactViewport() as shape ViewportSize
+  derive narrow = viewport.width < 800
+  derive rateParts = snap.rate_text.slice(0, 32).split(".")
+  derive rateWhole = rateParts.at(0) ?? snap.rate_text
+  derive rateTail = rateParts.length > 1 ? "." + (rateParts.at(1) ?? "") : ""
+  derive barW = `${(snap.fill_share * 100).toFixed(2)}%`
+  view:
+    column width="100%" background-color="light-dark(#0f172a, #0f172b)" box-sizing="border-box":
+      column width="100%" padding=(narrow ? "18 16 14 16" : "26 24 18 24") gap=10 box-sizing="border-box":
+        text "RANDOM SMALL APPS" font-size=11 font-weight=700 color="light-dark(#94a3b8, #94a3b9)" letter-spacing=1.5
+        text "燕云十六声 · 装备词条" font-size=22 font-weight=700 color="light-dark(#ffffff, #ffff00)"
+        text snap.active_set_name font="-exact-headline" color="light-dark(#cbd5e1, #cbd5e2)"
+        row align-items="baseline" gap=8 flex-wrap="wrap":
+          text rateWhole font-size=54 font-weight=700 color="light-dark(#ffffff, #ffff00)" testId="gt-rate"
+          if rateTail != "":
+            text rateTail font-size=26 font-weight=700 color="light-dark(#cbd5e1, #cbd5e2)"
+          text "毕业率" font-size=16 color="light-dark(#94a3b8, #94a3b9)"
+        text snap.pieces_summary font="-exact-body" color="light-dark(#cbd5e1, #cbd5e2)" width="100%" testId="gt-pieces-summary"
+        text snap.build_dps_summary font="-exact-caption1" color="light-dark(#94a3b8, #94a3b9)" width="100%" testId="gt-dps"
+        if fills.length == 0:
+          text "在「配装对比」中设定每个部位想要的词条。" font="-exact-caption1" color="light-dark(#94a3b8, #94a3b9)" width="100%"
+        else:
+          row width="100%" flex-wrap="wrap" gap=6 padding-top=4 box-sizing="border-box":
+            for f in fills.slice(0, 60) key=f.affix:
+              row width=(narrow ? "48.5%" : "32%") height=32 padding="0 10" align-items="center" justify-content="space-between" gap=6 background-color=(f.done ? "light-dark(#065f46, #065f47)" : "light-dark(#1e293b, #1e293c)") border-radius=6 box-sizing="border-box":
+                text f.affix flex=1 min-width=0 font="-exact-caption1" color=(f.done ? "light-dark(#a7f3d0, #a7f3d1)" : "light-dark(#e2e8f0, #e2e8f1)") overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                text f.label font="-exact-caption1" color=(f.done ? "light-dark(#a7f3d0, #a7f3d1)" : "light-dark(#e2e8f0, #e2e8f1)") flex-shrink=0
+      row width="100%" height=6 background-color="light-dark(#1e293b, #1e293c)" align-items="center" testId="gt-progress":
+        column width=barW height=6 background-color="-exact-system-blue"

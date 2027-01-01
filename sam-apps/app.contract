@@ -1,5 +1,6 @@
-use { SessionInfo, AuthResult, ChoiceOption, PageInfo } from "./types.contract"
+use { SessionInfo, AuthResult, ChoiceOption, PageInfo, SaveReply, ExpenseFormData, IncomeFormData, InvestmentFormData, SnapshotFormData, ExpenseRow, IncomeRow } from "./types.contract"
 use { InCanadaScreen } from "./in_canada.contract"
+use { BuildStatusScreen } from "./build_status.contract"
 use {
   BudgetScreen,
   ExpenseFormSheet,
@@ -20,6 +21,7 @@ routes nav:
   tab inCanada "/in-canada" ?section: string = "overview" InCanadaScreen
   tab budget "/budget" ?section: string = "dashboard" BudgetScreen
   tab smallApps "/small-apps" ?section: string = "gear" SmallAppsScreen
+  tab build "/build-status" BuildStatusScreen
   expenseForm "/expense-form" ?id: string = "" modal sizing="form" width=520 ExpenseFormSheet
   incomeForm "/income-form" ?id: string = "" modal sizing="form" width=520 IncomeFormSheet
   investmentForm "/investment-form" ?id: string = "" modal sizing="form" width=520 InvestmentFormSheet
@@ -38,6 +40,9 @@ component App:
   state gearTick = 0
   state bulkIdsText = ""
   state bulkKind = "expense"
+  state optExp: ExpenseRow[20] = []
+  state optInc: IncomeRow[20] = []
+  state saveNotice = ""
   resource page = exactPage() as shape PageInfo
   resource auth = sessionInfo() as shape SessionInfo
   resource slotOpts = slotOptions() as shape ChoiceOption[]
@@ -69,6 +74,41 @@ component App:
     bulkIdsText = idsText.slice(0, 60000)
   action refreshAuth:
     refresh auth
+  mutation expSaveMut as shape SaveReply then afterExpSave
+    on failed(e):
+      optExp = []
+      saveNotice = e.message
+  mutation incSaveMut as shape SaveReply then afterIncSave
+    on failed(e):
+      optInc = []
+      saveNotice = e.message
+  mutation invSaveMut as shape SaveReply then afterBgSave
+  mutation snapSaveMut as shape SaveReply then afterBgSave
+  action afterBgSave(r: SaveReply):
+    saveNotice = r.message
+    bumpBudget()
+  action afterExpSave(r: SaveReply):
+    saveNotice = r.message
+    optExp = []
+    bumpBudget()
+  action afterIncSave(r: SaveReply):
+    saveNotice = r.message
+    optInc = []
+    bumpBudget()
+  action saveExpForm(d: ExpenseFormData):
+    saveNotice = "Saving expense…"
+    optExp = [ExpenseRow(id="opt-exp", name=d.name, category=d.category, amount_text="$" + d.amount, amount=0, date=d.date, notes=d.notes)]
+    send expSaveMut = saveExpense(d.id, d.name, d.category, d.amount, d.date, d.notes)
+  action saveIncForm(d: IncomeFormData):
+    saveNotice = "Saving income…"
+    optInc = [IncomeRow(id="opt-inc", name=d.name, source=d.source, amount_text="$" + d.amount, amount=0, date=d.date, notes=d.notes)]
+    send incSaveMut = saveIncome(d.id, d.name, d.source, d.amount, d.date, d.notes)
+  action saveInvForm(d: InvestmentFormData):
+    saveNotice = "Saving investment…"
+    send invSaveMut = saveInvestment(d.id, d.name, d.kind, d.currency, d.cost, d.market, d.rate)
+  action saveSnapForm(d: SnapshotFormData):
+    saveNotice = "Recording snapshot…"
+    send snapSaveMut = saveSnapshot(d.invId, d.cost, d.market, d.rate, "")
   action pickTab(name: string):
     nav = select(nav, name)
   action follow(url: string):
@@ -101,6 +141,13 @@ component App:
     setBulkSelection
     signInBusy
     authProblem
+    optExp
+    optInc
+    saveNotice
+    saveExpForm
+    saveIncForm
+    saveInvForm
+    saveSnapForm
   view:
     main navigationKey=`${top(nav).id}` navigate=follow width="100%" height="100%" display="flex" flex-direction="column":
       column flex=1 min-height=0 position="relative":
@@ -115,22 +162,12 @@ component App:
         button role="tab" aria-controls="panel-smallApps" aria-selected=(nav.tab == "smallApps") press=pickTab("smallApps") testId="nav-small-apps":
           image "symbol:sf/square.grid.2x2" aria-hidden=true
           text "Small Apps"
+        button role="tab" aria-controls="panel-build" aria-selected=(nav.tab == "build") press=pickTab("build") testId="nav-build":
+          image "symbol:sf/arrow.triangle.2.circlepath" aria-hidden=true
+          text "Build"
       if page.platform == "macos":
         button "In-Canada" press=goInCanada -exact-menu="go only" aria-keyshortcuts="Meta+1"
         button "Budget" press=goBudget -exact-menu="go only" aria-keyshortcuts="Meta+2"
         button "Small Apps" press=goSmallApps -exact-menu="go only" aria-keyshortcuts="Meta+3"
         button "Refresh Account" press=refreshAuth disabled=!signedIn -exact-menu="file only" aria-keyshortcuts="Meta+R" testId="menu-refresh-account"
         button "Sign Out" press=doSignOut disabled=!signedIn -exact-menu="separator file only"
-        column toolbarPlacement="sidebar":
-          section id="mac-ic" aria-label="In-Canada":
-            link "Overview" href=path("inCanada", section="overview") testId="side-ic-overview"
-            link "Travel Days" href=path("inCanada", section="travel") testId="side-ic-travel"
-          section id="mac-budget" aria-label="Budget":
-            link "Dashboard" href=path("budget", section="dashboard") testId="side-b-dashboard"
-            link "Expenses" href=path("budget", section="expenses") testId="side-b-expenses"
-            link "Income" href=path("budget", section="income") testId="side-b-income"
-            link "Investments" href=path("budget", section="investments") testId="side-b-investments"
-            link "FIRE" href=path("budget", section="fire") testId="side-b-fire"
-          section id="mac-small-apps" aria-label="Small Apps":
-            link "装备词条" href=path("smallApps", section="gear") testId="side-sa-gear"
-            link "JSON Editor" href=path("smallApps", section="json") testId="side-sa-json"

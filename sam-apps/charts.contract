@@ -2,12 +2,12 @@ use { ChartData, ViewportSize } from "./types.contract"
 
 component VectorChart(data: ChartData, label: string, testId: string):
   view:
-    column width="100%" gap=6:
+    column width="100%" gap=6 box-sizing="border-box":
       if data.has_data:
-        row width="100%" align-items="start" gap=8:
-          column width="4.5rem" height=240 justify-content="space-between" box-sizing="border-box":
+        row width="100%" align-items="start" gap=6 box-sizing="border-box":
+          column width="3.75rem" flex-shrink=0 height=240 justify-content="space-between" box-sizing="border-box":
             for yl in data.y_labels key=yl.id:
-              text yl.text font="-exact-caption1" color="-exact-secondary-label" text-align="end"
+              text yl.text width="100%" font="-exact-caption1" color="-exact-secondary-label" text-align="end" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
           column flex=1 min-width=0 gap=4:
             svg width="100%" height=240 viewBox="0 0 1000 240" aria-label=label testId=testId:
               line x1=8 y1=12 x2=992 y2=12 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
@@ -22,9 +22,9 @@ component VectorChart(data: ChartData, label: string, testId: string):
                   fill=(p.fill == "none" ? "none" : (p.fill == "#3b82f6" ? "#3b82f6" : (p.fill == "#10b981" ? "#10b981" : (p.fill == "#f59e0b" ? "#f59e0b" : (p.fill == "#8b5cf6" ? "#8b5cf6" : (p.fill == "#ef4444" ? "#ef4444" : (p.fill == "#14b8a6" ? "#14b8a6" : (p.fill == "#f97316" ? "#f97316" : (p.fill == "#6366f1" ? "#6366f1" : (p.fill == "#84cc16" ? "#84cc16" : (p.fill == "#ec4899" ? "#ec4899" : (p.fill == "#0ea5e9" ? "#0ea5e9" : "#a855f7"))))))))))))
                   stroke-linecap="round"
                   stroke-linejoin="round"
-            row width="100%" justify-content="space-between":
+            row width="100%" box-sizing="border-box":
               for xl in data.x_labels key=xl.id:
-                text xl.text font="-exact-caption1" color="-exact-secondary-label"
+                text xl.text flex=1 min-width=0 text-align="center" font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
       else:
         text "No data in this range" font="-exact-caption1" color="-exact-secondary-label"
       if data.legend.length > 0:

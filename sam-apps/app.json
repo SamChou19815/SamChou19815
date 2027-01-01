@@ -12,7 +12,11 @@
       "purpose": "any"
     }
   ],
-  "grants": ["net.fetch https://yrklwvnpkqhmhsmmaele.supabase.co", "clipboard.write"],
+  "grants": [
+    "net.fetch https://yrklwvnpkqhmhsmmaele.supabase.co",
+    "net.fetch https://api.github.com",
+    "clipboard.write"
+  ],
   "host": {
     "macos": {
       "minimumOS": "14.0",
@@ -21,10 +25,16 @@
         "height": 820,
         "minWidth": 1060,
         "minHeight": 680
+      },
+      "infoPlist": {
+        "SamAppsCommit": "dev"
       }
     },
     "ios": {
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "infoPlist": {
+        "SamAppsCommit": "dev"
+      }
     }
   },
   "start_url": "/in-canada"
