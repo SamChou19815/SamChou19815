@@ -43,9 +43,9 @@ component GearCardView(g: GearRow, toggle: action(string), edit: action(string),
         text g.also_worn_text font="-exact-caption1" color="-exact-secondary-label" width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
       AffixStack(rows=g.rows, tag=g.id)
       row width="100%" gap=6:
-        button (g.equipped ? "卸下" : "穿戴") buttonStyle="bordered" flex=1 press=doToggle testId=`toggle-worn-${g.id}`
-        button "编辑" buttonStyle="bordered" flex=1 press=doEdit testId=`edit-gear-${g.id}`
-        button "删除" buttonStyle="bordered" destructive=true flex=1 press=doDelete testId=`del-gear-${g.id}`
+        button (g.equipped ? "卸下" : "穿戴") buttonStyle="plain" flex=1 min-width=0 press=doToggle testId=`toggle-worn-${g.id}`
+        button "编辑" buttonStyle="plain" flex=1 min-width=0 press=doEdit testId=`edit-gear-${g.id}`
+        button "删除" buttonStyle="plain" destructive=true flex=1 min-width=0 press=doDelete testId=`del-gear-${g.id}`
 
 component CompareCardView(c: CompareSlotRow, openTarget: action(string)):
   action doOpen:

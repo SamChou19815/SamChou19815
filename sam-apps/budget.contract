@@ -298,7 +298,7 @@ component BudgetScreen(section: string):
         column padding=24:
           text "This account is not on the budget whitelist." color="-exact-secondary-label"
       elif section == "dashboard":
-        scroll flex=1 min-height=0 width="100%" testId="b-dash-scroll":
+        scroll id="budget-dash-scroll" overflow-x="hidden" flex=1 min-height=0 width="100%" testId="b-dash-scroll":
           column width="100%" padding=(narrow ? 16 : 20) gap=(narrow ? 14 : 18) box-sizing="border-box":
             row width="100%" justify-content="space-between" align-items="center" box-sizing="border-box":
               text budget.range_label color="-exact-secondary-label"
