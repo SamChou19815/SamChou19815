@@ -11,13 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TerminalRouteImport } from './routes/_terminal'
 import { Route as BudgetRouteImport } from './routes/budget'
-import { Route as InCanadaRouteImport } from './routes/in-canada'
 import { Route as TerminalIndexRouteImport } from './routes/_terminal/index'
 import { Route as TerminalAboutRouteImport } from './routes/_terminal/about'
 import { Route as TerminalTimelineRouteImport } from './routes/_terminal/timeline'
-import { Route as RandomSmallAppsIndexRouteImport } from './routes/random-small-apps/index'
-import { Route as RandomSmallAppsEditJsonRouteImport } from './routes/random-small-apps/edit-json'
-import { Route as RandomSmallAppsWwmGearTrackerRouteImport } from './routes/random-small-apps/wwm-gear-tracker'
 import { Route as TerminalBlogIndexRouteImport } from './routes/_terminal/blog/index'
 import { Route as TerminalBlogSplatRouteImport } from './routes/_terminal/blog/$'
 
@@ -28,11 +24,6 @@ const TerminalRoute = TerminalRouteImport.update({
 const BudgetRoute = BudgetRouteImport.update({
   id: '/budget',
   path: '/budget',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InCanadaRoute = InCanadaRouteImport.update({
-  id: '/in-canada',
-  path: '/in-canada',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TerminalIndexRoute = TerminalIndexRouteImport.update({
@@ -50,22 +41,6 @@ const TerminalTimelineRoute = TerminalTimelineRouteImport.update({
   path: '/timeline',
   getParentRoute: () => TerminalRoute,
 } as any)
-const RandomSmallAppsIndexRoute = RandomSmallAppsIndexRouteImport.update({
-  id: '/random-small-apps/',
-  path: '/random-small-apps/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RandomSmallAppsEditJsonRoute = RandomSmallAppsEditJsonRouteImport.update({
-  id: '/random-small-apps/edit-json',
-  path: '/random-small-apps/edit-json',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RandomSmallAppsWwmGearTrackerRoute =
-  RandomSmallAppsWwmGearTrackerRouteImport.update({
-    id: '/random-small-apps/wwm-gear-tracker',
-    path: '/random-small-apps/wwm-gear-tracker',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const TerminalBlogIndexRoute = TerminalBlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -80,24 +55,16 @@ const TerminalBlogSplatRoute = TerminalBlogSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof TerminalIndexRoute
   '/budget': typeof BudgetRoute
-  '/in-canada': typeof InCanadaRoute
   '/about': typeof TerminalAboutRoute
   '/timeline': typeof TerminalTimelineRoute
-  '/random-small-apps/edit-json': typeof RandomSmallAppsEditJsonRoute
-  '/random-small-apps/wwm-gear-tracker': typeof RandomSmallAppsWwmGearTrackerRoute
-  '/random-small-apps/': typeof RandomSmallAppsIndexRoute
   '/blog/$': typeof TerminalBlogSplatRoute
   '/blog/': typeof TerminalBlogIndexRoute
 }
 export interface FileRoutesByTo {
   '/budget': typeof BudgetRoute
-  '/in-canada': typeof InCanadaRoute
   '/about': typeof TerminalAboutRoute
   '/timeline': typeof TerminalTimelineRoute
-  '/random-small-apps/edit-json': typeof RandomSmallAppsEditJsonRoute
-  '/random-small-apps/wwm-gear-tracker': typeof RandomSmallAppsWwmGearTrackerRoute
   '/': typeof TerminalIndexRoute
-  '/random-small-apps': typeof RandomSmallAppsIndexRoute
   '/blog/$': typeof TerminalBlogSplatRoute
   '/blog': typeof TerminalBlogIndexRoute
 }
@@ -105,52 +72,24 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_terminal': typeof TerminalRouteWithChildren
   '/budget': typeof BudgetRoute
-  '/in-canada': typeof InCanadaRoute
   '/_terminal/about': typeof TerminalAboutRoute
   '/_terminal/timeline': typeof TerminalTimelineRoute
-  '/random-small-apps/edit-json': typeof RandomSmallAppsEditJsonRoute
-  '/random-small-apps/wwm-gear-tracker': typeof RandomSmallAppsWwmGearTrackerRoute
   '/_terminal/': typeof TerminalIndexRoute
-  '/random-small-apps/': typeof RandomSmallAppsIndexRoute
   '/_terminal/blog/$': typeof TerminalBlogSplatRoute
   '/_terminal/blog/': typeof TerminalBlogIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/budget'
-    | '/in-canada'
-    | '/about'
-    | '/timeline'
-    | '/random-small-apps/edit-json'
-    | '/random-small-apps/wwm-gear-tracker'
-    | '/random-small-apps/'
-    | '/blog/$'
-    | '/blog/'
+  fullPaths: '/' | '/budget' | '/about' | '/timeline' | '/blog/$' | '/blog/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/budget'
-    | '/in-canada'
-    | '/about'
-    | '/timeline'
-    | '/random-small-apps/edit-json'
-    | '/random-small-apps/wwm-gear-tracker'
-    | '/'
-    | '/random-small-apps'
-    | '/blog/$'
-    | '/blog'
+  to: '/budget' | '/about' | '/timeline' | '/' | '/blog/$' | '/blog'
   id:
     | '__root__'
     | '/_terminal'
     | '/budget'
-    | '/in-canada'
     | '/_terminal/about'
     | '/_terminal/timeline'
-    | '/random-small-apps/edit-json'
-    | '/random-small-apps/wwm-gear-tracker'
     | '/_terminal/'
-    | '/random-small-apps/'
     | '/_terminal/blog/$'
     | '/_terminal/blog/'
   fileRoutesById: FileRoutesById
@@ -158,10 +97,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   TerminalRoute: typeof TerminalRouteWithChildren
   BudgetRoute: typeof BudgetRoute
-  InCanadaRoute: typeof InCanadaRoute
-  RandomSmallAppsEditJsonRoute: typeof RandomSmallAppsEditJsonRoute
-  RandomSmallAppsWwmGearTrackerRoute: typeof RandomSmallAppsWwmGearTrackerRoute
-  RandomSmallAppsIndexRoute: typeof RandomSmallAppsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -178,13 +113,6 @@ declare module '@tanstack/react-router' {
       path: '/budget'
       fullPath: '/budget'
       preLoaderRoute: typeof BudgetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/in-canada': {
-      id: '/in-canada'
-      path: '/in-canada'
-      fullPath: '/in-canada'
-      preLoaderRoute: typeof InCanadaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_terminal/': {
@@ -207,27 +135,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/timeline'
       preLoaderRoute: typeof TerminalTimelineRouteImport
       parentRoute: typeof TerminalRoute
-    }
-    '/random-small-apps/': {
-      id: '/random-small-apps/'
-      path: '/random-small-apps'
-      fullPath: '/random-small-apps/'
-      preLoaderRoute: typeof RandomSmallAppsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/random-small-apps/edit-json': {
-      id: '/random-small-apps/edit-json'
-      path: '/random-small-apps/edit-json'
-      fullPath: '/random-small-apps/edit-json'
-      preLoaderRoute: typeof RandomSmallAppsEditJsonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/random-small-apps/wwm-gear-tracker': {
-      id: '/random-small-apps/wwm-gear-tracker'
-      path: '/random-small-apps/wwm-gear-tracker'
-      fullPath: '/random-small-apps/wwm-gear-tracker'
-      preLoaderRoute: typeof RandomSmallAppsWwmGearTrackerRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/_terminal/blog/': {
       id: '/_terminal/blog/'
@@ -269,10 +176,6 @@ const TerminalRouteWithChildren = TerminalRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   TerminalRoute: TerminalRouteWithChildren,
   BudgetRoute: BudgetRoute,
-  InCanadaRoute: InCanadaRoute,
-  RandomSmallAppsEditJsonRoute: RandomSmallAppsEditJsonRoute,
-  RandomSmallAppsWwmGearTrackerRoute: RandomSmallAppsWwmGearTrackerRoute,
-  RandomSmallAppsIndexRoute: RandomSmallAppsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
