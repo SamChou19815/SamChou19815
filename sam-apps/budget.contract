@@ -1,5 +1,5 @@
 use {
-  BudgetOverview, ExpenseRow, IncomeRow, InvestmentRow, SnapshotRow, ChoiceOption, SaveReply,
+  PageInfo, BudgetOverview, ExpenseRow, IncomeRow, InvestmentRow, SnapshotRow, ChoiceOption, SaveReply,
   BudgetEditItem, BulkPreview, FireInputs, FireResult, McResultView, BudgetCharts, ChartData, MassEdit, ViewportSize, ExpenseFormData, IncomeFormData, InvestmentFormData, SnapshotFormData,
 } from "./types.contract"
 use { SignInPrompt, FieldBox } from "./shared.contract"
@@ -28,6 +28,9 @@ component BudgetScreen(section: string):
   state selectedInc: string[] = []
   state selectedInv: string[] = []
   state selecting = false
+  state macSelExp: string[] = []
+  state macSelInc: string[] = []
+  state macSelInv: string[] = []
   state pendingDeleteIds: string[] = []
   state pendingDeleteKind = ""
   state statusNote = ""
@@ -35,6 +38,8 @@ component BudgetScreen(section: string):
   state monthlyView = "table"
   state chartsTick = 0
   resource viewport = exactViewport() as shape ViewportSize
+  resource page = exactPage() as shape PageInfo
+  derive isMac = page.platform == "macos"
   resource budget = loadBudget(rangeKey, customStart, customEnd, budgetTick) when signedIn && budgetOk as shape BudgetOverview
   resource charts = budgetCharts(rangeKey, customStart, customEnd, budgetTick + chartsTick) when signedIn && budgetOk as shape BudgetCharts
   derive narrow = viewport.width < 800
@@ -45,7 +50,8 @@ component BudgetScreen(section: string):
   derive incRows = optInc.concat(budget.incomes.slice(0, 5000)).filter(r => !hiddenIds.includes(r.id) && (incSource == "" || r.source == incSource) && (incQuery == "" || r.name.toLowerCase().includes(incQuery.toLowerCase()) || r.source.toLowerCase().includes(incQuery.toLowerCase()) || r.notes.toLowerCase().includes(incQuery.toLowerCase())))
   derive incSources = budget.inc_sources
   derive invRows = budget.investments.slice(0, 5000).filter(r => !hiddenIds.includes(r.id))
-  derive snapRows = budget.snapshots.slice(0, 5000).filter(s => !hiddenIds.includes(s.id) && (selectedInv.length != 1 || s.investment_id == (selectedInv.at(0) ?? "")))
+  derive filterInv = isMac ? macSelInv : selectedInv
+  derive snapRows = budget.snapshots.slice(0, 5000).filter(s => !hiddenIds.includes(s.id) && (filterInv.length != 1 || s.investment_id == (filterInv.at(0) ?? "")))
   task chartsSync when budget.loaded key=(budget.expense_count + budget.income_count):
     change(bumpChartsTick)
   action bumpChartsTick:
@@ -68,6 +74,9 @@ component BudgetScreen(section: string):
     selectedExp = []
     selectedInc = []
     selectedInv = []
+    macSelExp = []
+    macSelInc = []
+    macSelInv = []
   action copyTextNow(t: string):
     copyText(t)
   action copyTextNowInc(t: string):
@@ -92,6 +101,9 @@ component BudgetScreen(section: string):
     selectedExp = []
     selectedInc = []
     selectedInv = []
+    macSelExp = []
+    macSelInc = []
+    macSelInv = []
     nav = replace(nav, path("budget", section=v))
   action toggleSelecting:
     selecting = !selecting
@@ -130,6 +142,68 @@ component BudgetScreen(section: string):
     selectedInc = incRows.slice(0, 5000).map(r => r.id)
   action selectAllInv:
     selectedInv = invRows.slice(0, 500).map(r => r.id)
+  action macSelectAll(sec: string):
+    if sec == "expenses":
+      macSelExp = expRows.slice(0, 5000).map(r => r.id)
+    elif sec == "income":
+      macSelInc = incRows.slice(0, 5000).map(r => r.id)
+    else:
+      macSelInv = invRows.slice(0, 500).map(r => r.id)
+  action macClearSel(sec: string):
+    if sec == "expenses":
+      macSelExp = []
+    elif sec == "income":
+      macSelInc = []
+    else:
+      macSelInv = []
+  action macOpenOne(sec: string):
+    if sec == "expenses":
+      let eid = macSelExp.at(0) ?? ""
+      if eid != "":
+        nav = push(nav, path("expenseForm", id=eid))
+    elif sec == "income":
+      let iid = macSelInc.at(0) ?? ""
+      if iid != "":
+        nav = push(nav, path("incomeForm", id=iid))
+    else:
+      let iid = macSelInv.at(0) ?? ""
+      if iid != "":
+        nav = push(nav, path("investmentForm", id=iid))
+  action macBulkEdit(sec: string):
+    if sec == "expenses":
+      setBulkSelection("expense", macSelExp.slice(0, 2000).join("\n"))
+      nav = push(nav, path("bulkEditForm", kind="expense"))
+    elif sec == "income":
+      setBulkSelection("income", macSelInc.slice(0, 2000).join("\n"))
+      nav = push(nav, path("bulkEditForm", kind="income"))
+    else:
+      setBulkSelection("investment", macSelInv.slice(0, 2000).join("\n"))
+      nav = push(nav, path("bulkEditForm", kind="investment"))
+  action macAskDeleteExp:
+    let ids = macSelExp.slice(0, 5000)
+    pendingDeleteIds = ids
+    pendingDeleteKind = "expense"
+    if ids.length > 0:
+      showModal("confirm-budget-delete")
+  action macAskDeleteInc:
+    let ids = macSelInc.slice(0, 5000)
+    pendingDeleteIds = ids
+    pendingDeleteKind = "income"
+    if ids.length > 0:
+      showModal("confirm-budget-delete")
+  action macAskDeleteInv:
+    let ids = macSelInv.slice(0, 5000)
+    pendingDeleteIds = ids
+    pendingDeleteKind = "investment"
+    if ids.length > 0:
+      showModal("confirm-budget-delete")
+  action macCopy(sec: string):
+    if sec == "expenses" && macSelExp.length > 0:
+      send copyExpMut = clipboardRows("expense", macSelExp)
+    elif sec == "income" && macSelInc.length > 0:
+      send copyIncMut = clipboardRows("income", macSelInc)
+    elif sec == "investments" && macSelInv.length > 0:
+      send copyInvMut = clipboardRows("investment", macSelInv)
   action openRowExp(id: string):
     nav = push(nav, path("expenseForm", id=id))
   action openRowInc(id: string):
@@ -293,19 +367,22 @@ component BudgetScreen(section: string):
             option "Custom" value="custom"
         elif section == "expenses":
           input type="search" value=expQuery input=typeExpQuery aria-label="Search expenses" placeholder="Search expenses" testId="exp-search"
-          button (selecting ? "Done" : "Select") press=toggleSelecting testId="exp-select-toggle"
-          if !selecting:
+          if !isMac:
+            button (selecting ? "Done" : "Select") press=toggleSelecting testId="exp-select-toggle"
+          if isMac || !selecting:
             button press=openNewExpense aria-label="Add expense" testId="exp-add-btn":
               image "symbol:add"
         elif section == "income":
           input type="search" value=incQuery input=typeIncQuery aria-label="Search income" placeholder="Search income" testId="inc-search"
-          button (selecting ? "Done" : "Select") press=toggleSelecting testId="inc-select-toggle"
-          if !selecting:
+          if !isMac:
+            button (selecting ? "Done" : "Select") press=toggleSelecting testId="inc-select-toggle"
+          if isMac || !selecting:
             button press=openNewIncome aria-label="Add income" testId="inc-add-btn":
               image "symbol:add"
         elif section == "investments":
-          button (selecting ? "Done" : "Select") press=toggleSelecting testId="inv-select-toggle"
-          if !selecting:
+          if !isMac:
+            button (selecting ? "Done" : "Select") press=toggleSelecting testId="inv-select-toggle"
+          if isMac || !selecting:
             button press=openNewInvestment aria-label="Add investment" testId="inv-add-btn":
               image "symbol:add"
         else:
@@ -469,11 +546,23 @@ component BudgetScreen(section: string):
             select value=expCat change=pickExpCat aria-label="Filter by category" testId="exp-cat-select" max-width="100%":
               for o in expCats key=o.value:
                 option o.label value=o.value
-            if !selecting:
+            if isMac || !selecting:
               button "Bulk Import" press=openBulkExp testId="exp-bulk-btn"
           if statusNote != "" || saveNotice != "":
             text (saveNotice != "" ? saveNotice : statusNote) font="-exact-caption1" color="-exact-secondary-label" padding="0 16 4 16" width="100%" box-sizing="border-box"
-          if selecting:
+          if isMac:
+            list virtualized=true flex=1 min-height=0 bind=macSelExp delete=macAskDeleteExp estimated-item-height=64 testId="exp-list":
+              for r in expRows.slice(0, 5000) key=r.id:
+                row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" dblclick=openRowExp(r.id) testId=`exp-opt-${r.id}`:
+                  column width="100%" gap=3 min-width=0:
+                    row width="100%" align-items="center" gap=8:
+                      text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`exp-name-${r.id}`
+                      text r.amount_text font="-exact-headline" flex-shrink=0
+                    row width="100%" align-items="center" gap=8:
+                      text r.date font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
+                      text r.category font="-exact-caption1" color="-exact-system-blue" flex-shrink=0
+                      text r.notes flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+          elif selecting:
             list virtualized=true flex=1 min-height=0 bind=selectedExp delete=askDeleteExp estimated-item-height=64 testId="exp-list":
               for r in expRows.slice(0, 5000) key=r.id:
                 row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" testId=`exp-opt-${r.id}`:
@@ -505,11 +594,23 @@ component BudgetScreen(section: string):
             select value=incSource change=pickIncSource aria-label="Filter by source" testId="inc-source-select" max-width="100%":
               for o in incSources key=o.value:
                 option o.label value=o.value
-            if !selecting:
+            if isMac || !selecting:
               button "Bulk Import" press=openBulkInc testId="inc-bulk-btn"
           if statusNote != "" || saveNotice != "":
             text (saveNotice != "" ? saveNotice : statusNote) font="-exact-caption1" color="-exact-secondary-label" padding="0 16 4 16" width="100%" box-sizing="border-box"
-          if selecting:
+          if isMac:
+            list virtualized=true flex=1 min-height=0 bind=macSelInc delete=macAskDeleteInc estimated-item-height=64 testId="inc-list":
+              for r in incRows.slice(0, 5000) key=r.id:
+                row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" dblclick=openRowInc(r.id) testId=`inc-opt-${r.id}`:
+                  column width="100%" gap=3 min-width=0:
+                    row width="100%" align-items="center" gap=8:
+                      text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`inc-name-${r.id}`
+                      text r.amount_text font="-exact-headline" flex-shrink=0
+                    row width="100%" align-items="center" gap=8:
+                      text r.date font="-exact-caption1" color="-exact-secondary-label" flex-shrink=0
+                      text r.source font="-exact-caption1" color="-exact-system-blue" flex-shrink=0
+                      text r.notes flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+          elif selecting:
             list virtualized=true flex=1 min-height=0 bind=selectedInc delete=askDeleteInc estimated-item-height=64 testId="inc-list":
               for r in incRows.slice(0, 5000) key=r.id:
                 row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" testId=`inc-opt-${r.id}`:
@@ -537,7 +638,7 @@ component BudgetScreen(section: string):
                     image "symbol:forward-chevron" color="-exact-tertiary-label" flex-shrink=0
       elif section == "investments":
         column flex=1 min-height=0 width="100%":
-          if !selecting:
+          if isMac || !selecting:
             row width="100%" align-items="center" gap=8 padding="8 16 4 16" box-sizing="border-box" flex-wrap="wrap":
               button "Snapshot" press=openNewSnapshot testId="snap-add-btn"
               button "Mass Snapshot" press=openMassSnapshot testId="mass-snapshot-btn"
@@ -546,7 +647,18 @@ component BudgetScreen(section: string):
                 image "symbol:refresh"
           row width="100%" align-items="center" gap=8 padding="0 16 6 16" box-sizing="border-box":
             text `Total: ${budget.invested_text}` color="-exact-secondary-label" font="-exact-caption1"
-          if selecting:
+          if isMac:
+            list virtualized=true flex=3 min-height=140 bind=macSelInv delete=macAskDeleteInv estimated-item-height=64 testId="inv-list":
+              for r in invRows.slice(0, 500) key=r.id:
+                row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" dblclick=openRowInv(r.id) testId=`inv-opt-${r.id}`:
+                  column width="100%" gap=3 min-width=0:
+                    row width="100%" align-items="center" gap=8:
+                      text r.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                      text r.cad_text font="-exact-headline" flex-shrink=0
+                    row width="100%" align-items="center" gap=8 flex-wrap="wrap":
+                      text `${r.kind} · ${r.currency}` font="-exact-caption1" color="-exact-system-blue"
+                      text `Cost ${r.cost_text} · Mkt ${r.market_text}` flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label"
+          elif selecting:
             list virtualized=true flex=3 min-height=140 bind=selectedInv delete=askDeleteInv estimated-item-height=64 testId="inv-list":
               for r in invRows.slice(0, 500) key=r.id:
                 row width="100%" min-height=62 align-items="center" padding="8 16" box-sizing="border-box" testId=`inv-opt-${r.id}`:
@@ -709,27 +821,51 @@ component BudgetScreen(section: string):
                   label="Monte Carlo portfolio percentiles",
                   testId="chart-mc-fan"
                 )
-      if selecting && section == "expenses":
+      if !isMac && selecting && section == "expenses":
         row role="toolbar" toolbarPlacement="bottom" aria-label="Expense bulk actions" width="100%" padding="8 12 12 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=4:
           button "All" press=selectAllExp testId="exp-select-all"
           button "Clear" press=clearSelExp testId="exp-clear-sel"
           button "Edit" press=bulkEditExp disabled=(selectedExp.length == 0) testId="exp-bulk-edit"
           button "Copy" press=copyExpMenu disabled=(selectedExp.length == 0) testId="exp-copy-sel"
           button "Delete" destructive=true press=askDeleteExp disabled=(selectedExp.length == 0) testId="exp-bulk-delete"
-      if selecting && section == "income":
+      if !isMac && selecting && section == "income":
         row role="toolbar" toolbarPlacement="bottom" aria-label="Income bulk actions" width="100%" padding="8 12 12 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=4:
           button "All" press=selectAllInc testId="inc-select-all"
           button "Clear" press=clearSelInc testId="inc-clear-sel"
           button "Edit" press=bulkEditInc disabled=(selectedInc.length == 0) testId="inc-bulk-edit"
           button "Copy" press=copyIncMenu disabled=(selectedInc.length == 0) testId="inc-copy-sel"
           button "Delete" destructive=true press=askDeleteInc disabled=(selectedInc.length == 0) testId="inc-bulk-delete"
-      if selecting && section == "investments":
+      if !isMac && selecting && section == "investments":
         row role="toolbar" toolbarPlacement="bottom" aria-label="Investment bulk actions" width="100%" padding="8 12 12 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=4:
           button "All" press=selectAllInv testId="inv-select-all"
           button "Clear" press=clearSelInv testId="inv-clear-sel"
           button "Edit" press=bulkEditInv disabled=(selectedInv.length == 0) testId="inv-bulk-edit"
           button "Copy" press=copyInvMenu disabled=(selectedInv.length == 0) testId="inv-copy-sel"
           button "Delete" destructive=true press=askDeleteInv disabled=(selectedInv.length == 0) testId="inv-bulk-delete"
+      if isMac && section == "expenses":
+        row role="toolbar" toolbarPlacement="bottom" aria-label="Expense selection actions" width="100%" padding="6 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=6:
+          button "Select All" press=macSelectAll("expenses") testId="exp-select-all"
+          button "Clear" press=macClearSel("expenses") disabled=(macSelExp.length == 0) testId="exp-clear-sel"
+          button "Open" press=macOpenOne("expenses") disabled=(macSelExp.length != 1) testId="exp-open-sel"
+          button "Edit Fields" press=macBulkEdit("expenses") disabled=(macSelExp.length == 0) testId="exp-bulk-edit"
+          button "Copy" press=macCopy("expenses") disabled=(macSelExp.length == 0) testId="exp-copy-sel"
+          button "Delete" destructive=true press=macAskDeleteExp disabled=(macSelExp.length == 0) testId="exp-bulk-delete"
+      if isMac && section == "income":
+        row role="toolbar" toolbarPlacement="bottom" aria-label="Income selection actions" width="100%" padding="6 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=6:
+          button "Select All" press=macSelectAll("income") testId="inc-select-all"
+          button "Clear" press=macClearSel("income") disabled=(macSelInc.length == 0) testId="inc-clear-sel"
+          button "Open" press=macOpenOne("income") disabled=(macSelInc.length != 1) testId="inc-open-sel"
+          button "Edit Fields" press=macBulkEdit("income") disabled=(macSelInc.length == 0) testId="inc-bulk-edit"
+          button "Copy" press=macCopy("income") disabled=(macSelInc.length == 0) testId="inc-copy-sel"
+          button "Delete" destructive=true press=macAskDeleteInc disabled=(macSelInc.length == 0) testId="inc-bulk-delete"
+      if isMac && section == "investments":
+        row role="toolbar" toolbarPlacement="bottom" aria-label="Investment selection actions" width="100%" padding="6 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=6:
+          button "Select All" press=macSelectAll("investments") testId="inv-select-all"
+          button "Clear" press=macClearSel("investments") disabled=(macSelInv.length == 0) testId="inv-clear-sel"
+          button "Open" press=macOpenOne("investments") disabled=(macSelInv.length != 1) testId="inv-open-sel"
+          button "Edit Fields" press=macBulkEdit("investments") disabled=(macSelInv.length == 0) testId="inv-bulk-edit"
+          button "Copy" press=macCopy("investments") disabled=(macSelInv.length == 0) testId="inv-copy-sel"
+          button "Delete" destructive=true press=macAskDeleteInv disabled=(macSelInv.length == 0) testId="inv-bulk-delete"
       dialog id="confirm-budget-delete" role="alertdialog" aria-label="Delete selected items?":
         text `Delete ${pendingDeleteIds.length} selected item(s)? This cannot be undone.`
         button press=confirmDelete destructive=true commandfor="confirm-budget-delete" command="close" testId="confirm-delete-btn":
