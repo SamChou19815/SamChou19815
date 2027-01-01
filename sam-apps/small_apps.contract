@@ -151,7 +151,7 @@ component SmallAppsScreen(section: string):
           text "Random Small Apps are only available on the owner account." color="-exact-secondary-label"
       elif section == "gear":
         column flex=1 min-height=0 width="100%":
-          scroll flex=1 min-height=0 width="100%":
+          scroll id="gear-scroll" overflow-x="hidden" flex=1 min-height=0 width="100%":
             column width="100%" gap=0 box-sizing="border-box":
               GearHero(snap=snap, fills=fills)
               column width="100%" padding=(narrow ? 12 : 20) gap=14 box-sizing="border-box":
