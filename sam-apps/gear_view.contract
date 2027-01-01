@@ -30,9 +30,9 @@ component GearCardView(g: GearRow, toggle: action(string), edit: action(string),
         text g.name flex=1 min-width=0 font="-exact-headline" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`gear-name-${g.id}`
         if g.equipped:
           row background-color="light-dark(#dcfce7, #dcfce8)" border-radius=4 padding="2 5" flex-shrink=0:
-            text "已穿戴" font-size=10 color="light-dark(#166534, #166535)"
+            text "Worn" font-size=10 color="light-dark(#166534, #166535)"
         row background-color=(g.matched_count > 0 ? "light-dark(#10b981, #10b982)" : "light-dark(#9ca3af, #9ca3b0)") border-radius=6 padding="3 7" flex-shrink=0:
-          text g.matched_text font="-exact-caption1" font-weight=700 color="light-dark(#ffffff, #ffff00)" testId=`gear-badge-${g.id}`
+          text g.matched_text font="-exact-caption1" font-weight=700 color="light-dark(#ffffff, #f8fafc)" testId=`gear-badge-${g.id}`
       row width="100%" height=6 background-color="light-dark(#e5e7eb, #374151)" border-radius=3 overflow="hidden" align-items="center" testId=`gear-bar-${g.id}`:
         column width=barW height=6 background-color="light-dark(#10b981, #10b982)"
       row width="100%" align-items="center" flex-wrap="wrap" gap=4:
@@ -43,9 +43,9 @@ component GearCardView(g: GearRow, toggle: action(string), edit: action(string),
         text g.also_worn_text font="-exact-caption1" color="-exact-secondary-label" width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
       AffixStack(rows=g.rows, tag=g.id)
       row width="100%" gap=6:
-        button (g.equipped ? "卸下" : "穿戴") buttonStyle="plain" flex=1 min-width=0 press=doToggle testId=`toggle-worn-${g.id}`
-        button "编辑" buttonStyle="plain" flex=1 min-width=0 press=doEdit testId=`edit-gear-${g.id}`
-        button "删除" buttonStyle="plain" destructive=true flex=1 min-width=0 press=doDelete testId=`del-gear-${g.id}`
+        button (g.equipped ? "Unequip" : "Equip") buttonStyle="plain" flex=1 min-width=0 press=doToggle testId=`toggle-worn-${g.id}`
+        button "Edit" buttonStyle="plain" flex=1 min-width=0 press=doEdit testId=`edit-gear-${g.id}`
+        button "Delete" buttonStyle="plain" destructive=true flex=1 min-width=0 press=doDelete testId=`del-gear-${g.id}`
 
 component CompareCardView(c: CompareSlotRow, openTarget: action(string)):
   action doOpen:
@@ -57,7 +57,7 @@ component CompareCardView(c: CompareSlotRow, openTarget: action(string)):
         text c.ratio_text font="-exact-caption1" color="-exact-secondary-label"
       text c.worn_name font="-exact-headline" width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
       AffixStack(rows=c.rows, tag=c.slot)
-      button "编辑目标" buttonStyle="bordered" width="100%" press=doOpen testId=`target-btn-${c.slot}`
+      button "Edit target" buttonStyle="bordered" width="100%" press=doOpen testId=`target-btn-${c.slot}`
 
 component GearHero(snap: GearSnap, fills: AffixFillRow[]):
   resource viewport = exactViewport() as shape ViewportSize
@@ -69,18 +69,18 @@ component GearHero(snap: GearSnap, fills: AffixFillRow[]):
   view:
     column width="100%" background-color="light-dark(#0f172a, #0f172b)" box-sizing="border-box":
       column width="100%" padding=(narrow ? "18 16 14 16" : "26 24 18 24") gap=10 box-sizing="border-box":
-        text "RANDOM SMALL APPS" font-size=11 font-weight=700 color="light-dark(#94a3b8, #94a3b9)" letter-spacing=1.5
-        text "燕云十六声 · 装备词条" font-size=22 font-weight=700 color="light-dark(#ffffff, #ffff00)"
+        text "SAM APPS" font-size=11 font-weight=700 color="light-dark(#94a3b8, #94a3b9)" letter-spacing=1.5
+        text "WWM Gear Tracker" font-size=22 font-weight=700 color="light-dark(#ffffff, #f8fafc)"
         text snap.active_set_name font="-exact-headline" color="light-dark(#cbd5e1, #cbd5e2)"
         row align-items="baseline" gap=8 flex-wrap="wrap":
-          text rateWhole font-size=54 font-weight=700 color="light-dark(#ffffff, #ffff00)" testId="gt-rate"
+          text rateWhole font-size=54 font-weight=700 color="light-dark(#ffffff, #f8fafc)" testId="gt-rate"
           if rateTail != "":
             text rateTail font-size=26 font-weight=700 color="light-dark(#cbd5e1, #cbd5e2)"
-          text "毕业率" font-size=16 color="light-dark(#94a3b8, #94a3b9)"
+          text "completion" font-size=16 color="light-dark(#94a3b8, #94a3b9)"
         text snap.pieces_summary font="-exact-body" color="light-dark(#cbd5e1, #cbd5e2)" width="100%" testId="gt-pieces-summary"
         text snap.build_dps_summary font="-exact-caption1" color="light-dark(#94a3b8, #94a3b9)" width="100%" testId="gt-dps"
         if fills.length == 0:
-          text "在「配装对比」中设定每个部位想要的词条。" font="-exact-caption1" color="light-dark(#94a3b8, #94a3b9)" width="100%"
+          text "Set target affixes for each slot in Compare." font="-exact-caption1" color="light-dark(#94a3b8, #94a3b9)" width="100%"
         else:
           row width="100%" flex-wrap="wrap" gap=6 padding-top=4 box-sizing="border-box":
             for f in fills.slice(0, 60) key=f.affix:

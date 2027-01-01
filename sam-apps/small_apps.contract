@@ -136,13 +136,13 @@ component SmallAppsScreen(section: string):
   view:
     column width="100%" height="100%" position="absolute" inset=0 display="flex" flex-direction="column":
       header:
-        text (section == "json" ? "JSON Editor" : "装备词条") role="heading" aria-level=2
+        text (section == "json" ? "JSON Editor" : "WWM Gear Tracker") role="heading" aria-level=2
         if section == "gear":
           button "Save" press=saveCloudGear
             disabled=(!snap.dirty || pending(cloudSave))
             testId="gear-save-btn"
       row role="radiogroup" aria-label="Small app tools" width="100%" padding="8 16 4 16" box-sizing="border-box" flex-shrink=0:
-        button "装备词条" role="radio" flex=1 aria-checked=(section == "gear") press=showSection("gear") testId="nav-sa-gear"
+        button "WWM Gear Tracker" role="radio" flex=1 aria-checked=(section == "gear") press=showSection("gear") testId="nav-sa-gear"
         button "JSON" role="radio" flex=1 aria-checked=(section == "json") press=showSection("json") testId="nav-sa-json"
       if !signedIn:
         SignInPrompt()
@@ -159,24 +159,24 @@ component SmallAppsScreen(section: string):
                   select value=snap.active_set_id change=switchSet aria-label="Active gear set" testId="gear-set-select" flex=1 min-width="9rem" max-width="100%":
                     for s in snap.sets key=s.id:
                       option s.name value=s.id
-                  button "新配装" press=newSet testId="gear-new-set" buttonStyle="bordered"
-                  button "管理配装" popovertarget="set-manage-pop" testId="set-manage-btn" buttonStyle="bordered"
+                  button "New set" press=newSet testId="gear-new-set" buttonStyle="bordered"
+                  button "Manage" popovertarget="set-manage-pop" testId="set-manage-btn" buttonStyle="bordered"
                 row width="100%" align-items="center" justify-content="space-between" gap=8 flex-wrap="wrap" box-sizing="border-box":
-                  text (snap.dirty ? "● 未保存到云端" : "已同步") color=(snap.dirty ? "-exact-system-orange" : "-exact-system-green") font="-exact-caption1" testId="gt-dirty"
+                  text (snap.dirty ? "● Unsaved" : "Synced") color=(snap.dirty ? "-exact-system-orange" : "-exact-system-green") font="-exact-caption1" testId="gt-dirty"
                   if gearMsg != "":
                     text gearMsg color="-exact-secondary-label" font="-exact-caption1"
                 row role="radiogroup" aria-label="Gear views" width="100%" box-sizing="border-box":
-                  button "我的装备" role="radio" flex=1 aria-checked=(gearSub == "gear") press=pickGearSub("gear") testId="gt-tab-gear"
-                  button "配装对比" role="radio" flex=1 aria-checked=(gearSub == "compare") press=pickGearSub("compare") testId="gt-tab-compare"
-                  button "收益分析" role="radio" flex=1 aria-checked=(gearSub == "payoff") press=pickGearSub("payoff") testId="gt-tab-payoff"
+                  button "My Gear" role="radio" flex=1 aria-checked=(gearSub == "gear") press=pickGearSub("gear") testId="gt-tab-gear"
+                  button "Compare" role="radio" flex=1 aria-checked=(gearSub == "compare") press=pickGearSub("compare") testId="gt-tab-compare"
+                  button "Payoff" role="radio" flex=1 aria-checked=(gearSub == "payoff") press=pickGearSub("payoff") testId="gt-tab-payoff"
                 if gearSub == "gear":
                   column width="100%" gap=12 box-sizing="border-box":
                     row width="100%" align-items="center" gap=8 flex-wrap="wrap" box-sizing="border-box":
-                      input type="search" value=gearQuery input=typeGearQuery placeholder="搜索装备或词条" aria-label="Search gear" testId="gear-search" flex=1 min-width="9rem"
+                      input type="search" value=gearQuery input=typeGearQuery placeholder="Search gear or affixes" aria-label="Search gear" testId="gear-search" flex=1 min-width="9rem"
                       select value=slotFilter change=pickSlotFilter aria-label="Filter slot" testId="gear-slot-filter" max-width="100%":
                         for o in slotOpts key=o.value:
                           option o.label value=o.value
-                      button "添加装备" press=openNewGear testId="gear-add-btn" buttonStyle="bordered-prominent"
+                      button "Add gear" press=openNewGear testId="gear-add-btn" buttonStyle="bordered-prominent"
                     for grp in slotGroups key=grp.id:
                       column width="100%" gap=8 box-sizing="border-box":
                         row width="100%" align-items="center" gap=8 box-sizing="border-box":
@@ -184,10 +184,10 @@ component SmallAppsScreen(section: string):
                           if grp.count_text != "":
                             text grp.count_text font="-exact-caption1" color="-exact-secondary-label"
                           text "" flex=1
-                          button press=openNewGearIn(grp.slot) aria-label=`添加${grp.slot}` testId=`slot-add-${grp.slot}` buttonStyle="bordered":
+                          button press=openNewGearIn(grp.slot) aria-label=`Add ${grp.slot}` testId=`slot-add-${grp.slot}` buttonStyle="bordered":
                             image "symbol:add"
                         if grp.rows.length == 0:
-                          button "未录入" press=openNewGearIn(grp.slot) buttonStyle="bordered" width="100%" min-height=64
+                          button "No gear" press=openNewGearIn(grp.slot) buttonStyle="bordered" width="100%" min-height=64
                         else:
                           row width="100%" flex-wrap="wrap" gap=8 align-items="start" box-sizing="border-box":
                             for g in grp.rows key=g.id:
@@ -196,24 +196,24 @@ component SmallAppsScreen(section: string):
                 elif gearSub == "compare":
                   column width="100%" gap=14 box-sizing="border-box":
                     column width="100%" gap=8 padding=14 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
-                      text "当前穿戴 vs 目标配装" font="-exact-caption1" color="-exact-secondary-label"
+                      text "Worn gear vs target build" font="-exact-caption1" color="-exact-secondary-label"
                       text snap.rate_text font-size=36 font-weight=700
                       text snap.pieces_summary font="-exact-caption1" color="-exact-secondary-label" width="100%"
                       row width="100%" align-items="center" gap=8 flex-wrap="wrap":
-                        button "以当前穿戴为目标" press=fromWornTargets testId="target-from-worn-btn" buttonStyle="bordered"
-                        text "每个部位点「编辑目标」设定词条" font="-exact-caption1" color="-exact-secondary-label"
+                        button "Use worn as target" press=fromWornTargets testId="target-from-worn-btn" buttonStyle="bordered"
+                        text "Use Edit target on each slot to choose affixes" font="-exact-caption1" color="-exact-secondary-label"
                     row width="100%" flex-wrap="wrap" gap=8 align-items="start" box-sizing="border-box":
                       for c in cmpRows.slice(0, 8) key=c.slot:
                         column width=(narrow ? "48.5%" : "23.5%") min-width=0:
                           CompareCardView(c=c, openTarget=openTarget)
                     if fills.length > 0:
                       column width="100%" gap=2 padding=14 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
-                        text "词条" font="-exact-headline" padding-bottom=4
+                        text "Affixes" font="-exact-headline" padding-bottom=4
                         row width="100%" font="-exact-caption1" color="-exact-secondary-label" box-sizing="border-box":
-                          text "词条" flex=2 min-width=0
-                          text "目标" flex=1 min-width=0 text-align="end"
-                          text "满足" flex=1 min-width=0 text-align="end"
-                          text "穿戴" flex=1 min-width=0 text-align="end"
+                          text "Affix" flex=2 min-width=0
+                          text "Target" flex=1 min-width=0 text-align="end"
+                          text "Met" flex=1 min-width=0 text-align="end"
+                          text "Worn" flex=1 min-width=0 text-align="end"
                         for f in fills.slice(0, 80) key=f.affix:
                           row width="100%" padding="6 0" align-items="center" font="-exact-caption1" box-sizing="border-box":
                             text f.affix flex=2 min-width=0 overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
@@ -223,39 +223,39 @@ component SmallAppsScreen(section: string):
                 else:
                   column width="100%" gap=16 box-sizing="border-box":
                     row width="100%" align-items="center" gap=8 flex-wrap="wrap" box-sizing="border-box":
-                      text "流派" font="-exact-caption1" color="-exact-secondary-label"
+                      text "Build" font="-exact-caption1" color="-exact-secondary-label"
                       select value=snap.build_id change=pickBuild aria-label="Build" testId="gear-build-select" max-width="100%":
                         for b in buildOpts key=b.value:
                           option b.label value=b.value
-                      text "等级" font="-exact-caption1" color="-exact-secondary-label"
+                      text "Level" font="-exact-caption1" color="-exact-secondary-label"
                       select value=snap.level_text change=pickLevel aria-label="Level" testId="gear-level-select" max-width="100%":
                         for l in levelOpts key=l.value:
                           option l.label value=l.value
-                    text "换一条词条" font="-exact-headline"
+                    text "Swap an affix" font="-exact-headline"
                     column width="100%" gap=4 box-sizing="border-box":
                       for p in payRows.slice(0, 500) key=`${p.gear_id}-${p.rolled_id}`:
                         column width="100%" gap=2 padding="6 0" font="-exact-caption1" box-sizing="border-box":
                           text `${p.gear_label} · ${p.affix_label}` font="-exact-headline" width="100%"
                           row width="100%" justify-content="space-between" gap=10 flex-wrap="wrap":
-                            text `数值 ${p.amount_text}` color="-exact-secondary-label"
+                            text `Value ${p.amount_text}` color="-exact-secondary-label"
                             text p.removal_text color=(p.removal_neg ? "-exact-system-red" : "-exact-system-green")
                             text p.best_text color="-exact-secondary-label" flex=1 min-width=0 text-align="end"
-                    text "多一条满值词条" font="-exact-headline"
+                    text "Add a max affix" font="-exact-headline"
                     column width="100%" gap=2 box-sizing="border-box":
                       for m in margRows.slice(0, 200) key=m.affix:
                         row width="100%" font="-exact-caption1" gap=8 padding="4 0" box-sizing="border-box":
                           text m.affix flex=1 min-width=0 overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
                           text m.change_text flex-shrink=0 color=(m.change_pos ? "-exact-system-green" : "-exact-system-red")
                     row width="100%" align-items="center" justify-content="space-between" flex-wrap="wrap" gap=8 box-sizing="border-box":
-                      text "面板参数（当前流派）" font="-exact-headline"
-                      button "恢复流派默认面板" press=resetAllPanels testId="panel-reset-btn" buttonStyle="bordered"
+                      text "Panel stats (current build)" font="-exact-headline"
+                      button "Reset panel defaults" press=resetAllPanels testId="panel-reset-btn" buttonStyle="bordered"
                     column width="100%" gap=8 box-sizing="border-box":
                       for f in panels.slice(0, 100) key=`${f.field_path}-${panelEpoch}`:
                         row width="100%" align-items="center" gap=12 box-sizing="border-box":
                           text f.label flex=1 min-width=0 font="-exact-caption1" color="-exact-secondary-label"
                           PanelFieldInput(field=f, committed=panelFieldCommitted)
-          dialog id="confirm-gear-one-delete" role="alertdialog" aria-label="删除选中的装备？":
-            text "确定删除这件装备吗？（点击 Save Gear 同步到云端）"
+          dialog id="confirm-gear-one-delete" role="alertdialog" aria-label="Delete gear?":
+            text "Delete this gear piece? (Press Save to sync)"
             button "Delete" press=confirmDeleteOne
               destructive=true
               commandfor="confirm-gear-one-delete"
@@ -263,25 +263,25 @@ component SmallAppsScreen(section: string):
               testId="gear-confirm-delete"
             button "Cancel" commandfor="confirm-gear-one-delete" command="close"
           column id="set-manage-pop" role="menu" popover="auto":
-            button "重命名配装" commandfor="rename-set-dialog" command="show-modal"
-            button "复制当前配装" press=duplicateSet popovertarget="set-manage-pop" popovertargetaction="hide" testId="duplicate-set-btn"
-            button "前移一位" press=moveSetUp popovertarget="set-manage-pop" popovertargetaction="hide"
-            button "后移一位" press=moveSetDown popovertarget="set-manage-pop" popovertargetaction="hide"
+            button "Rename set" commandfor="rename-set-dialog" command="show-modal"
+            button "Duplicate set" press=duplicateSet popovertarget="set-manage-pop" popovertargetaction="hide" testId="duplicate-set-btn"
+            button "Move up" press=moveSetUp popovertarget="set-manage-pop" popovertargetaction="hide"
+            button "Move down" press=moveSetDown popovertarget="set-manage-pop" popovertargetaction="hide"
             hr
-            button "删除当前配装…" destructive=true press=askDeleteSet popovertarget="set-manage-pop" popovertargetaction="hide" testId="delete-set-btn"
-          dialog id="confirm-gear-set-delete" role="alertdialog" aria-label="删除当前配装？":
-            text "删除这套配装？装备本身不会被删除。（点击 Save Gear 同步到云端）"
+            button "Delete set…" destructive=true press=askDeleteSet popovertarget="set-manage-pop" popovertargetaction="hide" testId="delete-set-btn"
+          dialog id="confirm-gear-set-delete" role="alertdialog" aria-label="Delete gear set?":
+            text "Delete this set? Gear pieces are kept. (Unsaved until you press Save)"
             button "Delete" press=confirmDeleteSet
               destructive=true
               commandfor="confirm-gear-set-delete"
               command="close"
               testId="set-confirm-delete"
             button "Cancel" commandfor="confirm-gear-set-delete" command="close"
-          dialog id="rename-set-dialog" role="alertdialog" aria-label="重命名配装":
-            text "输入新的配装名称"
+          dialog id="rename-set-dialog" role="alertdialog" aria-label="Rename gear set":
+            text "Enter a new name for this set"
             input value=renameText
               input=setRenameText
-              placeholder="新的配装名称"
+              placeholder="Set name"
               aria-label="Set name"
               testId="set-rename-input"
             button "Save" press=applyRenameSet
@@ -294,7 +294,7 @@ component SmallAppsScreen(section: string):
           column width="100%" padding="10 16 4 16" gap=8 box-sizing="border-box":
             row width="100%" align-items="center" gap=10 flex-wrap="wrap":
               text "wwm-gear-tracker" font="-exact-headline" testId="json-app-label"
-              text (jsonDoc.exists ? "已加载云端文档" : "云端暂无文档（保存时创建）") color="-exact-secondary-label" font="-exact-caption1"
+              text (jsonDoc.exists ? "Loaded from cloud" : "No cloud document yet (created on save)") color="-exact-secondary-label" font="-exact-caption1"
             row width="100%" align-items="center" gap=8 flex-wrap="wrap":
               button "Reload" press=reloadJson testId="json-reload"
               button "Format" press=formatPretty disabled=!jsonCheck.ok testId="json-format"
@@ -397,23 +397,23 @@ component GearFormSheet(id: string, slot: string):
     column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=cancel -exact-button-role="cancel"
-        text (id == "" ? "添加装备" : "编辑装备") role="heading"
+        text (id == "" ? "Add Gear" : "Edit Gear") role="heading"
         button press=submit
           disabled=pending(saveLocalGear)
           -exact-button-role="confirm"
           testId="gear-form-save"
       column padding=16 gap=12 flex=1 min-height=0 width="100%" box-sizing="border-box":
         row width="100%" align-items="center" gap=10:
-          text "名称" width="3.5rem" flex-shrink=0 color="-exact-secondary-label"
+          text "Name" width="3.5rem" flex-shrink=0 color="-exact-secondary-label"
           input value=name
             input=setName
-            placeholder="自动命名"
+            placeholder="Auto-name (optional)"
             flex=1
             min-width=0
             aria-label="Gear name"
             testId="gear-name-input"
         row width="100%" align-items="center" justify-content="space-between" gap=10:
-          text "部位" color="-exact-secondary-label" flex-shrink=0
+          text "Slot" color="-exact-secondary-label" flex-shrink=0
           select value=slotName change=setSlot width="10rem" aria-label="Gear slot" testId="gear-slot-select":
             for o in slotOnlyOpts key=o.value:
               option o.label value=o.value
@@ -423,16 +423,16 @@ component GearFormSheet(id: string, slot: string):
             change=setEquip
             aria-label="Equip this gear"
             testId="gear-equip-switch"
-          text "穿戴此装备"
-          text "调律条数" color="-exact-secondary-label"
+          text "Equipped"
+          text "Affix count" color="-exact-secondary-label"
           select value=affixCount change=setCount width="5.625rem" aria-label="Affix count" testId="gear-count-select":
-            option "5 条" value="5"
-            option "4 条" value="4"
-            option "3 条" value="3"
-            option "2 条" value="2"
-            option "1 条" value="1"
-          button "+ 添加词条" press=addRow disabled=(drafts.length >= 5) testId="gear-add-affix"
-        text "词条数值留空时按满值计算。修改后实时预览 DPS 变化：" font="-exact-caption1" color="-exact-secondary-label"
+            option "5" value="5"
+            option "4" value="4"
+            option "3" value="3"
+            option "2" value="2"
+            option "1" value="1"
+          button "+ Add affix" press=addRow disabled=(drafts.length >= 5) testId="gear-add-affix"
+        text "Leave values blank for full roll. DPS preview updates live:" font="-exact-caption1" color="-exact-secondary-label"
         scroll flex=1 min-height=120 width="100%":
           column width="100%" gap=6:
             for p in drafts key=p.uid:
@@ -440,7 +440,7 @@ component GearFormSheet(id: string, slot: string):
                 input class=FieldBox value=p.affix
                   input=editRowAff(p.uid)
                   list="gear-affix-options"
-                  placeholder="输入词条名称筛选"
+                  placeholder="Filter affix name"
                   flex=3
                   min-width="6rem"
                   aria-label="Affix choice"
@@ -448,11 +448,11 @@ component GearFormSheet(id: string, slot: string):
                   -exact-smart-quotes=false
                 input class=FieldBox value=p.value
                   input=editRowVal(p.uid)
-                  placeholder="数值（空为满值）"
+                  placeholder="Value (blank = max)"
                   flex=2
                   min-width="5rem"
                   aria-label="Affix value"
-                button "移除" press=removePair(p.uid)
+                button "Remove" press=removePair(p.uid)
         row width="100%"
           align-items="center"
           justify-content="space-between"
@@ -493,19 +493,19 @@ component TargetFormSheet(slot: string):
     column width="100%" height="100%" display="flex" flex-direction="column" background-color="-exact-background":
       header:
         button press=doneSheet -exact-button-role="cancel"
-        text `目标词条 · ${slot}` role="heading"
+        text `Target affixes · ${slot}` role="heading"
         button press=doneSheet -exact-button-role="confirm" testId="target-done"
       column padding=16 gap=12:
         row width="100%" gap=8 align-items="center":
           select value=newAffix change=pickAff flex=1 aria-label="Affix to add" testId="target-affix-select":
             for o in affixOpts key=o.value:
               option o.label value=o.value
-          button "添加" press=add buttonStyle="bordered-prominent" testId="target-add-btn"
+          button "Add" press=add buttonStyle="bordered-prominent" testId="target-add-btn"
       list listStyle="inset-grouped" flex=1 min-height=0:
         section:
           for t in targets key=t.value:
             row align-items="center" justify-content="space-between":
               text t.label
-              button "移除" press=removeAt(t.value) testId=`remove-target-${t.value}`
+              button "Remove" press=removeAt(t.value) testId=`remove-target-${t.value}`
           footer:
             text msg color="-exact-secondary-label" role="status"
