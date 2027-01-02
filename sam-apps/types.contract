@@ -41,6 +41,18 @@ type VLine = {
   stroke: string = "#3b82f6",
 }
 
+type HoverRow = {
+  label: string = "",
+  value_text: string = "",
+  color: string = "#3b82f6",
+}
+
+type HoverPoint = {
+  x: number = 0,
+  label: string = "",
+  rows: HoverRow[40] = [],
+}
+
 type ChartData = {
   rects: VRect[600] = [],
   polys: VPoly[40] = [],
@@ -49,6 +61,8 @@ type ChartData = {
   x_labels: VLabel[16] = [],
   y_labels: VLabel[6] = [],
   legend: LegendItem[30] = [],
+  hover: HoverPoint[400] = [],
+  hover_kind: string = "",
   has_data: bool = false,
   summary: string = "",
   x_title: string = "",

@@ -208,3 +208,84 @@ test "mac budget chart labels and FIRE graphs stay aligned on resize":
   expect tree has "mc-summary"
   expect tree has "chart-mc-fan"
   expect layout "chart-mc-fan" height == 360
+
+test "mac budget monthly chart hover shows values and moves with pointer":
+  at "/budget"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  clock settle
+  tap "ms-chart-tab"
+  clock settle
+  type "range-select" "custom"
+  clock settle
+  type "custom-start" "2026-11-01"
+  clock settle
+  type "custom-end" "2026-12-31"
+  clock data
+  clock settle
+  expect tree has "chart-monthly"
+  expect tree missing "chart-monthly-tooltip"
+  expect layout "chart-monthly-pad" width >= 800
+  tap "chart-monthly-pad" drag 20 0 from 30 60
+  clock settle
+  expect tree has "chart-monthly-tooltip"
+  expect tree has "chart-monthly-cursor"
+  expect text "chart-monthly-tip-label" == "2026-11"
+  expect text "chart-monthly-tip-val-0" == "$0.00"
+  expect text "chart-monthly-tip-val-1" == "$0.00"
+  expect layout "chart-monthly-tooltip" left >= layout "chart-monthly-pad" left
+  tap "chart-monthly-pad" drag 20 0 from 700 60
+  clock settle
+  expect text "chart-monthly-tip-label" == "2026-12"
+  expect text "chart-monthly-tip-val-0" == "$5,000.00"
+  expect text "chart-monthly-tip-val-1" == "$1,555.00"
+  expect text "chart-monthly-tip-val-2" == "$3,445.00"
+  expect layout "chart-monthly-tooltip" left >= layout "chart-monthly-pad" left
+  expect layout "chart-monthly-tooltip" right <= layout "chart-monthly-pad" right + 1
+
+test "mac budget bar, line, donut and FIRE graphs show values on hover":
+  at "/budget"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  clock settle
+  type "range-select" "custom"
+  clock settle
+  type "custom-start" "2026-12-01"
+  clock settle
+  type "custom-end" "2026-12-31"
+  clock data
+  clock settle
+  expect tree missing "chart-big-tooltip"
+  tap "chart-big-pad" drag 20 0 from 60 80
+  clock settle
+  expect tree has "chart-big-tooltip"
+  expect text "chart-big-tip-label" == "2026-12"
+  expect text "chart-big-tip-val-0" == "$1,500.00"
+  tap "chart-regular-pad" drag 20 0 from 60 80
+  clock settle
+  expect tree has "chart-regular-tooltip"
+  expect text "chart-regular-tip-label" == "2026-12"
+  expect text "chart-regular-tip-val-0" == "$55.00"
+  tap "chart-cashflow-pad" drag 20 0 from 60 80
+  clock settle
+  expect text "chart-cashflow-tip-val-0" == "$3,445.00"
+  expect layout "donut-expense-ring" width == 200
+  tap "donut-expense-ring" drag 10 0 from 150 100
+  clock settle
+  expect text "donut-expense-center-label" == "Rent"
+  expect text "donut-expense-center-value" == "$1,500.00"
+  tap "nav-b-fire"
+  clock settle
+  clock +400
+  clock data
+  clock settle
+  tap "chart-fire-pad" drag 5 0 from 10 120
+  clock settle
+  expect tree has "chart-fire-tooltip"
+  expect text "chart-fire-tip-label" == "Y0"
