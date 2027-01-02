@@ -18,8 +18,8 @@ use {
 } from "./small_apps.contract"
 
 routes nav:
-  tab inCanada "/in-canada" ?section: string = "overview" InCanadaScreen
   tab budget "/budget" ?section: string = "dashboard" BudgetScreen
+  tab inCanada "/in-canada" ?section: string = "overview" InCanadaScreen
   tab smallApps "/small-apps" ?section: string = "gear" SmallAppsScreen
   tab build "/build-status" BuildStatusScreen
   expenseForm "/expense-form" ?id: string = "" modal sizing="form" width=520 ExpenseFormSheet
@@ -31,7 +31,7 @@ routes nav:
   massSnapshot "/mass-snapshot" modal sizing="form" width=760 MassSnapshotSheet
   gearForm "/gear-form" ?id: string = "" & slot: string = "主武器" modal sizing="form" width=680 GearFormSheet
   targetForm "/target-form" ?slot: string = "主武器" modal sizing="form" width=460 TargetFormSheet
-  redirect "/" -> inCanada
+  redirect "/" -> budget
   notfound render=build
 
 component App:
@@ -150,12 +150,12 @@ component App:
         outlet
       if page.platform != "macos":
         row role="tablist" aria-label="Main" tab-bar-minimize="never" toolbarPlacement=(page.platform == "ios" ? "sidebar-adaptable" : ""):
-          button role="tab" aria-controls="panel-inCanada" aria-selected=(nav.tab == "inCanada") press=pickTab("inCanada") testId="nav-in-canada":
-            image "symbol:calendar" aria-hidden=true
-            text "In-Canada"
           button role="tab" aria-controls="panel-budget" aria-selected=(nav.tab == "budget") press=pickTab("budget") testId="nav-budget":
             image "symbol:sf/creditcard" aria-hidden=true
             text "Budget"
+          button role="tab" aria-controls="panel-inCanada" aria-selected=(nav.tab == "inCanada") press=pickTab("inCanada") testId="nav-in-canada":
+            image "symbol:calendar" aria-hidden=true
+            text "In-Canada"
           button role="tab" aria-controls="panel-smallApps" aria-selected=(nav.tab == "smallApps") press=pickTab("smallApps") testId="nav-small-apps":
             image "symbol:sf/square.grid.2x2" aria-hidden=true
             text "Small Apps"
@@ -163,8 +163,8 @@ component App:
             image "symbol:sf/arrow.triangle.2.circlepath" aria-hidden=true
             text "Build"
       if page.platform == "macos":
-        button "In-Canada" press=pickTab("inCanada") -exact-menu="go only" aria-keyshortcuts="Meta+1" aria-checked=(nav.tab == "inCanada") testId="menu-go-ic"
-        button "Budget" press=pickTab("budget") -exact-menu="go only" aria-keyshortcuts="Meta+2" aria-checked=(nav.tab == "budget") testId="menu-go-budget"
+        button "Budget" press=pickTab("budget") -exact-menu="go only" aria-keyshortcuts="Meta+1" aria-checked=(nav.tab == "budget") testId="menu-go-budget"
+        button "In-Canada" press=pickTab("inCanada") -exact-menu="go only" aria-keyshortcuts="Meta+2" aria-checked=(nav.tab == "inCanada") testId="menu-go-ic"
         button "Small Apps" press=pickTab("smallApps") -exact-menu="go only" aria-keyshortcuts="Meta+3" aria-checked=(nav.tab == "smallApps") testId="menu-go-sa"
         button "Build" press=pickTab("build") -exact-menu="go only" aria-keyshortcuts="Meta+4" aria-checked=(nav.tab == "build") testId="menu-go-build"
         button "Refresh Account" press=refreshAuth disabled=!signedIn -exact-menu="file only" aria-keyshortcuts="Meta+R" testId="menu-refresh-account"
@@ -174,8 +174,8 @@ component MacSideBar(current: string, pick: action(string)):
   view:
     row flex-shrink=0 height="100%":
       column width="14rem" flex-shrink=0 height="100%" min-height=0 background-color="light-dark(#f4f4f6, #1e1e20)" padding="14 10" gap=4 box-sizing="border-box":
-        MacSideRow(label="In-Canada", icon="symbol:calendar", tab="inCanada", current=current, pick=pick, tid="nav-in-canada")
         MacSideRow(label="Budget", icon="symbol:sf/creditcard", tab="budget", current=current, pick=pick, tid="nav-budget")
+        MacSideRow(label="In-Canada", icon="symbol:calendar", tab="inCanada", current=current, pick=pick, tid="nav-in-canada")
         MacSideRow(label="Small Apps", icon="symbol:sf/square.grid.2x2", tab="smallApps", current=current, pick=pick, tid="nav-small-apps")
         MacSideRow(label="Build", icon="symbol:sf/arrow.triangle.2.circlepath", tab="build", current=current, pick=pick, tid="nav-build")
       column width=1 flex-shrink=0 height="100%" background-color="-exact-separator"

@@ -28,10 +28,10 @@ answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/investment_snapsh
 answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method GET with 200 [{ "user_id": "u-owner", "app_id": "wwm-gear-tracker", "data": { "version": 5, "activeSetId": "set-1", "sets": [{ "id": "set-1", "name": "默认配装", "target": { "主武器": ["最大外功攻击"] }, "worn": ["g1"], "dps": { "build": "stonesplit-scale", "level": 100, "panels": { } } }], "gears": [{ "id": "g1", "name": "入门长剑", "slot": "主武器", "affixCount": 2, "affixes": [{ "id": "a1", "affix": "最大外功攻击", "value": "100" }, { "id": "a2", "affix": "劲", "value": "20" }] }, { "id": "g2", "name": "备用长剑", "slot": "主武器", "affixCount": 1, "affixes": [{ "id": "a3", "affix": "会心率", "value": "5" }] }] } }]
 answer fetch "https://yrklwvnpkqhmhsmmaele.supabase.co/rest/v1/random_small_apps" method POST with 200 ""
 
-test "iOS launches on In-Canada tab root without a spurious Back stack":
+test "iOS launches on Budget tab root without a spurious Back stack":
   at "/"
   resize 393x852
-  expect state nav.tab == "inCanada"
+  expect state nav.tab == "budget"
   expect tree has "nav-in-canada"
   expect tree has "nav-budget"
   expect tree has "nav-small-apps"

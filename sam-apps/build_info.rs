@@ -16,7 +16,6 @@ mod apple {
     use std::sync::OnceLock;
 
     type Obj = *mut c_void;
-    type OSStatus = i32;
 
     unsafe extern "C" {
         fn dlopen(path: *const i8, mode: i32) -> *mut c_void;
@@ -27,15 +26,6 @@ mod apple {
         msg_send: usize,
         get_class: usize,
         reg_sel: usize,
-        add: usize,
-        copy: usize,
-        del: usize,
-        k_sec_class: Obj,
-        k_sec_generic: Obj,
-        k_sec_service: Obj,
-        k_sec_account: Obj,
-        k_sec_value_data: Obj,
-        k_sec_return_data: Obj,
     }
     unsafe impl Send for Syms {}
     unsafe impl Sync for Syms {}
@@ -44,26 +34,10 @@ mod apple {
         static S: OnceLock<Syms> = OnceLock::new();
         S.get_or_init(|| unsafe {
             let libobjc = dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), 2);
-            let secd = dlopen(
-                c"/System/Library/Frameworks/Security.framework/Security".as_ptr(),
-                2,
-            );
-            let sym = |h: *mut c_void, s: &CStr| dlsym(h, s.as_ptr()) as usize;
-            let ptr_const =
-                |h: *mut c_void, s: &CStr| *(dlsym(h, s.as_ptr()) as *const *const c_void);
             Syms {
-                msg_send: sym(libobjc, c"objc_msgSend"),
-                get_class: sym(libobjc, c"objc_getClass"),
-                reg_sel: sym(libobjc, c"sel_registerName"),
-                add: sym(secd, c"SecItemAdd"),
-                copy: sym(secd, c"SecItemCopyMatching"),
-                del: sym(secd, c"SecItemDelete"),
-                k_sec_class: ptr_const(secd, c"kSecClass") as Obj,
-                k_sec_generic: ptr_const(secd, c"kSecClassGenericPassword") as Obj,
-                k_sec_service: ptr_const(secd, c"kSecAttrService") as Obj,
-                k_sec_account: ptr_const(secd, c"kSecAttrAccount") as Obj,
-                k_sec_value_data: ptr_const(secd, c"kSecValueData") as Obj,
-                k_sec_return_data: ptr_const(secd, c"kSecReturnData") as Obj,
+                msg_send: dlsym(libobjc, c"objc_msgSend".as_ptr()) as usize,
+                get_class: dlsym(libobjc, c"objc_getClass".as_ptr()) as usize,
+                reg_sel: dlsym(libobjc, c"sel_registerName".as_ptr()) as usize,
             }
         })
     }
@@ -90,24 +64,6 @@ mod apple {
             std::mem::transmute(syms().msg_send);
         f(o, s, a)
     }
-    unsafe fn m1_bool(o: Obj, s: Obj, a: bool) -> Obj {
-        let f: unsafe extern "C" fn(Obj, Obj, bool) -> Obj = std::mem::transmute(syms().msg_send);
-        f(o, s, a)
-    }
-    unsafe fn m1_usize(o: Obj, s: Obj) -> usize {
-        let f: unsafe extern "C" fn(Obj, Obj) -> usize = std::mem::transmute(syms().msg_send);
-        f(o, s)
-    }
-    unsafe fn m_data_bytes(o: Obj, s: Obj, p: *const u8, n: usize) -> Obj {
-        let f: unsafe extern "C" fn(Obj, Obj, *const u8, usize) -> Obj =
-            std::mem::transmute(syms().msg_send);
-        f(o, s, p, n)
-    }
-    unsafe fn m_dict(o: Obj, s: Obj, vals: *const Obj, keys: *const Obj, n: usize) -> Obj {
-        let f: unsafe extern "C" fn(Obj, Obj, *const Obj, *const Obj, usize) -> Obj =
-            std::mem::transmute(syms().msg_send);
-        f(o, s, vals, keys, n)
-    }
     fn pool_new() -> Obj {
         unsafe { m0(m0(cls("NSAutoreleasePool"), sel("alloc")), sel("init")) }
     }
@@ -126,49 +82,6 @@ mod apple {
                 c.as_ptr() as *const c_void,
             )
         }
-    }
-
-    fn make_dict(pairs: &[(Obj, Obj)]) -> Obj {
-        let mut keys: Vec<Obj> = pairs.iter().map(|p| p.0).collect();
-        let mut vals: Vec<Obj> = pairs.iter().map(|p| p.1).collect();
-        unsafe {
-            m_dict(
-                cls("NSDictionary"),
-                sel("dictionaryWithObjects:forKeys:count:"),
-                vals.as_mut_ptr(),
-                keys.as_mut_ptr(),
-                pairs.len(),
-            )
-        }
-    }
-
-    fn query_dict(extra: &[(Obj, Obj)]) -> Obj {
-        let y = syms();
-        let mut pairs = vec![
-            (y.k_sec_class, y.k_sec_generic),
-            (y.k_sec_service, nsstr(SERVICE)),
-            (y.k_sec_account, nsstr(ACCOUNT)),
-        ];
-        pairs.extend_from_slice(extra);
-        make_dict(&pairs)
-    }
-
-    const ITEM_NOT_FOUND: OSStatus = -25300;
-    const SERVICE: &str = "com.developersam.sam-apps";
-    const ACCOUNT: &str = "github.api.token";
-    static KC_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-    fn sec_item_copy(q: Obj) -> (OSStatus, *const c_void) {
-        let f: unsafe extern "C" fn(*const c_void, *mut *const c_void) -> OSStatus =
-            unsafe { std::mem::transmute(syms().copy) };
-        let mut out: *const c_void = std::ptr::null();
-        let st = unsafe { f(q as *const c_void, &mut out) };
-        (st, out)
-    }
-    fn sec_item_delete(q: Obj) -> OSStatus {
-        let f: unsafe extern "C" fn(*const c_void) -> OSStatus =
-            unsafe { std::mem::transmute(syms().del) };
-        unsafe { f(q as *const c_void) }
     }
 
     pub fn info_str(key: &str) -> Option<String> {
@@ -198,81 +111,12 @@ mod apple {
         pool_drain(pool);
         out
     }
-
-    pub fn kc_read() -> Option<String> {
-        let y = syms();
-        let pool = pool_new();
-        let out = unsafe {
-            let yes = m1_bool(cls("NSNumber"), sel("numberWithBool:"), true);
-            let rq = query_dict(&[(y.k_sec_return_data, yes)]);
-            let (st, res) = sec_item_copy(rq);
-            if st != 0 || res.is_null() {
-                None
-            } else {
-                let obj = res as Obj;
-                let n = m1_usize(obj, sel("length"));
-                let p = m0(obj, sel("bytes")) as *const u8;
-                if p.is_null() || n == 0 || n > 65536 {
-                    None
-                } else {
-                    String::from_utf8(std::slice::from_raw_parts(p, n).to_vec()).ok()
-                }
-            }
-        };
-        pool_drain(pool);
-        out
-    }
-
-    pub fn kc_write(tok: &str) -> Result<(), String> {
-        let _g = KC_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let pool = pool_new();
-        let st = unsafe {
-            let data = m_data_bytes(
-                cls("NSData"),
-                sel("dataWithBytes:length:"),
-                tok.as_ptr(),
-                tok.len(),
-            );
-            let d = query_dict(&[(syms().k_sec_value_data, data)]);
-            let addf: unsafe extern "C" fn(*const c_void, *mut *const c_void) -> OSStatus =
-                std::mem::transmute(syms().add);
-            sec_item_delete(query_dict(&[]));
-            addf(d as *const c_void, std::ptr::null_mut())
-        };
-        pool_drain(pool);
-        if st != 0 {
-            Err(format!("Keychain write failed (status {st})"))
-        } else {
-            Ok(())
-        }
-    }
-
-    pub fn kc_delete() -> Result<(), String> {
-        let _g = KC_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let pool = pool_new();
-        let st = sec_item_delete(query_dict(&[]));
-        pool_drain(pool);
-        if st != 0 && st != ITEM_NOT_FOUND {
-            Err(format!("Keychain delete failed (status {st})"))
-        } else {
-            Ok(())
-        }
-    }
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "macos")))]
 mod apple {
     pub fn info_str(_key: &str) -> Option<String> {
         None
-    }
-    pub fn read_token() -> Option<String> {
-        None
-    }
-    pub fn write_token(_tok: &str) -> Result<(), String> {
-        Err("Keychain unavailable on this host".into())
-    }
-    pub fn delete_token() -> Result<(), String> {
-        Ok(())
     }
 }
 
@@ -327,7 +171,7 @@ pub fn current_token(mem: &State<Option<String>>) -> Option<String> {
     if test_token_store() {
         mem.get()
     } else {
-        apple::kc_read().or_else(file_read_token)
+        file_read_token()
     }
 }
 
@@ -346,13 +190,11 @@ pub fn save_token(tok: String, mem: &State<Option<String>>) -> SaveReply {
             message: "GitHub token saved on this device".into(),
         };
     }
-    if apple::kc_write(&t).is_err() {
-        if let Err(e) = file_write_token(&t) {
-            return SaveReply {
-                ok: false,
-                message: e,
-            };
-        }
+    if let Err(e) = file_write_token(&t) {
+        return SaveReply {
+            ok: false,
+            message: e,
+        };
     }
     SaveReply {
         ok: true,
@@ -368,7 +210,6 @@ pub fn clear_token(mem: &State<Option<String>>) -> SaveReply {
             message: "GitHub token removed".into(),
         };
     }
-    let _ = apple::kc_delete();
     file_delete_token();
     SaveReply {
         ok: true,
@@ -512,7 +353,7 @@ pub async fn load_status(mem: &State<Option<String>>, _tick: f64) -> Result<Buil
                 )
             } else {
                 format!(
-                    "Anonymous GitHub limit is 60 requests/hour per IP ({msg}). Paste a Personal Access Token below — stored only in Keychain."
+                    "Anonymous GitHub limit is 60 requests/hour per IP ({msg}). Paste a Personal Access Token below — stored only on this device."
                 )
             };
             return Ok(BuildStatus {

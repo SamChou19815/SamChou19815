@@ -37,12 +37,13 @@ component BudgetScreen(section: string):
   state hiddenIds: string[5000] = []
   state monthlyView = "table"
   state chartsTick = 0
+  state paneWidth = 0
   resource viewport = exactViewport() as shape ViewportSize
   resource page = exactPage() as shape PageInfo
   derive isMac = page.platform == "macos"
   resource budget = loadBudget(rangeKey, customStart, customEnd, budgetTick) when signedIn && budgetOk as shape BudgetOverview
   resource charts = budgetCharts(rangeKey, customStart, customEnd, budgetTick + chartsTick) when signedIn && budgetOk as shape BudgetCharts
-  derive narrow = viewport.width < 800
+  derive narrow = (paneWidth > 0 ? paneWidth : viewport.width - (isMac ? 240 : 0)) < 720
   derive selCount = section == "expenses" ? selectedExp.length : section == "income" ? selectedInc.length : selectedInv.length
   derive budgetTitle = section == "expenses" ? "Expenses" : section == "income" ? "Income" : section == "investments" ? "Investments" : section == "fire" ? "FIRE" : "Budget"
   derive expRows = optExp.concat(budget.expenses.slice(0, 5000)).filter(r => !hiddenIds.includes(r.id) && (expCat == "" || r.category == expCat) && (expQuery == "" || r.name.toLowerCase().includes(expQuery.toLowerCase()) || r.category.toLowerCase().includes(expQuery.toLowerCase()) || r.notes.toLowerCase().includes(expQuery.toLowerCase())))
@@ -353,8 +354,10 @@ component BudgetScreen(section: string):
     mcStdDev = v
   action setSims(v: string):
     mcNumSims = v
+  action measurePane(w: number, h: number):
+    paneWidth = w
   view:
-    column width="100%" height="100%" position="absolute" inset=0 display="flex" flex-direction="column":
+    column width="100%" height="100%" position="absolute" inset=0 display="flex" flex-direction="column" resize=measurePane:
       header:
         text (selecting && selCount > 0 ? `${selCount} Selected` : budgetTitle) role="heading" aria-level=2 testId="budget-title"
         if section == "dashboard":
@@ -389,11 +392,11 @@ component BudgetScreen(section: string):
           button press=reloadBudget disabled=pending(reloadMut) aria-label="Reload FIRE data" testId="fire-reload":
             image "symbol:refresh"
       row role="radiogroup" aria-label="Budget views" width="100%" padding="8 12 4 12" box-sizing="border-box" flex-shrink=0:
-        button (narrow ? "Summary" : "Dashboard") role="radio" flex=1 aria-checked=(section == "dashboard") press=showSection("dashboard") testId="nav-b-dash"
-        button "Expenses" role="radio" flex=1 aria-checked=(section == "expenses") press=showSection("expenses") testId="nav-b-expenses"
-        button "Income" role="radio" flex=1 aria-checked=(section == "income") press=showSection("income") testId="nav-b-income"
-        button (narrow ? "Invest" : "Investments") role="radio" flex=1 aria-checked=(section == "investments") press=showSection("investments") testId="nav-b-investments"
-        button "FIRE" role="radio" flex=1 aria-checked=(section == "fire") press=showSection("fire") testId="nav-b-fire"
+        button (narrow ? "Summary" : "Dashboard") role="radio" flex=1 min-width=0 aria-checked=(section == "dashboard") press=showSection("dashboard") testId="nav-b-dash"
+        button "Expenses" role="radio" flex=1 min-width=0 aria-checked=(section == "expenses") press=showSection("expenses") testId="nav-b-expenses"
+        button "Income" role="radio" flex=1 min-width=0 aria-checked=(section == "income") press=showSection("income") testId="nav-b-income"
+        button (narrow ? "Invest" : "Investments") role="radio" flex=1 min-width=0 aria-checked=(section == "investments") press=showSection("investments") testId="nav-b-investments"
+        button "FIRE" role="radio" flex=1 min-width=0 aria-checked=(section == "fire") press=showSection("fire") testId="nav-b-fire"
       if !signedIn:
         SignInPrompt()
       elif !budgetOk:
@@ -429,16 +432,16 @@ component BudgetScreen(section: string):
             if budgetErr != "":
               text budgetErr color="-exact-system-red" role="alert" testId="budget-err"
             row width="100%" gap=(narrow ? 12 : 16) flex-wrap="wrap" box-sizing="border-box":
-              column width=(narrow ? "48%" : "22%") gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+              column flex="1 1 170px" min-width=0 gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
                 text (budget.loaded ? budget.income_text : "—") font-size=(narrow ? 20 : 24) font-weight=700 color="-exact-system-blue" max-width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId="kpi-income"
                 text "Income (range)" color="-exact-secondary-label" font="-exact-caption1" text-align="center" width="100%"
-              column width=(narrow ? "48%" : "22%") gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+              column flex="1 1 170px" min-width=0 gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
                 text (budget.loaded ? budget.expense_text : "—") font-size=(narrow ? 20 : 24) font-weight=700 color="-exact-system-blue" max-width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId="kpi-expense"
                 text "Expenses (range)" color="-exact-secondary-label" font="-exact-caption1" text-align="center" width="100%"
-              column width=(narrow ? "48%" : "22%") gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+              column flex="1 1 170px" min-width=0 gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
                 text (budget.loaded ? budget.net_text : "—") font-size=(narrow ? 20 : 24) font-weight=700 color="-exact-system-blue" max-width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId="kpi-net"
                 text "Net Cash Flow" color="-exact-secondary-label" font="-exact-caption1" text-align="center" width="100%"
-              column width=(narrow ? "48%" : "22%") gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
+              column flex="1 1 170px" min-width=0 gap=4 align-items="center" padding=12 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=12 box-sizing="border-box":
                 text (budget.loaded ? budget.invested_text : "—") font-size=(narrow ? 20 : 24) font-weight=700 color="-exact-system-blue" max-width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId="kpi-invested"
                 text "Investments (CAD)" color="-exact-secondary-label" font="-exact-caption1" text-align="center" width="100%"
 
@@ -704,68 +707,68 @@ component BudgetScreen(section: string):
                   buttonStyle="bordered-prominent"
                   disabled=pending(runMc)
                   testId="mc-run-btn"
-            column gap=8 box-sizing="border-box":
+            column width="100%" gap=8 box-sizing="border-box":
               text "Shared Inputs" font="-exact-headline" color="-exact-secondary-label"
               row width="100%" gap=12 flex-wrap="wrap" box-sizing="border-box":
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Annual expenses" font="-exact-caption1" color="-exact-secondary-label"
                   input value=annualExpenses class=FieldBox
                     input=setExp
                     aria-label="Annual expenses"
                     testId="fire-exp"
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Withdrawal rate (%)" font="-exact-caption1" color="-exact-secondary-label"
                   input value=withdrawalRate input=setWr aria-label="Withdrawal rate percent" class=FieldBox
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Current portfolio" font="-exact-caption1" color="-exact-secondary-label"
                   input value=portfolio input=setPv aria-label="Current portfolio" testId="fire-pv" class=FieldBox
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Annual savings" font="-exact-caption1" color="-exact-secondary-label"
                   input value=annualSavings input=setSav aria-label="Annual savings" class=FieldBox
               row width="100%" gap=12 flex-wrap="wrap" box-sizing="border-box":
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Expected return (%)" font="-exact-caption1" color="-exact-secondary-label"
                   input value=expectedReturn input=setRet aria-label="Expected return percent" class=FieldBox
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Inflation (%)" font="-exact-caption1" color="-exact-secondary-label"
                   input value=inflation input=setInf aria-label="Inflation percent" class=FieldBox
             row width="100%" gap=24 flex-wrap="wrap" box-sizing="border-box":
-              column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+              column flex="1 1 160px" min-width=0 gap=2:
                 text "FIRE number" color="-exact-secondary-label" font="-exact-caption1"
                 text fire.fire_number_text font="-exact-title2" testId="fire-number"
-              column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+              column flex="1 1 160px" min-width=0 gap=2:
                 text "Gap from today" color="-exact-secondary-label" font="-exact-caption1"
                 text fire.gap_text font="-exact-title2"
-              column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+              column flex="1 1 160px" min-width=0 gap=2:
                 text "Years to FIRE" color="-exact-secondary-label" font="-exact-caption1"
                 text fire.years_text font="-exact-title2" testId="fire-years"
             text fire.classic_reach_text color="-exact-secondary-label" font="-exact-caption1"
             hr
-            column gap=8 box-sizing="border-box":
+            column width="100%" gap=8 box-sizing="border-box":
               text "Coast FIRE & Ages" font="-exact-headline"
               row width="100%" gap=12 flex-wrap="wrap" box-sizing="border-box":
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Current age" font="-exact-caption1" color="-exact-secondary-label"
                   input value=currentAge input=setAge aria-label="Current age" testId="fire-age" class=FieldBox
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Coast start age" font="-exact-caption1" color="-exact-secondary-label"
                   input value=coastStartAge input=setCoastAge aria-label="Coast start age" class=FieldBox
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Retirement age (withdrawals begin)" font="-exact-caption1"
                     color="-exact-secondary-label"
                   input value=retireAge input=setRetireAge aria-label="Retirement age" class=FieldBox
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Plan-until age" font="-exact-caption1" color="-exact-secondary-label"
                   input value=endAge input=setEndAge aria-label="Plan-until age" class=FieldBox
               row width="100%" gap=24 padding-top=4 flex-wrap="wrap" box-sizing="border-box":
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+                column flex="1 1 160px" min-width=0 gap=2:
                   text "Coast FIRE target (today)" color="-exact-secondary-label"
                     font="-exact-caption1"
                   text fire.coast_target_text font="-exact-headline" testId="coast-target"
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+                column flex="1 1 160px" min-width=0 gap=2:
                   text fire.coast_gap_label color="-exact-secondary-label" font="-exact-caption1"
                   text fire.coast_gap_text font="-exact-headline"
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+                column flex="1 1 160px" min-width=0 gap=2:
                   text "Projected at retirement age" color="-exact-secondary-label"
                     font="-exact-caption1"
                   text fire.coast_projected_text font="-exact-headline"
@@ -778,14 +781,14 @@ component BudgetScreen(section: string):
                 testId="chart-fire"
               )
             hr
-            column gap=8 box-sizing="border-box":
+            column width="100%" gap=8 box-sizing="border-box":
               text "Monte Carlo Simulation" font="-exact-headline"
               row width="100%" align-items="end" gap=12 flex-wrap="wrap" box-sizing="border-box":
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Real return std dev (%)" font="-exact-caption1"
                     color="-exact-secondary-label"
                   input value=mcStdDev input=setSd aria-label="Real return standard deviation" class=FieldBox
-                column flex=1 min-width=(narrow ? "42%" : "0") gap=4:
+                column flex="1 1 160px" min-width=0 gap=4:
                   text "Number of simulations" font="-exact-caption1" color="-exact-secondary-label"
                   select value=mcNumSims change=setSims aria-label="Number of simulations":
                     option "1,000" value="1000"
@@ -801,18 +804,18 @@ component BudgetScreen(section: string):
                   font="-exact-caption1"
                   testId="mc-summary"
                 row width="100%" gap=20 flex-wrap="wrap" box-sizing="border-box":
-                  column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+                  column flex="1 1 160px" min-width=0 gap=2:
                     text "Success rate" color="-exact-secondary-label" font="-exact-caption1"
                     text mcView.success_text font="-exact-title3" testId="mc-success"
-                  column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+                  column flex="1 1 160px" min-width=0 gap=2:
                     text "Effective withdrawal rate" color="-exact-secondary-label"
                       font="-exact-caption1"
                     text mcView.eff_wr_text font="-exact-headline"
-                  column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+                  column flex="1 1 160px" min-width=0 gap=2:
                     text "Median portfolio at retirement" color="-exact-secondary-label"
                       font="-exact-caption1"
                     text mcView.median_retire_text font="-exact-headline"
-                  column flex=1 min-width=(narrow ? "42%" : "0") gap=2:
+                  column flex="1 1 160px" min-width=0 gap=2:
                     text "Median ending portfolio" color="-exact-secondary-label"
                       font="-exact-caption1"
                     text mcView.median_end_text font="-exact-headline"
