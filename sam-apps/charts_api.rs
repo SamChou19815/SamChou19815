@@ -1,5 +1,5 @@
 use crate::budget_api::{resolve_range, BudgetCache};
-use exact_types::{BudgetCharts, ChartData, LegendItem, VLabel, VLine, VPoly, VRect, VSlice};
+use exact_types::{BudgetCharts, ChartData, HoverPoint, HoverRow, LegendItem, VLabel, VLine, VPoly, VRect, VSlice};
 use sam_logic::budget::charts::{
     allocation_by_type, cash_flow_series, compute_monthly_totals, expenses_by_category,
     income_by_source, investment_value_series, monthly_expense_by_category, ExpenseTier,
@@ -91,6 +91,34 @@ fn polys_from_series(series: &[(String, String, Vec<f64>)], min_v: f64, max_v: f
     out
 }
 
+fn hover_val(v: f64, cad: bool) -> String {
+    if cad { format_cad(v) } else { format!("{v:.0}") }
+}
+
+fn line_hover(months: &[String], series: &[(String, String, Vec<f64>)], cad: bool) -> Vec<HoverPoint> {
+    let n = months.len();
+    months
+        .iter()
+        .take(400)
+        .enumerate()
+        .map(|(i, m)| {
+            let x = if n <= 1 { (L + R) / 2.0 } else { L + (i as f64) / ((n - 1) as f64) * (R - L) };
+            let rows = series
+                .iter()
+                .filter_map(|(name, color, vals)| {
+                    vals.get(i).map(|v| HoverRow {
+                        label: name.clone(),
+                        value_text: hover_val(*v, cad),
+                        color: color.clone(),
+                    })
+                })
+                .take(40)
+                .collect();
+            HoverPoint { x, label: m.clone(), rows }
+        })
+        .collect()
+}
+
 fn line_chart(months: Vec<String>, series: Vec<(String, String, Vec<f64>)>, cad: bool, sum_legend: bool) -> ChartData {
     let vals: Vec<f64> = series.iter().flat_map(|(_, _, v)| v.iter().copied()).collect();
     if vals.is_empty() || months.is_empty() {
@@ -120,11 +148,14 @@ fn line_chart(months: Vec<String>, series: Vec<(String, String, Vec<f64>)>, cad:
         })
         .collect();
     let summary = series.iter().map(|(n, _, _)| n.clone()).collect::<Vec<_>>().join(" · ");
+    let hover = line_hover(&months, &series, cad);
     ChartData {
         polys,
         x_labels: x_labels_for(&months, false),
         y_labels: y_labels_for(min_v, max_v, cad),
         legend,
+        hover,
+        hover_kind: "line".into(),
         has_data: true,
         summary,
         ..Default::default()
@@ -181,11 +212,31 @@ fn stacked_bars(months: Vec<String>, series: Vec<(String, Vec<f64>)>) -> ChartDa
             share: 0.0,
         })
         .collect();
+    let hover = months
+        .iter()
+        .take(400)
+        .enumerate()
+        .map(|(i, m)| {
+            let rows = series
+                .iter()
+                .enumerate()
+                .map(|(s_idx, (name, vals))| HoverRow {
+                    label: name.clone(),
+                    value_text: format_cad(vals.get(i).copied().unwrap_or(0.0)),
+                    color: PALETTE[s_idx % PALETTE.len()].to_string(),
+                })
+                .take(40)
+                .collect();
+            HoverPoint { x: ((i as f64) + 0.5) * slot_w, label: m.clone(), rows }
+        })
+        .collect();
     ChartData {
         rects,
         x_labels: x_labels_for(&months, true),
         y_labels: y_labels_for(0.0, max_v, true),
         legend,
+        hover,
+        hover_kind: "bar".into(),
         has_data: true,
         summary: format!("{} categories", series.len()),
         ..Default::default()
@@ -246,6 +297,20 @@ fn composed_monthly(range: TimeRange, c: &BudgetCache) -> ChartData {
         fill: "none".into(),
     }];
     let total_net: f64 = rows.iter().map(|r| r.3).sum();
+    let hover = rows
+        .iter()
+        .take(400)
+        .enumerate()
+        .map(|(i, r)| HoverPoint {
+            x: ((i as f64) + 0.5) / (n as f64) * 1000.0,
+            label: r.0.clone(),
+            rows: vec![
+                HoverRow { label: "Income".into(), value_text: format_cad(r.1), color: "#10b981".into() },
+                HoverRow { label: "Expenses".into(), value_text: format_cad(r.2), color: "#ef4444".into() },
+                HoverRow { label: "Net".into(), value_text: format_cad(r.3), color: "#3b82f6".into() },
+            ],
+        })
+        .collect();
     ChartData {
         rects,
         polys,
@@ -258,6 +323,8 @@ fn composed_monthly(range: TimeRange, c: &BudgetCache) -> ChartData {
         ],
         slices: Vec::new(),
         vlines: Vec::new(),
+        hover,
+        hover_kind: "bar".into(),
         has_data: true,
         summary: format!("{n} months"),
         x_title: String::new(),
@@ -408,6 +475,21 @@ pub fn fire_projection_chart(
                 share: 0.0,
             })
             .collect(),
+        hover: (0..=max_year.min(399))
+            .map(|yr| HoverPoint {
+                x: L + (yr as f64) / (max_year as f64) * (R - L),
+                label: format!("Y{yr}"),
+                rows: series
+                    .iter()
+                    .map(|(name, color, v)| HoverRow {
+                        label: name.clone(),
+                        value_text: format_cad(v.get(yr as usize).copied().unwrap_or(0.0)),
+                        color: color.clone(),
+                    })
+                    .collect(),
+            })
+            .collect(),
+        hover_kind: "line".into(),
         has_data: true,
         summary: "FIRE and Coast FIRE trajectories".into(),
         x_title: "Years from now".into(),

@@ -1,12 +1,55 @@
-use { ChartData } from "./types.contract"
+use { ChartData, HoverRow, LegendItem } from "./types.contract"
 
 fn xLabelLeft(xFrac: number, plotW: number) -> number = xFrac * plotW - 32.5 < 0 ? 0 : (xFrac * plotW + 32.5 > plotW ? (plotW - 65 > 0 ? plotW - 65 : 0) : xFrac * plotW - 32.5)
 
+fn hoverIndexAt(svgX: number, n: number, kind: string) -> number = n <= 1 ? 0 : (kind == "bar" ? min(n - 1, max(0, floor(svgX / 1000 * n))) : min(n - 1, max(0, round((svgX - 12) / 976 * (n - 1)))))
+
+component ChartTooltipCard(rows: HoverRow[], label: string, testId: string):
+  view:
+    column width="100%" gap=6 padding=10 background-color="light-dark(#ffffff, #1c1c1e)" border-width=1 border-style="solid" border-color="-exact-separator" border-radius=10 box-sizing="border-box":
+      text label font-size=12 font-weight=600 color="-exact-secondary-label" width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`${testId}-label`
+      column width="100%" gap=3:
+        for r, ri in rows key=r.label:
+          row width="100%" align-items="center" justify-content="space-between" gap=10:
+            row flex=1 min-width=0 align-items="center" gap=6:
+              column width=8 height=8 border-radius=4 background-color=r.color flex-shrink=0
+              text r.label flex=1 min-width=0 font-size=12 overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+            text r.value_text font-size=12 font-weight=600 white-space="nowrap" testId=`${testId}-val-${ri}`
+
 component VectorChart(data: ChartData, label: string, testId: string, height: number = 240):
   state plotW = 0
+  state hoverIdx = -1
+  state hoverCssX = 0
+  state hoverCssY = 0
   derive pad = height * 12 / 240
+  derive hoverPoint = data.hover.at(hoverIdx)
+  derive hoverRows = hoverPoint?.rows ?? []
+  derive hoverLabel = hoverPoint?.label ?? ""
+  derive hoverSvgX = hoverPoint?.x ?? 0
+  derive showHover = hoverIdx >= 0 && hoverPoint != none
+  derive tipW = 236
+  derive pointCssX = hoverSvgX / 1000 * plotW
+  derive crossLeft = pointCssX - 0.5
+  derive gridPad = height * 12 / 240
+  derive tipLeft = pointCssX + 16 + tipW > plotW ? max(0, pointCssX - tipW - 16) : pointCssX + 16
+  derive estTipH = min(height - 8, 44 + hoverRows.length * 20)
+  derive tipTop = max(4, min(height - estTipH - 4, hoverCssY - estTipH / 2))
   action measurePlot(w: number, h: number):
     plotW = w
+  action aimAt(ox: number, oy: number):
+    if plotW > 0 && data.hover.length > 0:
+      hoverCssX = ox
+      hoverCssY = oy
+      hoverIdx = hoverIndexAt(ox / plotW * 1000, data.hover.length, data.hover_kind)
+    else:
+      hoverIdx = -1
+  action movePlot(e: PointerEvent):
+    aimAt(e.offsetX, e.offsetY)
+  action hoverPlot(inside: bool, e: PointerEvent):
+    if inside:
+      aimAt(e.offsetX, e.offsetY)
+    else:
+      hoverIdx = -1
   view:
     column width="100%" gap=6 box-sizing="border-box":
       if data.has_data:
@@ -15,21 +58,27 @@ component VectorChart(data: ChartData, label: string, testId: string, height: nu
             for yl in data.y_labels key=yl.id:
               text yl.text width="100%" height=16 font="-exact-caption1" color="-exact-secondary-label" text-align="end" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" position="absolute" top=(yl.id == "yt" ? pad - 8 : (yl.id == "ym" ? height / 2 - 8 : height - pad - 8)) testId=`${testId}-ylabel-${yl.id}`
           column flex=1 min-width=0 gap=4 resize=measurePlot:
-            svg width="100%" height=height viewBox="0 0 1000 240" preserveAspectRatio="none" aria-label=label testId=testId:
-              line x1=0 y1=12 x2=1000 y2=12 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
-              line x1=0 y1=120 x2=1000 y2=120 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
-              line x1=0 y1=228 x2=1000 y2=228 stroke="#d1d5db" stroke-width=1
-              for v in data.vlines key=v.id:
-                line x1=v.x y1=12 x2=v.x y2=228 stroke=(v.stroke == "#3b82f6" ? "#3b82f6" : (v.stroke == "#8b5cf6" ? "#8b5cf6" : "#3b82f6")) stroke-width=1.5 stroke-dasharray="4 4" stroke-opacity=0.65
-              for r in data.rects key=r.id:
-                rect x=r.x y=r.y width=r.w height=r.h fill=(r.fill == "#3b82f6" ? "#3b82f6" : (r.fill == "#10b981" ? "#10b981" : (r.fill == "#f59e0b" ? "#f59e0b" : (r.fill == "#8b5cf6" ? "#8b5cf6" : (r.fill == "#ef4444" ? "#ef4444" : (r.fill == "#14b8a6" ? "#14b8a6" : (r.fill == "#f97316" ? "#f97316" : (r.fill == "#6366f1" ? "#6366f1" : (r.fill == "#84cc16" ? "#84cc16" : (r.fill == "#ec4899" ? "#ec4899" : (r.fill == "#0ea5e9" ? "#0ea5e9" : (r.fill == "#a855f7" ? "#a855f7" : "#3b82f6"))))))))))))
-              for p in data.polys key=p.id:
-                polyline points=p.points
-                  stroke=(p.stroke == "#3b82f6" ? "#3b82f6" : (p.stroke == "#10b981" ? "#10b981" : (p.stroke == "#f59e0b" ? "#f59e0b" : (p.stroke == "#8b5cf6" ? "#8b5cf6" : (p.stroke == "#ef4444" ? "#ef4444" : (p.stroke == "#14b8a6" ? "#14b8a6" : (p.stroke == "#f97316" ? "#f97316" : (p.stroke == "#6366f1" ? "#6366f1" : (p.stroke == "#84cc16" ? "#84cc16" : (p.stroke == "#ec4899" ? "#ec4899" : (p.stroke == "#0ea5e9" ? "#0ea5e9" : (p.stroke == "#a855f7" ? "#a855f7" : (p.stroke == "#60a5fa" ? "#60a5fa" : (p.stroke == "#93c5fd" ? "#93c5fd" : (p.stroke == "#fecaca" ? "#fecaca" : (p.stroke == "#fca5a5" ? "#fca5a5" : (p.stroke == "#f87171" ? "#f87171" : (p.stroke == "#b91c1c" ? "#b91c1c" : (p.stroke == "#9ca3af" ? "#9ca3af" : "#3b82f6")))))))))))))))))))
-                  stroke-width=p.width
-                  fill="none"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+            column width="100%" height=height position="relative" pointermove=movePlot hover=hoverPlot testId=`${testId}-pad`:
+              svg width="100%" height=height viewBox="0 0 1000 240" preserveAspectRatio="none" aria-label=label testId=testId:
+                line x1=0 y1=12 x2=1000 y2=12 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
+                line x1=0 y1=120 x2=1000 y2=120 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
+                line x1=0 y1=228 x2=1000 y2=228 stroke="#d1d5db" stroke-width=1
+                for v in data.vlines key=v.id:
+                  line x1=v.x y1=12 x2=v.x y2=228 stroke=(v.stroke == "#3b82f6" ? "#3b82f6" : (v.stroke == "#8b5cf6" ? "#8b5cf6" : "#3b82f6")) stroke-width=1.5 stroke-dasharray="4 4" stroke-opacity=0.65
+                for r in data.rects key=r.id:
+                  rect x=r.x y=r.y width=r.w height=r.h fill=(r.fill == "#3b82f6" ? "#3b82f6" : (r.fill == "#10b981" ? "#10b981" : (r.fill == "#f59e0b" ? "#f59e0b" : (r.fill == "#8b5cf6" ? "#8b5cf6" : (r.fill == "#ef4444" ? "#ef4444" : (r.fill == "#14b8a6" ? "#14b8a6" : (r.fill == "#f97316" ? "#f97316" : (r.fill == "#6366f1" ? "#6366f1" : (r.fill == "#84cc16" ? "#84cc16" : (r.fill == "#ec4899" ? "#ec4899" : (r.fill == "#0ea5e9" ? "#0ea5e9" : (r.fill == "#a855f7" ? "#a855f7" : "#3b82f6"))))))))))))
+                for p in data.polys key=p.id:
+                  polyline points=p.points
+                    stroke=(p.stroke == "#3b82f6" ? "#3b82f6" : (p.stroke == "#10b981" ? "#10b981" : (p.stroke == "#f59e0b" ? "#f59e0b" : (p.stroke == "#8b5cf6" ? "#8b5cf6" : (p.stroke == "#ef4444" ? "#ef4444" : (p.stroke == "#14b8a6" ? "#14b8a6" : (p.stroke == "#f97316" ? "#f97316" : (p.stroke == "#6366f1" ? "#6366f1" : (p.stroke == "#84cc16" ? "#84cc16" : (p.stroke == "#ec4899" ? "#ec4899" : (p.stroke == "#0ea5e9" ? "#0ea5e9" : (p.stroke == "#a855f7" ? "#a855f7" : (p.stroke == "#60a5fa" ? "#60a5fa" : (p.stroke == "#93c5fd" ? "#93c5fd" : (p.stroke == "#fecaca" ? "#fecaca" : (p.stroke == "#fca5a5" ? "#fca5a5" : (p.stroke == "#f87171" ? "#f87171" : (p.stroke == "#b91c1c" ? "#b91c1c" : (p.stroke == "#9ca3af" ? "#9ca3af" : "#3b82f6")))))))))))))))))))
+                    stroke-width=p.width
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+              if showHover:
+                column position="absolute" left=crossLeft top=gridPad bottom=gridPad width=1 background-color="-exact-tertiary-label" pointer-events="none" testId=`${testId}-cursor`
+              if showHover:
+                column position="absolute" left=tipLeft top=tipTop width=tipW pointer-events="none" testId=`${testId}-tooltip`:
+                  ChartTooltipCard(rows=hoverRows, label=hoverLabel, testId=`${testId}-tip`)
             row width="100%" height=18 position="relative" box-sizing="border-box":
               for xl in data.x_labels key=xl.id:
                 text xl.text position="absolute" left=xLabelLeft(xl.x, plotW) top=0 width="5rem" text-align="center" font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`${testId}-xlabel-${xl.id}`
@@ -48,24 +97,49 @@ component VectorChart(data: ChartData, label: string, testId: string, height: nu
               if lg.value_text != "":
                 text lg.value_text font="-exact-caption1" color="-exact-secondary-label"
 
+fn donutSliceAt(lg: LegendItem[], ox: number, oy: number, size: number) -> number:
+  let dx = (ox - size / 2) * (220 / size)
+  let dy = (oy - size / 2) * (220 / size)
+  let r = sqrt(dx * dx + dy * dy)
+  let frac = (atan2(dy, dx) + 7.8539816) % 6.2831853 / 6.2831853
+  let hit = r < 62 || r > 98 ? none : range(min(lg.length, 12)).find(i => sum(lg.slice(0, i + 1).map(l => l.share)) + 0.0001 >= frac)
+  match hit { case some(i) => i, case none => -1 }
+
 component DonutChart(data: ChartData, label: string, testId: string):
   state boxWidth = 0
+  state hoverSlice = -1
   derive narrow = boxWidth > 0 && boxWidth < 460
+  derive ringSize = narrow ? 168 : 200
+  derive hoveredLegend = data.legend.at(hoverSlice)
   action measure(w: number, h: number):
     boxWidth = w
+  action pointSlice(inside: bool, e: PointerEvent):
+    if inside:
+      hoverSlice = donutSliceAt(data.legend, e.offsetX, e.offsetY, ringSize)
+    else:
+      hoverSlice = -1
+  action moveSlice(e: PointerEvent):
+    hoverSlice = donutSliceAt(data.legend, e.offsetX, e.offsetY, ringSize)
+  action pickSlice(i: number, inside: bool):
+    hoverSlice = inside ? i : -1
   view:
     if data.has_data:
       row width="100%" align-items="start" gap=(narrow ? 14 : 20) flex-direction=(narrow ? "column" : "row") box-sizing="border-box" resize=measure:
-        column width=(narrow ? 168 : 200) height=(narrow ? 168 : 200) position="relative" flex-shrink=0:
+        column width=ringSize height=ringSize position="relative" flex-shrink=0 hover=pointSlice pointermove=moveSlice testId=`${testId}-ring`:
           svg width="100%" height="100%" viewBox="0 0 220 220" aria-label=label testId=testId:
             for s in data.slices key=s.id:
               path d=s.d fill=(s.fill == "#3b82f6" ? "#3b82f6" : (s.fill == "#10b981" ? "#10b981" : (s.fill == "#f59e0b" ? "#f59e0b" : (s.fill == "#8b5cf6" ? "#8b5cf6" : (s.fill == "#ef4444" ? "#ef4444" : (s.fill == "#14b8a6" ? "#14b8a6" : (s.fill == "#f97316" ? "#f97316" : (s.fill == "#6366f1" ? "#6366f1" : (s.fill == "#84cc16" ? "#84cc16" : (s.fill == "#ec4899" ? "#ec4899" : (s.fill == "#0ea5e9" ? "#0ea5e9" : (s.fill == "#a855f7" ? "#a855f7" : "#3b82f6"))))))))))))
-          column position="absolute" inset=0 align-items="center" justify-content="center":
-            text data.summary font-size=14 font-weight=600 text-align="center"
+          column position="absolute" inset=0 align-items="center" justify-content="center" pointer-events="none":
+            if hoverSlice >= 0 && hoveredLegend != none:
+              column width="56%" gap=2 align-items="center":
+                text hoveredLegend?.label ?? "" font="-exact-caption1" color="-exact-secondary-label" text-align="center" width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`${testId}-center-label`
+                text (hoveredLegend?.value_text ?? "").split(" · ").at(0) ?? "" font-size=14 font-weight=600 text-align="center" width="100%" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`${testId}-center-value`
+            else:
+              text data.summary font-size=14 font-weight=600 text-align="center"
         column flex=1 min-width=0 width=(narrow ? "100%" : "0") gap=8:
-          for lg in data.legend.slice(0, 12) key=lg.label:
+          for lg, li in data.legend.slice(0, 12) key=lg.label:
             column width="100%" gap=3:
-              row width="100%" align-items="center" gap=8:
+              row width="100%" align-items="center" gap=8 border-radius=6 background-color=(hoverSlice == li ? "light-dark(#f3f4f6, #2c2c2e)" : "transparent") hover=pickSlice(li):
                 column width=10 height=10 background-color=lg.color flex-shrink=0
                 text lg.label flex=1
                   font="-exact-caption1"
