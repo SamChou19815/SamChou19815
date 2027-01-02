@@ -57,27 +57,45 @@ test "mac sidebar tabs and section controls navigate cleanly":
   expect state nav.tab == "build"
   expect tree has "build-lag-summary"
 
-test "mac budget expenses select directly in list without Select mode":
+test "mac budget expenses Select mode shows ticks and toggles selection":
   at "/budget?section=expenses"
   resize 1280x820
   type "auth-email" "sam@developersam.com"
   type "auth-password" "pass123"
   tap "auth-submit"
   clock data
-  expect tree missing "exp-select-toggle"
+  expect tree has "exp-select-toggle"
+  expect text "exp-select-toggle" == "Select"
+  expect tree missing "exp-bulk-delete"
+  expect tree missing "exp-tick-e1"
+  tap "exp-select-toggle"
+  clock settle
+  expect text "exp-select-toggle" == "Done"
+  expect tree has "exp-tick-e1"
   expect tree has "exp-bulk-delete"
   expect disabled "exp-bulk-edit"
   expect disabled "exp-open-sel"
   tap "exp-opt-e1"
   clock settle
+  expect text "budget-title" == "1 Selected"
   expect enabled "exp-open-sel"
   expect enabled "exp-bulk-edit"
   tap "exp-opt-e2"
   clock settle
-  expect enabled "exp-open-sel"
+  expect text "budget-title" == "2 Selected"
+  expect disabled "exp-open-sel"
+  tap "exp-bulk-edit"
+  clock settle
+  expect tree has "bulk-edit-save"
+  back
+  clock settle
+  tap "exp-opt-e1"
+  clock settle
+  expect text "budget-title" == "1 Selected"
   tap "exp-clear-sel"
   clock settle
   expect disabled "exp-bulk-edit"
+  expect text "budget-title" == "Expenses"
   tap "exp-select-all"
   clock settle
   expect enabled "exp-bulk-delete"
@@ -90,6 +108,11 @@ test "mac budget expenses select directly in list without Select mode":
   clock settle
   expect tree has "exp-form-save"
   expect text "exp-name" == "Lunch"
+  back
+  clock settle
+  tap "exp-bulk-delete"
+  clock settle
+  expect tree has "confirm-delete-btn"
 
 test "mac sidebar and Go menu commands navigate to all tabs":
   at "/in-canada"
@@ -147,7 +170,10 @@ test "mac budget adapts to window resize":
   expect layout "chart-fire" right <= 760
   tap "nav-b-expenses"
   clock settle
+  tap "exp-select-toggle"
+  clock settle
   expect layout "exp-bulk-delete" right <= 760
+  expect layout "exp-bulk-delete" bottom <= 700
 
 test "mac budget chart labels and FIRE graphs stay aligned on resize":
   at "/budget"
