@@ -1,10 +1,10 @@
 use crate::budget_api::{resolve_range, BudgetCache};
-use exact_types::{BudgetCharts, ChartData, LegendItem, VLabel, VPoly, VRect, VSlice};
+use exact_types::{BudgetCharts, ChartData, LegendItem, VLabel, VLine, VPoly, VRect, VSlice};
 use sam_logic::budget::charts::{
     allocation_by_type, cash_flow_series, compute_monthly_totals, expenses_by_category,
     income_by_source, investment_value_series, monthly_expense_by_category, ExpenseTier,
 };
-use sam_logic::budget::fire::{McPercentile, SimYear};
+use sam_logic::budget::fire::{first_withdraw_year, McPercentile, SimYear};
 use sam_logic::budget::{format_cad, format_cad_compact, TimeRange};
 
 const PALETTE: [&str; 12] = [
@@ -12,8 +12,8 @@ const PALETTE: [&str; 12] = [
     "#84cc16", "#ec4899", "#0ea5e9", "#a855f7",
 ];
 
-const L: f64 = 8.0;
-const R: f64 = 992.0;
+const L: f64 = 12.0;
+const R: f64 = 988.0;
 const TOP: f64 = 12.0;
 const BOT: f64 = 228.0;
 
@@ -31,19 +31,25 @@ fn y_for(v: f64, min_v: f64, max_v: f64) -> f64 {
     BOT - ((v - min_v) / span) * (BOT - TOP)
 }
 
-fn x_labels_for(months: &[String]) -> Vec<VLabel> {
+fn x_labels_for(months: &[String], bar: bool) -> Vec<VLabel> {
     if months.is_empty() {
         return Vec::new();
     }
     let n = months.len();
     let count = n.min(6);
     if count == 1 {
-        return vec![VLabel { id: "x0".into(), text: months[0].clone() }];
+        let x = if bar { 0.5 } else { (L + (R - L) / 2.0) / 1000.0 };
+        return vec![VLabel { id: "x0".into(), text: months[0].clone(), x }];
     }
     (0..count)
         .map(|i| {
-            let idx = i * (n - 1) / (count - 1);
-            VLabel { id: format!("xl{i}"), text: months[idx].clone() }
+            let idx = ((i as f64) * (n - 1) as f64 / (count - 1) as f64).round() as usize;
+            let x = if bar {
+                (idx as f64 + 0.5) / n as f64
+            } else {
+                (L + (idx as f64) / ((n - 1) as f64) * (R - L)) / 1000.0
+            };
+            VLabel { id: format!("xl{i}"), text: months[idx].clone(), x }
         })
         .collect()
 }
@@ -52,9 +58,9 @@ fn y_labels_for(min_v: f64, max_v: f64, cad: bool) -> Vec<VLabel> {
     let mid = (min_v + max_v) / 2.0;
     let f = |v: f64| if cad { format_cad_compact(v) } else { format!("{:.0}", v) };
     vec![
-        VLabel { id: "yt".into(), text: f(max_v) },
-        VLabel { id: "ym".into(), text: f(mid) },
-        VLabel { id: "yb".into(), text: f(min_v) },
+        VLabel { id: "yt".into(), text: f(max_v), x: 0.0 },
+        VLabel { id: "ym".into(), text: f(mid), x: 0.0 },
+        VLabel { id: "yb".into(), text: f(min_v), x: 0.0 },
     ]
 }
 
@@ -85,7 +91,7 @@ fn polys_from_series(series: &[(String, String, Vec<f64>)], min_v: f64, max_v: f
     out
 }
 
-fn line_chart(months: Vec<String>, series: Vec<(String, String, Vec<f64>)>, cad: bool) -> ChartData {
+fn line_chart(months: Vec<String>, series: Vec<(String, String, Vec<f64>)>, cad: bool, sum_legend: bool) -> ChartData {
     let vals: Vec<f64> = series.iter().flat_map(|(_, _, v)| v.iter().copied()).collect();
     if vals.is_empty() || months.is_empty() {
         return ChartData { ..Default::default() };
@@ -105,14 +111,18 @@ fn line_chart(months: Vec<String>, series: Vec<(String, String, Vec<f64>)>, cad:
         .map(|(name, color, v)| LegendItem {
             label: name.clone(),
             color: color.clone(),
-            value_text: v.last().map(|x| if cad { format_cad(*x) } else { format!("{x:.0}") }).unwrap_or_default(),
+            value_text: if sum_legend {
+                format!("sum {}", format_cad_compact(v.iter().sum::<f64>()))
+            } else {
+                v.last().map(|x| if cad { format_cad(*x) } else { format!("{x:.0}") }).unwrap_or_default()
+            },
             share: 0.0,
         })
         .collect();
     let summary = series.iter().map(|(n, _, _)| n.clone()).collect::<Vec<_>>().join(" · ");
     ChartData {
         polys,
-        x_labels: x_labels_for(&months),
+        x_labels: x_labels_for(&months, false),
         y_labels: y_labels_for(min_v, max_v, cad),
         legend,
         has_data: true,
@@ -126,7 +136,7 @@ fn stacked_bars(months: Vec<String>, series: Vec<(String, Vec<f64>)>) -> ChartDa
         return ChartData { ..Default::default() };
     }
     let n = months.len();
-    let slot_w = (R - L) / (n as f64);
+    let slot_w = 1000.0 / (n as f64);
     let bar_w = (slot_w * 0.62).min(48.0);
     let mut max_total: f64 = 0.0;
     for i in 0..n {
@@ -141,7 +151,7 @@ fn stacked_bars(months: Vec<String>, series: Vec<(String, Vec<f64>)>) -> ChartDa
     let max_v = max_total * 1.08;
     let mut rects = Vec::new();
     for i in 0..n {
-        let cx = L + ((i as f64) + 0.5) * slot_w;
+        let cx = ((i as f64) + 0.5) * slot_w;
         let mut y_cursor = BOT;
         for (s_idx, (_, vals)) in series.iter().enumerate() {
             let v = vals.get(i).copied().unwrap_or(0.0).max(0.0);
@@ -173,7 +183,7 @@ fn stacked_bars(months: Vec<String>, series: Vec<(String, Vec<f64>)>) -> ChartDa
         .collect();
     ChartData {
         rects,
-        x_labels: x_labels_for(&months),
+        x_labels: x_labels_for(&months, true),
         y_labels: y_labels_for(0.0, max_v, true),
         legend,
         has_data: true,
@@ -189,7 +199,7 @@ fn composed_monthly(range: TimeRange, c: &BudgetCache) -> ChartData {
     }
     let months: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
     let n = rows.len();
-    let slot_w = (R - L) / (n as f64);
+    let slot_w = 1000.0 / (n as f64);
     let bar_w = (slot_w * 0.32).min(26.0);
     let mut min_v: f64 = 0.0;
     let mut max_v: f64 = 0.0;
@@ -205,7 +215,7 @@ fn composed_monthly(range: TimeRange, c: &BudgetCache) -> ChartData {
     min_v -= span * 0.05;
     let mut rects = Vec::new();
     for (i, (_, inc, exp, _)) in rows.iter().enumerate() {
-        let cx = L + ((i as f64) + 0.5) * slot_w;
+        let cx = ((i as f64) + 0.5) * slot_w;
         for (bar_i, (v, color)) in [(*inc, "#10b981"), (*exp, "#ef4444")].iter().enumerate() {
             let y0 = y_for(0.0, min_v, max_v);
             let y1 = y_for(*v, min_v, max_v);
@@ -220,13 +230,26 @@ fn composed_monthly(range: TimeRange, c: &BudgetCache) -> ChartData {
             });
         }
     }
-    let net_vals: Vec<f64> = rows.iter().map(|r| r.3).collect();
-    let polys = polys_from_series(&[("Net".into(), "#3b82f6".into(), net_vals)], min_v, max_v);
+    let net_pts: Vec<String> = rows
+        .iter()
+        .enumerate()
+        .map(|(i, r)| {
+            let x = ((i as f64) + 0.5) / (n as f64) * 1000.0;
+            format!("{},{}", fmt(x), fmt(y_for(r.3, min_v, max_v)))
+        })
+        .collect();
+    let polys = vec![VPoly {
+        id: "poly0".into(),
+        points: net_pts.join(" "),
+        stroke: "#3b82f6".into(),
+        width: "2.2".into(),
+        fill: "none".into(),
+    }];
     let total_net: f64 = rows.iter().map(|r| r.3).sum();
     ChartData {
         rects,
         polys,
-        x_labels: x_labels_for(&months),
+        x_labels: x_labels_for(&months, true),
         y_labels: y_labels_for(min_v, max_v, true),
         legend: vec![
             LegendItem { label: "Income".into(), color: "#10b981".into(), value_text: format_cad(rows.iter().map(|r| r.1).sum()), share: 0.0 },
@@ -234,8 +257,11 @@ fn composed_monthly(range: TimeRange, c: &BudgetCache) -> ChartData {
             LegendItem { label: "Net".into(), color: "#3b82f6".into(), value_text: format_cad(total_net), share: 0.0 },
         ],
         slices: Vec::new(),
+        vlines: Vec::new(),
         has_data: true,
         summary: format!("{n} months"),
+        x_title: String::new(),
+        note: String::new(),
     }
 }
 
@@ -318,18 +344,23 @@ pub fn budget_charts(c: &BudgetCache, preset_key: &str, custom_start: &str, cust
         .collect();
     BudgetCharts {
         monthly: composed_monthly(range, c),
-        cash_flow: line_chart(cm, vec![("Cumulative cash flow".into(), "#3b82f6".into(), cf_vals)], true),
-        investment_value: line_chart(im, vec![("Investments (CAD)".into(), "#8b5cf6".into(), iv_vals)], true),
+        cash_flow: line_chart(cm, vec![("Cumulative cash flow".into(), "#3b82f6".into(), cf_vals)], true, false),
+        investment_value: line_chart(im, vec![("Investments (CAD)".into(), "#8b5cf6".into(), iv_vals)], true, false),
         big_bar: stacked_bars(big.months, big.series),
-        regular_line: line_chart(regular.months, reg_series, true),
-        other_line: line_chart(other.months, other_series, true),
+        regular_line: line_chart(regular.months, reg_series, true, true),
+        other_line: line_chart(other.months, other_series, true, true),
         expense_pie: donut_chart(expenses_by_category(range, &c.expenses)),
         income_pie: donut_chart(income_by_source(range, &c.incomes)),
         allocation_pie: donut_chart(allocation_by_type(&c.investments)),
     }
 }
 
-pub fn fire_projection_chart(classic: &[SimYear], coast: &[SimYear], fire_number: f64) -> ChartData {
+pub fn fire_projection_chart(
+    classic: &[SimYear],
+    coast: &[SimYear],
+    fire_number: f64,
+    years_to_retire: f64,
+) -> ChartData {
     if classic.is_empty() {
         return ChartData { ..Default::default() };
     }
@@ -343,8 +374,8 @@ pub fn fire_projection_chart(classic: &[SimYear], coast: &[SimYear], fire_number
         (label.to_string(), color.to_string(), vals)
     };
     let series = vec![
-        to_series(classic, "FIRE portfolio", "#3b82f6"),
-        to_series(coast, "Coast FIRE portfolio", "#8b5cf6"),
+        to_series(classic, "FIRE", "#3b82f6"),
+        to_series(coast, "Coast FIRE", "#8b5cf6"),
     ];
     let vals: Vec<f64> = series.iter().flat_map(|(_, _, v)| v.iter().copied()).collect();
     let mut min_v = vals.iter().cloned().fold(0.0_f64, f64::min);
@@ -362,8 +393,9 @@ pub fn fire_projection_chart(classic: &[SimYear], coast: &[SimYear], fire_number
         polys,
         x_labels: (0..6)
             .map(|i| {
-                let idx = i * max_year as usize / 5;
-                VLabel { id: format!("yr{i}"), text: format!("Y{idx}") }
+                let idx = (i as f64 * max_year as f64 / 5.0).round() as usize;
+                let x = (L + (idx as f64) / (max_year as f64) * (R - L)) / 1000.0;
+                VLabel { id: format!("yr{i}"), text: format!("Y{idx}"), x }
             })
             .collect(),
         y_labels: y_labels_for(min_v, max_v, true),
@@ -378,19 +410,44 @@ pub fn fire_projection_chart(classic: &[SimYear], coast: &[SimYear], fire_number
             .collect(),
         has_data: true,
         summary: "FIRE and Coast FIRE trajectories".into(),
+        x_title: "Years from now".into(),
         ..Default::default()
     };
+    let x_at_year = |yr: f64| L + yr / (max_year as f64) * (R - L);
+    let classic_switch = first_withdraw_year(classic).filter(|y| *y > 0 && *y <= max_year);
+    if let Some(y) = classic_switch {
+        out.vlines.push(VLine {
+            id: "switch-classic".into(),
+            x: x_at_year(y as f64),
+            stroke: "#3b82f6".into(),
+        });
+    }
+    if years_to_retire > 0.0 && years_to_retire <= max_year as f64 {
+        out.vlines.push(VLine {
+            id: "switch-coast".into(),
+            x: x_at_year(years_to_retire),
+            stroke: "#8b5cf6".into(),
+        });
+    }
+    let classic_sw_text = classic_switch
+        .map(|y| format!("Year {y} (blue dashed)"))
+        .unwrap_or_else(|| "not reached by horizon".into());
+    let coast_sw_text = if years_to_retire > 0.0 && years_to_retire <= max_year as f64 {
+        format!("Year {} (purple dashed)", fmt(years_to_retire))
+    } else {
+        "immediate (withdrawals from start)".into()
+    };
+    out.note = format!("Switches to withdrawals: FIRE {classic_sw_text} · Coast FIRE {coast_sw_text} · Gray line: FIRE number");
     if fire_number.is_finite() && fire_number > 0.0 {
         let y = y_for(fire_number, min_v, max_v);
         out.polys.push(VPoly {
             id: "fire-target-line".into(),
-            points: format!("{},{} {},{}", fmt(L), fmt(y), fmt(R), fmt(y)),
+            points: format!("0,{} 1000,{}", fmt(y), fmt(y)),
             stroke: "#9ca3af".into(),
             width: "1.2".into(),
             fill: "none".into(),
         });
     }
-    let _ = min_v;
     out
 }
 
@@ -401,10 +458,18 @@ pub fn mc_fan_chart(pct: &[McPercentile]) -> ChartData {
     let series: Vec<(String, String, Vec<f64>)> = vec![
         ("Median".into(), "#3b82f6".into(), pct.iter().map(|p| p.p50).collect()),
         ("25th percentile".into(), "#60a5fa".into(), pct.iter().map(|p| p.p25).collect()),
-        ("10th percentile".into(), "#2563eb".into(), pct.iter().map(|p| p.p10).collect()),
-        ("5th percentile".into(), "#f87171".into(), pct.iter().map(|p| p.p5).collect()),
+        ("10th percentile".into(), "#93c5fd".into(), pct.iter().map(|p| p.p10).collect()),
+        ("5th percentile".into(), "#fecaca".into(), pct.iter().map(|p| p.p5).collect()),
+        ("4th percentile".into(), "#fca5a5".into(), pct.iter().map(|p| p.p4).collect()),
+        ("3rd percentile".into(), "#f87171".into(), pct.iter().map(|p| p.p3).collect()),
         ("2nd percentile".into(), "#ef4444".into(), pct.iter().map(|p| p.p2).collect()),
+        ("1st percentile".into(), "#b91c1c".into(), pct.iter().map(|p| p.p1).collect()),
     ];
     let labels: Vec<String> = pct.iter().map(|p| format!("Y{}", p.year)).collect();
-    line_chart(labels, series, true)
+    let mut out = line_chart(labels, series, true, false);
+    for (i, poly) in out.polys.iter_mut().enumerate() {
+        poly.width = if i == 0 { "2" } else { "1" }.into();
+    }
+    out.x_title = "Years in retirement".into();
+    out
 }

@@ -312,7 +312,13 @@ component BudgetScreen(section: string):
   action gotMc(r: McResultView):
     mcView = r
   action runMcNow:
-    send runMc = fireMonteCarlo(fireIn)
+    if !pending(runMc):
+      send runMc = fireMonteCarlo(fireIn)
+  task autoMc when section == "fire" && budget.loaded && !pending(defs) && portfolio != "" && annualExpenses != "" key=(portfolio + "|" + annualExpenses + "|" + annualSavings + "|" + expectedReturn + "|" + inflation + "|" + currentAge + "|" + retireAge + "|" + coastStartAge + "|" + endAge + "|" + mcStdDev + "|" + mcNumSims):
+    after(350, runMcDebounced)
+  action runMcDebounced:
+    if !pending(runMc):
+      send runMc = fireMonteCarlo(fireIn)
   action syncBudgetCacheLoaded:
     fireDefaultsTick = fireDefaultsTick + 1
   action fillDefaults:
@@ -703,10 +709,6 @@ component BudgetScreen(section: string):
               row gap=8 align-items="center":
                 text fire.real_return_text color="-exact-secondary-label" font="-exact-caption1"
                 button "Reload Defaults" press=resetDefaults
-                button "Run Monte Carlo" press=runMcNow
-                  buttonStyle="bordered-prominent"
-                  disabled=pending(runMc)
-                  testId="mc-run-btn"
             column width="100%" gap=8 box-sizing="border-box":
               text "Shared Inputs" font="-exact-headline" color="-exact-secondary-label"
               row width="100%" gap=12 flex-wrap="wrap" box-sizing="border-box":
@@ -775,10 +777,12 @@ component BudgetScreen(section: string):
             hr
             column width="100%" gap=6 box-sizing="border-box":
               text "Combined projection" font="-exact-headline" testId="fire-chart-heading"
+              text "Portfolio trajectories under each FIRE flavor, in today's dollars. Vertical markers show when each strategy switches from accumulation to withdrawal." font="-exact-caption1" color="-exact-secondary-label" width="100%"
               VectorChart(
                 data=fire.chart,
                 label="FIRE and Coast FIRE combined projection",
-                testId="chart-fire"
+                testId="chart-fire",
+                height=360
               )
             hr
             column width="100%" gap=8 box-sizing="border-box":
@@ -797,33 +801,64 @@ component BudgetScreen(section: string):
                     option "25,000" value="25000"
                 if pending(runMc):
                   progress aria-label="Running Monte Carlo"
+                button "Re-run" press=runMcNow
+                  disabled=pending(runMc)
+                  testId="mc-run-btn"
               if mcView.message != "":
                 text mcView.message color="-exact-secondary-label" role="status" testId="mc-message"
               if mcView.ran:
                 text mcView.sims_text color="-exact-secondary-label"
                   font="-exact-caption1"
                   testId="mc-summary"
-                row width="100%" gap=20 flex-wrap="wrap" box-sizing="border-box":
-                  column flex="1 1 160px" min-width=0 gap=2:
+                row width="100%" gap=16 flex-wrap="wrap" box-sizing="border-box":
+                  column flex="1 1 150px" min-width=0 gap=2:
                     text "Success rate" color="-exact-secondary-label" font="-exact-caption1"
-                    text mcView.success_text font="-exact-title3" testId="mc-success"
-                  column flex="1 1 160px" min-width=0 gap=2:
-                    text "Effective withdrawal rate" color="-exact-secondary-label"
-                      font="-exact-caption1"
+                    text mcView.success_text
+                      font="-exact-title3"
+                      color=(mcView.success_tone == "ok" ? "-exact-system-green" : (mcView.success_tone == "warn" ? "-exact-system-orange" : "-exact-system-red"))
+                      testId="mc-success"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "Effective withdrawal rate" color="-exact-secondary-label" font="-exact-caption1"
                     text mcView.eff_wr_text font="-exact-headline"
-                  column flex="1 1 160px" min-width=0 gap=2:
-                    text "Median portfolio at retirement" color="-exact-secondary-label"
-                      font="-exact-caption1"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "Starting portfolio (today)" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.start_portfolio_text font="-exact-headline"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "Accumulate / coast / withdraw" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.phases_text font="-exact-headline"
+                row width="100%" gap=16 flex-wrap="wrap" box-sizing="border-box":
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "Median at retirement" color="-exact-secondary-label" font="-exact-caption1"
                     text mcView.median_retire_text font="-exact-headline"
-                  column flex="1 1 160px" min-width=0 gap=2:
-                    text "Median ending portfolio" color="-exact-secondary-label"
-                      font="-exact-caption1"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "Median ending" color="-exact-secondary-label" font="-exact-caption1"
                     text mcView.median_end_text font="-exact-headline"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "10th percentile ending" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.p10_end_text font="-exact-body"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "5th percentile ending" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.p5_end_text font="-exact-body"
+                row width="100%" gap=16 flex-wrap="wrap" box-sizing="border-box":
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "4th percentile ending" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.p4_end_text font="-exact-body"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "3rd percentile ending" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.p3_end_text font="-exact-body"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "2nd percentile ending" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.p2_end_text font="-exact-body"
+                  column flex="1 1 150px" min-width=0 gap=2:
+                    text "1st percentile ending" color="-exact-secondary-label" font="-exact-caption1"
+                    text mcView.p1_end_text font="-exact-body"
                 VectorChart(
                   data=mcView.fan_chart,
                   label="Monte Carlo portfolio percentiles",
-                  testId="chart-mc-fan"
+                  testId="chart-mc-fan",
+                  height=360
                 )
+              text "Success rate = share of simulations where the portfolio survived the full horizon. All values in today's dollars." font="-exact-caption1" color="-exact-secondary-label" width="100%"
       if !isMac && selecting && section == "expenses":
         row role="toolbar" toolbarPlacement="bottom" aria-label="Expense bulk actions" width="100%" padding="8 12 12 12" box-sizing="border-box" align-items="center" justify-content="space-between" gap=4:
           button "All" press=selectAllExp testId="exp-select-all"

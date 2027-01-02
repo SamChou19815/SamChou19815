@@ -25,6 +25,7 @@ type VSlice = {
 type VLabel = {
   id: string = "",
   text: string = "",
+  x: number = 0,
 }
 
 type LegendItem = {
@@ -34,15 +35,24 @@ type LegendItem = {
   share: number = 0,
 }
 
+type VLine = {
+  id: string = "",
+  x: number = 0,
+  stroke: string = "#3b82f6",
+}
+
 type ChartData = {
   rects: VRect[600] = [],
   polys: VPoly[40] = [],
   slices: VSlice[30] = [],
+  vlines: VLine[16] = [],
   x_labels: VLabel[16] = [],
   y_labels: VLabel[6] = [],
   legend: LegendItem[30] = [],
   has_data: bool = false,
   summary: string = "",
+  x_title: string = "",
+  note: string = "",
 }
 
 type BudgetCharts = {
@@ -300,10 +310,18 @@ type McResultView = {
   ran: bool = false,
   sims_text: string = "",
   success_text: string = "",
+  success_tone: string = "",
+  start_portfolio_text: string = "",
+  phases_text: string = "",
   eff_wr_text: string = "",
   median_retire_text: string = "",
   median_end_text: string = "",
   p10_end_text: string = "",
+  p5_end_text: string = "",
+  p4_end_text: string = "",
+  p3_end_text: string = "",
+  p2_end_text: string = "",
+  p1_end_text: string = "",
   band: McBandRow[] = [],
   message: string = "",
   fan_chart: ChartData,

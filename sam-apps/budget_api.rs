@@ -887,7 +887,7 @@ pub fn fire_compute(input: &FireInputs) -> FireResult {
         real_return_text: format!("{:.2}% real return", r * 100.0),
         rows,
         coast_rows,
-        chart: crate::charts_api::fire_projection_chart(&classic_sim, &coast_sim, fire_number),
+        chart: crate::charts_api::fire_projection_chart(&classic_sim, &coast_sim, fire_number, years_to_retire),
     }
 }
 
@@ -948,10 +948,24 @@ pub async fn fire_monte_carlo(input: FireInputs) -> Result<McResultView, Error> 
         ran: true,
         sims_text: format!("{} simulations · {} / {} / {} yr (accum / coast / withdraw)", num_sims, effective_accum, effective_coast, withdraw_years),
         success_text: format!("{:.1}%", rm.success_rate * 100.0),
+        success_tone: if rm.success_rate >= 0.9 {
+            "ok".into()
+        } else if rm.success_rate >= 0.7 {
+            "warn".into()
+        } else {
+            "bad".into()
+        },
+        start_portfolio_text: format_cad(pv),
+        phases_text: format!("{effective_accum} / {effective_coast} / {withdraw_years} yr"),
         eff_wr_text: format!("{:.2}%", rm.effective_withdrawal_rate * 100.0),
         median_retire_text: format_cad(rm.median_retire_portfolio),
         median_end_text: format_cad(rm.median_end),
         p10_end_text: format_cad(rm.p10_end),
+        p5_end_text: format_cad(rm.p5_end),
+        p4_end_text: format_cad(rm.p4_end),
+        p3_end_text: format_cad(rm.p3_end),
+        p2_end_text: format_cad(rm.p2_end),
+        p1_end_text: format_cad(rm.p1_end),
         band,
         message: String::new(),
         fan_chart: crate::charts_api::mc_fan_chart(&rm.percentiles),

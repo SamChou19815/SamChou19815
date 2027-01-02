@@ -148,3 +148,37 @@ test "mac budget adapts to window resize":
   tap "nav-b-expenses"
   clock settle
   expect layout "exp-bulk-delete" right <= 760
+
+test "mac budget chart labels and FIRE graphs stay aligned on resize":
+  at "/budget"
+  resize 1280x820
+  type "auth-email" "sam@developersam.com"
+  type "auth-password" "pass123"
+  tap "auth-submit"
+  clock data
+  clock settle
+  tap "ms-chart-tab"
+  clock settle
+  expect tree has "chart-monthly"
+  expect layout "chart-monthly" height == 240
+  expect layout "chart-monthly" width >= 800
+  expect layout "chart-monthly-ylabel-yt" top == layout "chart-monthly" top + 4
+  expect layout "chart-monthly-ylabel-yb" bottom == layout "chart-monthly" bottom - 4
+  expect tree has "chart-monthly-xlabel-xl0"
+  expect tree has "chart-monthly-xlabel-xl5"
+  resize 760x700
+  clock settle
+  expect layout "chart-monthly" width <= 560
+  expect layout "chart-monthly-ylabel-yt" top == layout "chart-monthly" top + 4
+  expect layout "chart-monthly-ylabel-yb" bottom == layout "chart-monthly" bottom - 4
+  tap "nav-b-fire"
+  clock settle
+  clock +400
+  clock data
+  clock settle
+  expect tree has "chart-fire"
+  expect layout "chart-fire" height == 360
+  expect layout "chart-fire" right <= 760
+  expect tree has "mc-summary"
+  expect tree has "chart-mc-fan"
+  expect layout "chart-mc-fan" height == 360
