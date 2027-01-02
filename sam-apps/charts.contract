@@ -1,37 +1,49 @@
 use { ChartData } from "./types.contract"
 
-component VectorChart(data: ChartData, label: string, testId: string):
+fn xLabelLeft(xFrac: number, plotW: number) -> number = xFrac * plotW - 32.5 < 0 ? 0 : (xFrac * plotW + 32.5 > plotW ? (plotW - 65 > 0 ? plotW - 65 : 0) : xFrac * plotW - 32.5)
+
+component VectorChart(data: ChartData, label: string, testId: string, height: number = 240):
+  state plotW = 0
+  derive pad = height * 12 / 240
+  action measurePlot(w: number, h: number):
+    plotW = w
   view:
     column width="100%" gap=6 box-sizing="border-box":
       if data.has_data:
         row width="100%" align-items="start" gap=6 box-sizing="border-box":
-          column width="3.75rem" flex-shrink=0 height=240 justify-content="space-between" box-sizing="border-box":
+          column width="3.75rem" flex-shrink=0 height=height position="relative" box-sizing="border-box":
             for yl in data.y_labels key=yl.id:
-              text yl.text width="100%" font="-exact-caption1" color="-exact-secondary-label" text-align="end" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
-          column flex=1 min-width=0 gap=4:
-            svg width="100%" height=240 viewBox="0 0 1000 240" aria-label=label testId=testId:
-              line x1=8 y1=12 x2=992 y2=12 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
-              line x1=8 y1=120 x2=992 y2=120 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
-              line x1=8 y1=228 x2=992 y2=228 stroke="#d1d5db" stroke-width=1
+              text yl.text width="100%" height=16 font="-exact-caption1" color="-exact-secondary-label" text-align="end" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" position="absolute" top=(yl.id == "yt" ? pad - 8 : (yl.id == "ym" ? height / 2 - 8 : height - pad - 8)) testId=`${testId}-ylabel-${yl.id}`
+          column flex=1 min-width=0 gap=4 resize=measurePlot:
+            svg width="100%" height=height viewBox="0 0 1000 240" preserveAspectRatio="none" aria-label=label testId=testId:
+              line x1=0 y1=12 x2=1000 y2=12 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
+              line x1=0 y1=120 x2=1000 y2=120 stroke="#d1d5db" stroke-dasharray="4 4" stroke-width=1
+              line x1=0 y1=228 x2=1000 y2=228 stroke="#d1d5db" stroke-width=1
+              for v in data.vlines key=v.id:
+                line x1=v.x y1=12 x2=v.x y2=228 stroke=v.stroke stroke-width=1.5 stroke-dasharray="4 4" stroke-opacity=0.65
               for r in data.rects key=r.id:
-                rect x=r.x y=r.y width=r.w height=r.h fill=(r.fill == "#3b82f6" ? "#3b82f6" : (r.fill == "#10b981" ? "#10b981" : (r.fill == "#f59e0b" ? "#f59e0b" : (r.fill == "#8b5cf6" ? "#8b5cf6" : (r.fill == "#ef4444" ? "#ef4444" : (r.fill == "#14b8a6" ? "#14b8a6" : (r.fill == "#f97316" ? "#f97316" : (r.fill == "#6366f1" ? "#6366f1" : (r.fill == "#84cc16" ? "#84cc16" : (r.fill == "#ec4899" ? "#ec4899" : (r.fill == "#0ea5e9" ? "#0ea5e9" : "#a855f7")))))))))))
+                rect x=r.x y=r.y width=r.w height=r.h fill=r.fill
               for p in data.polys key=p.id:
                 polyline points=p.points
-                  stroke=(p.stroke == "#3b82f6" ? "#3b82f6" : (p.stroke == "#10b981" ? "#10b981" : (p.stroke == "#f59e0b" ? "#f59e0b" : (p.stroke == "#8b5cf6" ? "#8b5cf6" : (p.stroke == "#ef4444" ? "#ef4444" : (p.stroke == "#14b8a6" ? "#14b8a6" : (p.stroke == "#f97316" ? "#f97316" : (p.stroke == "#6366f1" ? "#6366f1" : (p.stroke == "#84cc16" ? "#84cc16" : (p.stroke == "#ec4899" ? "#ec4899" : (p.stroke == "#0ea5e9" ? "#0ea5e9" : "#a855f7")))))))))))
+                  stroke=p.stroke
                   stroke-width=p.width
-                  fill=(p.fill == "none" ? "none" : (p.fill == "#3b82f6" ? "#3b82f6" : (p.fill == "#10b981" ? "#10b981" : (p.fill == "#f59e0b" ? "#f59e0b" : (p.fill == "#8b5cf6" ? "#8b5cf6" : (p.fill == "#ef4444" ? "#ef4444" : (p.fill == "#14b8a6" ? "#14b8a6" : (p.fill == "#f97316" ? "#f97316" : (p.fill == "#6366f1" ? "#6366f1" : (p.fill == "#84cc16" ? "#84cc16" : (p.fill == "#ec4899" ? "#ec4899" : (p.fill == "#0ea5e9" ? "#0ea5e9" : "#a855f7"))))))))))))
+                  fill=p.fill
                   stroke-linecap="round"
                   stroke-linejoin="round"
-            row width="100%" box-sizing="border-box":
+            row width="100%" height=18 position="relative" box-sizing="border-box":
               for xl in data.x_labels key=xl.id:
-                text xl.text flex=1 min-width=0 text-align="center" font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap"
+                text xl.text position="absolute" left=xLabelLeft(xl.x, plotW) top=0 width="5rem" text-align="center" font="-exact-caption1" color="-exact-secondary-label" overflow="hidden" text-overflow="ellipsis" white-space="nowrap" testId=`${testId}-xlabel-${xl.id}`
+            if data.x_title != "":
+              text data.x_title width="100%" text-align="center" font="-exact-caption1" color="-exact-secondary-label"
       else:
         text "No data in this range" font="-exact-caption1" color="-exact-secondary-label"
+      if data.note != "":
+        text data.note width="100%" font="-exact-caption1" color="-exact-secondary-label"
       if data.legend.length > 0:
         row width="100%" flex-wrap="wrap" gap=16 padding-top=4:
           for lg in data.legend key=lg.label:
             row align-items="center" gap=6:
-              column width=10 height=10 background-color=lg.color
+              column width=10 height=10 background-color=lg.color flex-shrink=0
               text lg.label font="-exact-caption1"
               if lg.value_text != "":
                 text lg.value_text font="-exact-caption1" color="-exact-secondary-label"
@@ -43,18 +55,18 @@ component DonutChart(data: ChartData, label: string, testId: string):
     boxWidth = w
   view:
     if data.has_data:
-      row width="100%" align-items="center" gap=(narrow ? 14 : 20) flex-direction=(narrow ? "column" : "row") box-sizing="border-box" resize=measure:
+      row width="100%" align-items="start" gap=(narrow ? 14 : 20) flex-direction=(narrow ? "column" : "row") box-sizing="border-box" resize=measure:
         column width=(narrow ? 168 : 200) height=(narrow ? 168 : 200) position="relative" flex-shrink=0:
           svg width="100%" height="100%" viewBox="0 0 220 220" aria-label=label testId=testId:
             for s in data.slices key=s.id:
-              path d=s.d fill=(s.fill == "#3b82f6" ? "#3b82f6" : (s.fill == "#10b981" ? "#10b981" : (s.fill == "#f59e0b" ? "#f59e0b" : (s.fill == "#8b5cf6" ? "#8b5cf6" : (s.fill == "#ef4444" ? "#ef4444" : (s.fill == "#14b8a6" ? "#14b8a6" : (s.fill == "#f97316" ? "#f97316" : (s.fill == "#6366f1" ? "#6366f1" : (s.fill == "#84cc16" ? "#84cc16" : (s.fill == "#ec4899" ? "#ec4899" : (s.fill == "#0ea5e9" ? "#0ea5e9" : "#a855f7")))))))))))
+              path d=s.d fill=s.fill
           column position="absolute" inset=0 align-items="center" justify-content="center":
             text data.summary font-size=14 font-weight=600 text-align="center"
         column flex=1 min-width=0 width=(narrow ? "100%" : "0") gap=8:
           for lg in data.legend.slice(0, 12) key=lg.label:
             column width="100%" gap=3:
               row width="100%" align-items="center" gap=8:
-                column width=10 height=10 background-color=lg.color
+                column width=10 height=10 background-color=lg.color flex-shrink=0
                 text lg.label flex=1
                   font="-exact-caption1"
                   overflow="hidden"
