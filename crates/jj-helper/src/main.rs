@@ -9,6 +9,7 @@ mod jj;
 mod ops;
 mod stack;
 mod tui;
+mod zed;
 
 use std::collections::HashMap;
 use std::path::PathBuf;

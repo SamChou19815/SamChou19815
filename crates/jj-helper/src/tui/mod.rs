@@ -27,6 +27,7 @@ use crate::github::{open_in_browser, GitHub, PrInfo, PrState};
 use crate::jj::{shell_join, Jj, RepoGraph};
 use crate::ops::{Op, Pick, Placement, Scope};
 use crate::stack::{self, Plan, SubmitOptions};
+use crate::zed::{self, DiffSpec};
 use render::{
     check_line, diff_lines, pr_badge, pr_for, relative_time, review_line, Mark, Rendered, Theme,
 };
@@ -61,6 +62,7 @@ enum Cmd {
     Revert,
     Bookmark,
     Diff,
+    ZedDiff,
     FileDiff,
     Interdiff,
     Submit,
@@ -93,6 +95,7 @@ const COMMANDS: &[(&str, Option<char>, Cmd, &str)] = &[
     ("Change", Some('d'), Cmd::Describe, "Describe…"),
     ("Change", Some('b'), Cmd::Bookmark, "Set branch here…"),
     ("Change", None, Cmd::Diff, "Show diff (Space)"),
+    ("Change", Some('z'), Cmd::ZedDiff, "Open diff in Zed"),
     ("Change", None, Cmd::FileDiff, "Show diff per file…"),
     (
         "Shape",
@@ -222,6 +225,8 @@ enum Mode {
         title: String,
         lines: Vec<Line<'static>>,
         scroll: usize,
+        /// When set, `z` opens the same diff in Zed.
+        zed: Option<DiffSpec>,
     },
     Help {
         scroll: usize,
@@ -230,6 +235,8 @@ enum Mode {
 
 enum Outcome {
     Message(String),
+    /// Success message that doesn't require a graph refresh.
+    Notice(String),
     Plan(Box<Plan>),
     Prs(HashMap<String, PrInfo>),
 }
@@ -621,6 +628,9 @@ impl App {
                 self.refresh();
                 self.load_prs();
             }
+            Ok(Outcome::Notice(m)) => {
+                self.set_message(format!("✓ {m}"), Color::Green);
+            }
             Ok(Outcome::Plan(plan)) => {
                 self.mode = Mode::Confirm {
                     action: Action::Submit(plan),
@@ -646,6 +656,7 @@ impl App {
                         title: format!("{} failed", job.title),
                         lines,
                         scroll: 0,
+                        zed: None,
                     };
                 }
                 self.refresh();
@@ -911,7 +922,13 @@ impl App {
         let Some(rev) = self.selected() else { return };
         let mutating = !matches!(
             cmd,
-            Cmd::Diff | Cmd::Help | Cmd::Quit | Cmd::OpenPr | Cmd::Refresh | Cmd::ToggleAutoRebase
+            Cmd::Diff
+                | Cmd::ZedDiff
+                | Cmd::Help
+                | Cmd::Quit
+                | Cmd::OpenPr
+                | Cmd::Refresh
+                | Cmd::ToggleAutoRebase
         );
         if mutating && self.busy() {
             return;
@@ -1048,10 +1065,15 @@ impl App {
                         title,
                         lines: diff_lines(&t),
                         scroll: 0,
+                        zed: Some(DiffSpec {
+                            rev: rev.clone(),
+                            path: None,
+                        }),
                     };
                 }
                 Err(e) => self.set_message(format!("✗ {e:#}"), Color::Red),
             },
+            Cmd::ZedDiff => self.open_zed(DiffSpec { rev, path: None }),
             Cmd::Interdiff => self.interdiff(&rev),
             Cmd::Submit => self.submit(&rev),
             Cmd::Ship => self.ship(&rev),
@@ -1223,6 +1245,10 @@ impl App {
                         title,
                         lines: diff_lines(&t),
                         scroll: 0,
+                        zed: Some(DiffSpec {
+                            rev,
+                            path: Some(path),
+                        }),
                     };
                 }
                 Err(e) => {
@@ -1241,6 +1267,7 @@ impl App {
                         title,
                         lines: diff_lines(&body),
                         scroll: 0,
+                        zed: None,
                     };
                 }
                 Err(e) => {
@@ -1249,6 +1276,23 @@ impl App {
                 }
             },
         }
+    }
+
+    fn open_zed(&mut self, spec: DiffSpec) {
+        if self.job.is_some() {
+            self.set_message(
+                "busy — wait for the running command to finish",
+                Color::Yellow,
+            );
+            return;
+        }
+        let jj = self.jj.clone();
+        self.job = Some(spawn_job("open diff in Zed", false, move |_| {
+            let n = zed::open_diff(&jj, &spec)?;
+            Ok(Outcome::Notice(format!(
+                "opened diff of {n} file(s) in Zed"
+            )))
+        }));
     }
 
     fn confirm_action(&mut self) {
@@ -1612,8 +1656,21 @@ impl App {
                 title,
                 lines,
                 mut scroll,
+                zed,
             } => {
                 let max = lines.len().saturating_sub(1);
+                if k.code == KeyCode::Char('z') {
+                    if let Some(spec) = zed.clone() {
+                        self.mode = Mode::Text {
+                            title,
+                            lines,
+                            scroll,
+                            zed,
+                        };
+                        self.open_zed(spec);
+                        return;
+                    }
+                }
                 match k.code {
                     KeyCode::Esc | KeyCode::Char('q') | KeyCode::Enter => return,
                     KeyCode::Down | KeyCode::Char('j') => scroll = (scroll + 1).min(max),
@@ -1632,6 +1689,7 @@ impl App {
                     title,
                     lines,
                     scroll,
+                    zed,
                 };
             }
             Mode::Help { mut scroll } => match k.code {
@@ -1686,6 +1744,7 @@ impl App {
                         title: format!("{} (running)", job.title),
                         lines,
                         scroll: 0,
+                        zed: None,
                     };
                 }
             }
@@ -1880,14 +1939,20 @@ impl App {
                 title,
                 lines,
                 scroll,
+                zed,
             } => {
                 let rect = inset(area, 2, 1);
                 f.render_widget(Clear, rect);
+                let hint = if zed.is_some() {
+                    format!(" {title} — j/k scroll · z open in Zed · q close ")
+                } else {
+                    format!(" {title} — j/k scroll · q close ")
+                };
                 let p = Paragraph::new(lines.clone())
                     .block(
                         Block::default()
                             .borders(Borders::ALL)
-                            .title(format!(" {title} — j/k scroll · q close "))
+                            .title(hint)
                             .padding(Padding::horizontal(1)),
                     )
                     .scroll((*scroll as u16, 0));
@@ -2045,7 +2110,7 @@ impl App {
         );
     }
 
-    /// VisualJJ's panel toolbar: Fetch / Push / Undo / Redo / Refresh
+    /// VisualJJ's panel toolbar: Fetch / Push / Undo / Redo / Refresh / Zed
     /// buttons, Help off to the far right, clickable with the mouse.
     fn draw_toolbar(&mut self, f: &mut Frame, area: Rect) {
         const BUTTONS: &[(char, &str, Cmd)] = &[
@@ -2054,6 +2119,7 @@ impl App {
             ('↶', "Undo", Cmd::Undo),
             ('↷', "Redo", Cmd::Redo),
             ('⟳', "Refresh", Cmd::Refresh),
+            ('⇄', "Zed", Cmd::ZedDiff),
             ('?', "Help", Cmd::Help),
         ];
         let button_w = |label: &str| label.len() as u16 + 4; // " icon label "
@@ -2354,6 +2420,8 @@ impl App {
             Span::raw(" request  "),
             Span::styled("f/p", Style::default().fg(Color::Yellow)),
             Span::raw(" fetch/push  "),
+            Span::styled("z", Style::default().fg(Color::Yellow)),
+            Span::raw(" zed  "),
             Span::styled("?", Style::default().fg(Color::Yellow)),
             Span::raw(" help"),
         ];
